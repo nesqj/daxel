@@ -1,0 +1,868 @@
+// Catálogo público, com cara de loja virtual: faixa de aviso, barra fixa (marca, busca, informações e sacolinha),
+// categorias em abas, apresentação da loja, destaques, produtos por categoria, página do produto com relacionados,
+// sacolinha (gaveta lateral no computador) e rodapé com as informações da loja.
+// O pedido vai pelo WhatsApp da loja, com a mensagem já escrita.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { buscarCatalogo, configurado, registrar, urlFoto } from './dados.js'
+import { definirIdioma, idioma, t } from './textos.js'
+import { useFolhaMovel } from '../componentes/useFolhaMovel.js'
+import { aparencia, corValida, desconto, escolhaValida, linkMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
+
+const chaveCache = (e) => 'daxel-cat-' + e
+const chaveSacola = (e) => 'daxel-sacola-' + e
+const ler = (k) => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
+const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* sem espaço */ } }
+// foto pequena (cartões, sacolinha); se ela não existir, usa a grande
+const miniatura = (caminho) => urlFoto(fotoPequena(caminho)) || urlFoto(caminho) || undefined
+const semMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+export default function Catalogo({ endereco }) {
+  // última versão guardada aparece na hora; a nova chega logo depois
+  const [cat, setCat] = useState(() => ler(chaveCache(endereco)))
+  const [estado, setEstado] = useState('carregando') // 'carregando' | 'ok' | 'naoExiste' | 'erro'
+
+  async function carregar() {
+    if (!configurado || !endereco) { setEstado('naoExiste'); return }
+    try {
+      const novo = await buscarCatalogo(endereco)
+      if (!novo) { setCat(null); setEstado('naoExiste'); try { localStorage.removeItem(chaveCache(endereco)) } catch { /* */ } return }
+      setCat(novo)
+      setEstado('ok')
+      gravar(chaveCache(endereco), novo)
+    } catch {
+      setEstado(() => (cat ? 'ok' : 'erro'))
+    }
+  }
+  useEffect(() => { carregar() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (cat) definirIdioma(cat.loja.idioma)
+  if (!cat && estado === 'carregando') return <div id="carregando" />
+  if (!cat && estado === 'naoExiste') return <Aviso titulo={t('Catálogo não encontrado')} texto={t('Confira se o link está certo ou fale com a loja.')} />
+  if (!cat) return <Aviso titulo={t('Não foi possível abrir o catálogo')} texto={t('Confira a internet e tente de novo.')} botao={t('Tentar de novo')} aoTocar={() => { setEstado('carregando'); carregar() }} />
+  return <Vitrine cat={cat} endereco={endereco} />
+}
+
+function Aviso({ titulo, texto, botao, aoTocar }) {
+  return (
+    <main className="cat-aviso">
+      <h1>{titulo}</h1>
+      <p>{texto}</p>
+      {botao && <button className="cat-botao" onClick={aoTocar}>{botao}</button>}
+      <a className="cat-feito" href="/">{t('Catálogo feito com')} <b>Daxel</b></a>
+    </main>
+  )
+}
+
+// na página inicial, cada categoria mostra só os primeiros; o resto fica no "Ver tudo"
+const POR_GRUPO = 4
+const valor = (c) => moeda(c, idioma())
+const preco = (p) => (p.preco == null ? t('Consulte') : valor(p.preco))
+// no cartão: se alguma opção muda o preço, mostra o menor ("A partir de R$ 50,00");
+// em promoção, o preço normal aparece riscado ao lado
+function PrecoCartao({ p }) {
+  if (p.preco == null) return <span className="cat-preco consulte">{t('Consulte')}</span>
+  if (temExtras(p)) return <span className="cat-preco"><small>{t('A partir de')}</small> {valor(precoMinimo(p))}</span>
+  return <span className="cat-preco">{preco(p)}{p.preco_antigo ? <s className="cat-antigo">{valor(p.preco_antigo)}</s> : null}</span>
+}
+
+// estatísticas da loja: conta visita, produto visto, pedido e toque no WhatsApp (só números, nada sobre a pessoa).
+// Visita e produto contam uma vez por visita. Quem está com o painel aberto neste aparelho (o lojista) não conta.
+const ehDono = () => { try { return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)) } catch { return false } }
+function contar(endereco, evento, produto = '') {
+  if (ehDono()) return
+  if (evento === 'visita' || evento === 'produto') {
+    const k = `daxel-contou-${endereco}-${evento}-${produto}`
+    try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1') } catch { /* sem acesso: conta assim mesmo */ }
+  }
+  registrar(endereco, evento, produto)
+}
+
+// o que a loja informa sobre entrega, retirada, pagamento e horário, em frases curtas (topo, produto e rodapé)
+function fatosDaLoja(loja) {
+  return [
+    loja.entrega && { id: 'entrega', icone: <IconeCaminhao />, titulo: t('Fazemos entrega'), texto: loja.entrega_info },
+    loja.retirada && { id: 'retirada', icone: <IconeCaixa />, titulo: t('Retirada no local'), texto: loja.endereco_loja },
+    loja.pagamento && { id: 'pagamento', icone: <IconeCartao />, titulo: t('Pagamento'), texto: loja.pagamento },
+    loja.horario && { id: 'horario', icone: <IconeRelogio />, titulo: t('Atendimento'), texto: loja.horario.split('\n')[0] },
+  ].filter(Boolean)
+}
+
+function Logo({ loja, classe = '' }) {
+  return <span className={'cat-logo ' + classe}>{loja.logo ? <img src={urlFoto(loja.logo)} alt="" /> : <b>{loja.nome.trim()[0]?.toUpperCase()}</b>}</span>
+}
+
+function Vitrine({ cat, endereco }) {
+  const { loja, categorias, produtos } = cat
+  const [busca, setBusca] = useState('')
+  const [buscando, setBuscando] = useState(false) // celular: a busca abre no lugar da marca, na barra de cima
+  const [categoria, setCategoria] = useState(() => new URLSearchParams(window.location.search).get('c'))
+  const [aberto, setAberto] = useState(() => new URLSearchParams(window.location.search).get('p'))
+  const [sacolaAberta, setSacolaAberta] = useState(false)
+  const [infoAberta, setInfoAberta] = useState(false) // "Informações da loja"
+  const [ordem, setOrdem] = useState('loja') // ordem dos produtos na página de categoria e na busca
+  const [menuAberto, setMenuAberto] = useState(false) // menu do celular (categorias e contato)
+  const [sacola, setSacola] = useState(() => (ler(chaveSacola(endereco)) || []))
+  const campoBusca = useRef(null)
+  useEffect(() => gravar(chaveSacola(endereco), sacola), [sacola, endereco])
+  useEffect(() => contar(endereco, 'visita'), [endereco])
+
+  // cor da loja vira a cor de destaque da página
+  const cor = corValida(loja.cor) ? loja.cor : '#1e63ff'
+  useEffect(() => {
+    document.title = loja.nome
+    const raiz = document.documentElement.style
+    raiz.setProperty('--loja', cor)
+    raiz.setProperty('--loja-txt', textoSobre(cor))
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', cor)
+  }, [loja.nome, cor])
+  // tema, formato das fotos e jeito de mostrar os produtos (escolhidos em Minha loja)
+  const visual = aparencia(loja)
+  useEffect(() => {
+    const d = document.documentElement.dataset
+    d.tema = visual.tema; d.foto = visual.formato_foto; d.vitrine = visual.vitrine
+  }, [visual.tema, visual.formato_foto, visual.vitrine])
+
+  // produto aberto fica no endereço (?p=...): dá para mandar o link de um produto, e o "voltar" do celular fecha
+  // a categoria escolhida também (?c=...): o "voltar" do celular volta para Todos
+  const novoEndereco = (mudar) => {
+    const q = new URLSearchParams(window.location.search)
+    mudar(q)
+    const s = q.toString()
+    return window.location.pathname + (s ? '?' + s : '')
+  }
+  function abrirProduto(id) {
+    setAberto(id)
+    window.history.pushState({ ...window.history.state, p: id }, '', novoEndereco((q) => q.set('p', id)))
+  }
+  // de um produto para outro (relacionados): troca no lugar, sem empilhar no "voltar"
+  function trocarProduto(id) {
+    setAberto(id)
+    window.history.replaceState({ ...window.history.state, p: id }, '', novoEndereco((q) => q.set('p', id)))
+  }
+  function fecharProduto() {
+    if (window.history.state?.p) window.history.back()
+    else { setAberto(null); window.history.replaceState({ c: categoria }, '', novoEndereco((q) => q.delete('p'))) }
+  }
+  function escolherCategoria(id) {
+    const url = novoEndereco((q) => { q.delete('p'); if (id) q.set('c', id); else q.delete('c') })
+    if (id && !categoria) window.history.pushState({ c: id }, '', url) // de Todos para uma categoria: entra no histórico
+    else if (!id && window.history.state?.c) { window.history.back(); return } // voltar para Todos = voltar
+    else window.history.replaceState({ c: id }, '', url)
+    setCategoria(id)
+    window.scrollTo({ top: 0, behavior: semMovimento() ? 'auto' : 'smooth' })
+  }
+  useEffect(() => {
+    const voltar = () => {
+      const q = new URLSearchParams(window.location.search)
+      setAberto(q.get('p'))
+      setCategoria(q.get('c'))
+    }
+    window.addEventListener('popstate', voltar)
+    return () => window.removeEventListener('popstate', voltar)
+  }, [])
+  function abrirBusca() { setBuscando(true); requestAnimationFrame(() => campoBusca.current?.focus()) }
+  function fecharBusca() { setBusca(''); setBuscando(false) }
+
+  const porId = useMemo(() => new Map(produtos.map((p) => [p.id, p])), [produtos])
+  // produto aberto (pelo toque ou por link): conta uma vez por visita
+  useEffect(() => { if (aberto && porId.get(aberto)) contar(endereco, 'produto', aberto) }, [aberto, endereco, porId])
+  // a sacolinha só guarda o que ainda existe (e, com variações, só escolhas que a loja ainda oferece)
+  // cada item: { id, qtd, escolhas } — escolhas é a opção de cada variação, na ordem (ex.: ['M', 'Azul'])
+  const itens = sacola.map((i) => ({ ...i, escolhas: i.escolhas || [], p: porId.get(i.id) })).filter((i) => i.p && escolhaValida(i.p, i.escolhas))
+  const qtdNaSacola = itens.reduce((s, i) => s + i.qtd, 0)
+  const totalSacola = itens.filter((i) => i.p.preco != null).reduce((s, i) => s + precoComEscolhas(i.p, i.escolhas) * i.qtd, 0)
+  const mesmo = (i, id, escolhas) => i.id === id && (i.escolhas || []).join('|') === escolhas.join('|')
+  const mudarQtd = (id, d, escolhas = []) => {
+    if (d > 0) navigator.vibrate?.(8) // toque leve no celular ao pôr na sacolinha (onde o aparelho deixa)
+    setSacola((s) => {
+      const achou = s.find((i) => mesmo(i, id, escolhas))
+      if (!achou) return d > 0 ? [...s, { id, qtd: d, escolhas }] : s
+      return s.map((i) => (mesmo(i, id, escolhas) ? { ...i, qtd: i.qtd + d } : i)).filter((i) => i.qtd > 0)
+    })
+  }
+  const qtdDe = (id, escolhas) => itens.find((i) => mesmo(i, id, escolhas))?.qtd || 0
+  const qtdDoProduto = (id) => itens.filter((i) => i.id === id).reduce((s, i) => s + i.qtd, 0)
+  // "+" do cartão: sem variação, já põe na sacolinha; com variação, abre o produto para escolher
+  const adicionarRapido = (p) => (variacoesDe(p).length ? abrirProduto(p.id) : mudarQtd(p.id, 1, []))
+
+  // categoria do endereço que não existe mais (link antigo): mostra tudo
+  // ?c=todos: página com todos os produtos (sem separar por categoria)
+  const todos = categoria === 'todos'
+  const catEscolhida = categoria && !todos && categorias.find((c) => c.id === categoria)
+  const filtrados = filtrarProdutos(produtos, { busca, categoria: catEscolhida && !busca.trim() ? categoria : null }) // a busca procura na loja toda
+  const inicio = !busca.trim() && !catEscolhida && !todos // página inicial da loja (com a apresentação e os destaques)
+  const agrupar = inicio && categorias.length > 0
+  // Destaques (escolhidos pelo lojista) vêm primeiro, na página inicial; continuam também na categoria deles
+  const destaques = agrupar ? filtrados.filter((p) => p.destaque) : []
+  const grupos = agrupar
+    ? categorias.map((c) => ({ id: c.id, nome: c.nome, lista: filtrados.filter((p) => p.categoria === c.id) }))
+      .concat({ id: 'sem', nome: t('Outros'), lista: filtrados.filter((p) => !p.categoria) }).filter((g) => g.lista.length)
+    : [{ id: 'todos', nome: '', lista: ordenar(filtrados, ordem) }]
+  const fatos = fatosDaLoja(loja)
+  const produtoAberto = aberto && porId.get(aberto)
+  // foto de cada categoria: a do primeiro produto dela que tem foto
+  const capas = categorias.map((c) => ({ ...c, foto: produtos.find((p) => p.categoria === c.id && p.fotos[0])?.fotos[0] })).filter((c) => produtos.some((p) => p.categoria === c.id))
+  // menu grande do computador: abre ao passar o mouse (ou tocar) em Produtos e fecha ao sair dele
+  const [mega, setMega] = useState(false)
+  const saida = useRef(null)
+  const abrirMega = () => { clearTimeout(saida.current); setMega(true) }
+  const fecharMega = () => { clearTimeout(saida.current); setMega(false) }
+  const sairDoMenu = () => { clearTimeout(saida.current); saida.current = setTimeout(() => setMega(false), 180) }
+  const ficarNoMenu = () => clearTimeout(saida.current)
+  useEffect(() => {
+    if (!mega) return
+    const tecla = (e) => { if (e.key === 'Escape') setMega(false) }
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  }, [mega])
+  const colunas = categorias.map((c) => ({ ...c, lista: produtos.filter((p) => p.categoria === c.id) })).filter((c) => c.lista.length)
+  const nomeCategoria = (id) => categorias.find((c) => c.id === id)?.nome
+
+  const cartao = (p) => (
+    <Cartao key={p.id} p={p} naSacola={qtdDoProduto(p.id)} podeComprar={!!loja.whatsapp}
+      onAbrir={() => abrirProduto(p.id)} onAdicionar={() => adicionarRapido(p)} />
+  )
+
+  return (
+    <>
+      {/* aviso do lojista (prazos, feriados, promoções): faixa fina no alto */}
+      {loja.aviso && <div className="cat-anuncio" role="note"><span>{loja.aviso}</span></div>}
+
+      {/* cabeçalho fixo: menu (celular) ou categorias (computador) à esquerda, a marca no centro, busca e sacolinha à direita */}
+      <div className="cat-fixo" onMouseLeave={sairDoMenu} onMouseEnter={ficarNoMenu}>
+        <header className="cat-cab">
+          <div className="cat-cab-in">
+            <div className="cat-cab-esq">
+              <button className="cat-icone cat-so-celular" onClick={() => setMenuAberto(true)} aria-label={t('Menu')} aria-expanded={menuAberto}><IconeMenu /></button>
+              {/* computador: Início, Produtos (abre o menu grande com as categorias) e Informações */}
+              <nav className="cat-menu-pc" aria-label={t('Menu')}>
+                <button className={inicio && !mega ? 'on' : ''} aria-current={inicio ? 'page' : undefined} onClick={() => { fecharMega(); fecharBusca(); escolherCategoria(null) }}>{t('Início')}</button>
+                {colunas.length > 0 && (
+                  <button className={mega || catEscolhida || todos ? 'on' : ''} aria-expanded={mega} aria-controls="cat-mega"
+                    onClick={() => { fecharMega(); fecharBusca(); escolherCategoria('todos') }} onMouseEnter={abrirMega} onFocus={abrirMega}>{t('Produtos')}</button>
+                )}
+                {temInformacoes(loja) && <button onClick={() => { fecharMega(); setInfoAberta(true) }} onMouseEnter={fecharMega}>{t('Informações')}</button>}
+              </nav>
+            </div>
+            <button className="cat-marca" onClick={() => { fecharBusca(); escolherCategoria(null) }} aria-label={loja.nome}>
+              {loja.logo && urlFoto(loja.logo) && <img className="cat-marca-logo" src={urlFoto(loja.logo)} alt="" />}
+              <span className={loja.logo ? 'com-logo' : ''}>{loja.nome}</span>
+            </button>
+            <div className="cat-cab-acoes">
+              <button className={'cat-icone' + (buscando ? ' on' : '')} onClick={() => (buscando ? fecharBusca() : abrirBusca())} aria-label={t('Buscar produtos...')} aria-expanded={buscando}><IconeLupa /></button>
+              <button className="cat-icone cat-icone-sacola" onClick={() => setSacolaAberta(true)} aria-label={t('Sua sacolinha') + (qtdNaSacola ? ` (${qtdNaSacola})` : '')}>
+                <IconeSacola />{qtdNaSacola > 0 && <span key={qtdNaSacola} className="cat-qtd">{qtdNaSacola}</span>}
+              </button>
+            </div>
+          </div>
+        </header>
+        {/* menu grande (computador): uma coluna por categoria, com os produtos dela */}
+        {mega && (
+          <div id="cat-mega" className="cat-mega" onKeyDown={(e) => { if (e.key === 'Escape') fecharMega() }}>
+            <div className="cat-mega-in">
+              {colunas.map((c) => (
+                <div key={c.id} className="cat-mega-col">
+                  <button className="cat-mega-titulo" onClick={() => { fecharMega(); escolherCategoria(c.id) }}>{c.nome}</button>
+                  <ul>
+                    <li><button onClick={() => { fecharMega(); escolherCategoria(c.id) }}>{t('Ver tudo')} ({c.lista.length})</button></li>
+                    {c.lista.slice(0, 6).map((p) => <li key={p.id}><button onClick={() => { fecharMega(); abrirProduto(p.id) }}>{p.nome}</button></li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <div className="cat-mega-fim"><button className="cat-botao pequeno sec" onClick={() => { fecharMega(); escolherCategoria('todos') }}>{t('Ver todos os produtos')}</button></div>
+          </div>
+        )}
+        {/* busca: abre numa faixa logo abaixo do cabeçalho */}
+        {buscando && (
+          <div className="cat-busca">
+            <div className="cat-busca-in">
+              <label className="cat-procura">
+                <IconeLupa />
+                <input ref={campoBusca} type="search" placeholder={t('Buscar produtos...')} value={busca} onChange={(e) => setBusca(e.target.value)} aria-label={t('Buscar produtos...')}
+                  onKeyDown={(e) => { if (e.key === 'Escape') fecharBusca() }} />
+              </label>
+              <button className="cat-cancelar" onClick={fecharBusca}>{t('Cancelar')}</button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* página inicial: banner (foto de capa escolhida pela loja) e o que a loja oferece */}
+      {inicio && loja.banner && urlFoto(loja.banner) && (
+        <section className="cat-banner" aria-label={loja.nome}>
+          <img src={urlFoto(loja.banner)} alt="" fetchPriority="high" decoding="async" />
+        </section>
+      )}
+      {inicio && fatos.length > 0 && (
+        <ul className={'cat-fatos' + (loja.banner ? '' : ' sem-banner')}>
+          {fatos.map((f) => <li key={f.id}>{f.icone}<span><b>{f.titulo}</b>{f.texto && <small>{f.texto}</small>}</span></li>)}
+        </ul>
+      )}
+
+      <main className="cat-conteudo">
+        {produtos.length === 0 && <Vazio titulo={t('Este catálogo ainda não tem produtos.')} texto={t('Volte em breve para ver as novidades.')} />}
+        {produtos.length > 0 && filtrados.length === 0 && (
+          <Vazio titulo={t('Nenhum produto encontrado.')} texto={t('Tente outra palavra ou veja todas as categorias.')}
+            botao={t('Ver todos os produtos')} aoTocar={() => { fecharBusca(); escolherCategoria(null) }} />
+        )}
+
+        {/* página de categoria ou de busca: título e a barra de ordenar */}
+        {!inicio && filtrados.length > 0 && (
+          <div className="cat-pagina-topo">
+            <h2>{busca.trim() ? t('Resultados para "{busca}"', { busca: busca.trim() }) : todos ? t('Todos os produtos') : catEscolhida.nome}</h2>
+            <span className="cat-traco" aria-hidden="true" />
+          </div>
+        )}
+        {!inicio && filtrados.length > 0 && (
+          <div className="cat-barra-ordem">
+            <label className="cat-ordenar">
+              <span>{t('Ordenar por')}</span>
+              <select value={ordem} onChange={(e) => setOrdem(e.target.value)}>
+                <option value="loja">{t('Destaques')}</option>
+                <option value="menor">{t('Menor preço')}</option>
+                <option value="maior">{t('Maior preço')}</option>
+                <option value="nome">{t('Nome (A–Z)')}</option>
+              </select>
+              <IconeSeta />
+            </label>
+            <small>{t('{n} produto(s)', { n: filtrados.length })}</small>
+          </div>
+        )}
+
+        {/* categorias em quadros com foto (página inicial) */}
+        {agrupar && capas.length > 1 && (
+          <section className="cat-secao">
+            <div className="cat-secao-topo"><h2>{t('Categorias')}</h2><span className="cat-traco" aria-hidden="true" /></div>
+            <div className="cat-colecoes">
+              {capas.map((c) => (
+                <button key={c.id} className="cat-colecao" onClick={() => escolherCategoria(c.id)}>
+                  <span className="cat-foto">{c.foto ? <img src={miniatura(c.foto)} alt="" loading="lazy" decoding="async" /> : <IconeSemFoto />}</span>
+                  <span>{c.nome}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {destaques.length > 0 && (
+          <section className="cat-secao cat-destaques">
+            <div className="cat-secao-topo"><h2>{t('Destaques')}</h2><span className="cat-traco" aria-hidden="true" /></div>
+            <div className="cat-grade cat-carrossel">{destaques.map(cartao)}</div>
+          </section>
+        )}
+
+        {grupos.map((g) => (
+          <section key={g.id} className="cat-secao">
+            {g.nome && <div className="cat-secao-topo"><h2>{g.nome}</h2><span className="cat-traco" aria-hidden="true" /></div>}
+            <div className="cat-grade">{(agrupar && g.id !== 'sem' ? g.lista.slice(0, POR_GRUPO) : g.lista).map(cartao)}</div>
+            {agrupar && g.id !== 'sem' && g.lista.length > POR_GRUPO && (
+              <div className="cat-ver-tudo"><button className="cat-botao pequeno sec" onClick={() => escolherCategoria(g.id)}>{t('Ver tudo')} ({g.lista.length})</button></div>
+            )}
+          </section>
+        ))}
+      </main>
+
+      <Rodape loja={loja} endereco={endereco} fatos={fatos} categorias={categorias} onCategoria={escolherCategoria} onInfo={() => setInfoAberta(true)} />
+
+      {/* sacolinha com itens: barra no pé da tela com a quantidade e o total */}
+      {qtdNaSacola > 0 && !sacolaAberta && !produtoAberto && (
+        <button className="cat-barra-sacola" onClick={() => setSacolaAberta(true)}>
+          <span className="cat-bs-icone"><IconeSacola /><span key={qtdNaSacola} className="cat-qtd">{qtdNaSacola}</span></span>
+          <span className="cat-bs-txt"><b>{t('Ver sacolinha')}</b><small>{t('{n} item(ns)', { n: qtdNaSacola })}</small></span>
+          {totalSacola > 0 && <b className="cat-bs-total">{valor(totalSacola)}</b>}
+        </button>
+      )}
+
+      {produtoAberto && (
+        <DetalheProduto p={produtoAberto} loja={loja} endereco={endereco} fatos={fatos} categoria={nomeCategoria(produtoAberto.categoria)}
+          relacionados={relacionadosDe(produtoAberto, produtos)} qtdNaSacola={(escolhas) => qtdDe(produtoAberto.id, escolhas)}
+          onAdicionar={(escolhas) => mudarQtd(produtoAberto.id, 1, escolhas)} onTrocar={trocarProduto} onFechar={fecharProduto}
+          onVerSacola={() => { fecharProduto(); setSacolaAberta(true) }} />
+      )}
+      {menuAberto && <Menu loja={loja} endereco={endereco} categorias={categorias} atual={todos ? 'todos' : catEscolhida ? categoria : null}
+        onEscolher={(id) => { setMenuAberto(false); escolherCategoria(id) }} onInfo={() => { setMenuAberto(false); setInfoAberta(true) }} onFechar={() => setMenuAberto(false)} />}
+      {infoAberta && <InfoLoja loja={loja} endereco={endereco} onFechar={() => setInfoAberta(false)} />}
+      {sacolaAberta && <Sacola itens={itens} loja={loja} endereco={endereco} mudarQtd={mudarQtd} esvaziar={() => setSacola([])} onFechar={() => setSacolaAberta(false)} />}
+    </>
+  )
+}
+
+// ordem escolhida pelo cliente: a da loja (destaques primeiro), por preço ou por nome. "Consulte" fica no fim.
+function ordenar(lista, ordem) {
+  if (ordem === 'loja') return [...lista].sort((a, b) => Number(!!b.destaque) - Number(!!a.destaque))
+  if (ordem === 'nome') return [...lista].sort((a, b) => a.nome.localeCompare(b.nome))
+  const sinal = ordem === 'menor' ? 1 : -1
+  return [...lista].sort((a, b) => (a.preco == null) - (b.preco == null) || (a.preco == null ? 0 : sinal * (precoMinimo(a) - precoMinimo(b))))
+}
+
+// produtos parecidos: primeiro os da mesma categoria, depois os destaques e os outros (até 8)
+function relacionadosDe(p, produtos) {
+  const outros = produtos.filter((x) => x.id !== p.id)
+  const mesma = outros.filter((x) => p.categoria && x.categoria === p.categoria)
+  const resto = outros.filter((x) => !mesma.includes(x)).sort((a, b) => Number(!!b.destaque) - Number(!!a.destaque))
+  return [...mesma, ...resto].slice(0, 8)
+}
+
+function Vazio({ titulo, texto, botao, aoTocar }) {
+  return (
+    <div className="cat-vazio">
+      <span className="cat-vazio-icone"><IconeLupa /></span>
+      <b>{titulo}</b>
+      {texto && <p>{texto}</p>}
+      {botao && <button className="cat-botao pequeno sec" onClick={aoTocar}>{botao}</button>}
+    </div>
+  )
+}
+
+// cartão de produto: foto em fundo neutro com o botão de compra rápida no canto, nome e preço embaixo
+function Cartao({ p, naSacola, podeComprar, onAbrir, onAdicionar }) {
+  const off = desconto(p.preco_antigo, p.preco)
+  const comOpcoes = variacoesDe(p).length > 0
+  return (
+    <article className="cat-card">
+      <div className="cat-card-midia">
+        <button className="cat-card-abrir" onClick={onAbrir} tabIndex={-1} aria-hidden="true">
+          <span className="cat-foto">
+            {p.fotos[0] ? <img src={miniatura(p.fotos[0])} alt="" loading="lazy" decoding="async" /> : <IconeSemFoto />}
+            {p.fotos.length > 1 && <span className="cat-mais-fotos">{p.fotos.slice(0, 4).map((f) => <i key={f} />)}</span>}
+          </span>
+        </button>
+        {off > 0 ? <span className="cat-selo">-{off}%</span> : p.destaque ? <span className="cat-selo neutro">{t('Destaque')}</span> : null}
+        {podeComprar && (
+          <button className={'cat-mais' + (naSacola ? ' tem' : '')} onClick={onAdicionar}
+            aria-label={comOpcoes ? t('Escolher opções de {nome}', { nome: p.nome }) : t('Adicionar {nome} à sacolinha', { nome: p.nome })}
+            title={comOpcoes ? t('Escolher opções') : t('Adicionar à sacolinha')}>
+            {naSacola ? <span key={naSacola} className="cat-mais-n">{naSacola}</span> : <IconeSacolaMais />}
+          </button>
+        )}
+      </div>
+      <button className="cat-card-abrir cat-card-txt" onClick={onAbrir}>
+        <span className="cat-nome">{p.nome}</span>
+        {p.descricao && <span className="cat-desc">{p.descricao}</span>}
+        <PrecoCartao p={p} />
+      </button>
+    </article>
+  )
+}
+
+// rodapé em colunas: a loja, navegar pelas categorias, como comprar e contato
+function Rodape({ loja, endereco, fatos, categorias, onCategoria, onInfo }) {
+  const ano = new Date().getFullYear()
+  const ir = (id) => { onCategoria(id) }
+  return (
+    <footer className="cat-rodape">
+      <div className="cat-rodape-in">
+        <div className="cat-rodape-col cat-rodape-loja">
+          <h3>{loja.nome}</h3>
+          {loja.descricao && <p>{loja.descricao}</p>}
+        </div>
+        {categorias.length > 0 && (
+          <div className="cat-rodape-col">
+            <h3>{t('Categorias')}</h3>
+            <ul>
+              <li><button onClick={() => ir(null)}>{t('Início')}</button></li>
+              {categorias.map((c) => <li key={c.id}><button onClick={() => ir(c.id)}>{c.nome}</button></li>)}
+            </ul>
+          </div>
+        )}
+        {fatos.length > 0 && (
+          <div className="cat-rodape-col">
+            <h3>{t('Como comprar')}</h3>
+            <ul>
+              {fatos.map((f) => <li key={f.id}><span>{f.titulo}{f.texto && <small>{f.texto}</small>}</span></li>)}
+              <li><button onClick={onInfo}>{t('Ver todas as informações')}</button></li>
+            </ul>
+          </div>
+        )}
+        {(loja.whatsapp || loja.instagram || loja.endereco_loja) && (
+          <div className="cat-rodape-col">
+            <h3>{t('Contato')}</h3>
+            <ul>
+              {loja.whatsapp && <li><a href={linkWhatsapp(loja.whatsapp)} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}
+              {loja.instagram && <li><a href={`https://instagram.com/${loja.instagram}`} target="_blank" rel="noopener noreferrer">@{loja.instagram}</a></li>}
+              {loja.endereco_loja && <li><a href={linkMapa(loja.endereco_loja)} target="_blank" rel="noopener noreferrer">{loja.endereco_loja}</a></li>}
+            </ul>
+            <div className="cat-rodape-redes">
+              {loja.whatsapp && <a className="cat-icone" href={linkWhatsapp(loja.whatsapp)} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><IconeWhats /></a>}
+              {loja.instagram && <a className="cat-icone" href={`https://instagram.com/${loja.instagram}`} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><IconeInsta /></a>}
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="cat-rodape-fim">
+        <span>© {ano} {loja.nome}</span>
+        <a className="cat-feito" href="/">{t('Catálogo feito com')} <b>Daxel</b></a>
+      </div>
+    </footer>
+  )
+}
+
+// menu do celular (no estilo das lojas virtuais): gaveta pela esquerda com o X no canto, itens grandes separados
+// por linhas, "Produtos" abre a lista de categorias, links menores, contato e redes no fim
+function Menu({ loja, endereco, categorias, atual, onEscolher, onInfo, onFechar }) {
+  const painel = useRef(null)
+  const [saindo, setSaindo] = useState(false)
+  const [sub, setSub] = useState(false) // lista de categorias aberta
+  // ao fechar: sai junto com a animação (e, por garantia, fecha mesmo se a animação não avisar)
+  useEffect(() => { if (!saindo) return; const id = setTimeout(onFechar, 300); return () => clearTimeout(id) }, [saindo]) // eslint-disable-line react-hooks/exhaustive-deps
+  const fechar = () => { if (semMovimento()) onFechar(); else setSaindo(true) }
+  useEffect(() => {
+    document.body.classList.add('sem-rolar')
+    painel.current?.focus({ preventScroll: true })
+    const tecla = (e) => { if (e.key === 'Escape') fechar() }
+    window.addEventListener('keydown', tecla)
+    return () => { document.body.classList.remove('sem-rolar'); window.removeEventListener('keydown', tecla) }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const whats = loja.whatsapp && { href: linkWhatsapp(loja.whatsapp), onClick: () => contar(endereco, 'whats'), target: '_blank', rel: 'noopener noreferrer' }
+  const insta = loja.instagram && { href: `https://instagram.com/${loja.instagram}`, target: '_blank', rel: 'noopener noreferrer' }
+  return (
+    <div className={'cat-menu' + (saindo ? ' saindo' : '')} onClick={fechar} onAnimationEnd={(e) => { if (saindo && e.target === painel.current) onFechar() }}>
+      <nav ref={painel} tabIndex={-1} className="cat-menu-painel" aria-label={t('Menu')} onClick={(e) => e.stopPropagation()}>
+        <div className="cat-menu-topo">
+          {sub
+            ? <><button className="cat-icone cat-menu-voltar" onClick={() => setSub(false)} aria-label={t('Voltar')}><IconeVoltar /></button><b className="cat-menu-titulo">{t('Categorias')}</b></>
+            : <button className="cat-icone" onClick={fechar} aria-label={t('Fechar')}><IconeX /></button>}
+        </div>
+
+        {!sub ? (
+          <div className="cat-menu-tela" key="principal">
+            <ul className="cat-menu-lista">
+              <li><button className={!atual ? 'on' : ''} onClick={() => onEscolher(null)}>{t('Início')}</button></li>
+              {categorias.length > 0 && <li><button onClick={() => setSub(true)}>{t('Categorias')}<IconeSeta /></button></li>}
+            </ul>
+            <div className="cat-menu-links">
+              {temInformacoes(loja) && <button onClick={onInfo}>{t('Informações da loja')}</button>}
+              {whats && <a {...whats}>{t('Fale conosco')}</a>}
+            </div>
+            {(whats || insta) && (
+              <div className="cat-menu-contato">
+                {whats && <a {...whats}><IconeCelular /> {mostrarWhatsapp(loja.whatsapp)}</a>}
+                {insta && <a {...insta}><IconeArroba /> {loja.instagram}</a>}
+              </div>
+            )}
+            {(whats || insta) && (
+              <div className="cat-menu-redes">
+                {whats && <a {...whats} aria-label="WhatsApp"><IconeWhats /></a>}
+                {insta && <a {...insta} aria-label="Instagram"><IconeInsta /></a>}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="cat-menu-tela entra" key="categorias">
+            <ul className="cat-menu-lista">
+              {categorias.map((c) => <li key={c.id}><button className={atual === c.id ? 'on' : ''} onClick={() => onEscolher(c.id)}>{c.nome}<IconeSeta /></button></li>)}
+            </ul>
+            <button className="cat-botao sec cat-menu-todos" onClick={() => onEscolher('todos')}>{t('Ver todos os produtos')}</button>
+          </div>
+        )}
+      </nav>
+    </div>
+  )
+}
+
+// Folha por cima da página, no jeito da Apple (mesmo movimento das folhas do painel):
+// acompanha o dedo ao arrastar para baixo, segue na velocidade do gesto ao soltar, dá para pegar no meio do caminho
+// e sai pelo mesmo caminho por onde entrou (no X, no Esc, tocando fora ou arrastando).
+// lado 'direita': no computador vira uma gaveta que entra pela direita (a sacolinha)
+function Folha({ rotulo, onFechar, children, classe = '', lado }) {
+  const { folha, fundo, fechar } = useFolhaMovel(onFechar, { lado })
+  useEffect(() => {
+    document.body.classList.add('sem-rolar')
+    folha.current?.focus({ preventScroll: true })
+    return () => document.body.classList.remove('sem-rolar')
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div ref={fundo} className={'cat-fundo' + (lado === 'direita' ? ' lado' : '')} onClick={() => fechar()}>
+      <div ref={folha} tabIndex={-1} className={'cat-folha ' + classe} role="dialog" aria-modal="true" aria-label={rotulo} onClick={(e) => e.stopPropagation()}>
+        <button className="cat-fechar" onClick={() => fechar()} aria-label={t('Fechar')}><IconeX /></button>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function DetalheProduto({ p, onFechar, ...resto }) {
+  return (
+    <Folha rotulo={p.nome} onFechar={onFechar} classe="cat-detalhe">
+      {/* trocar de produto (relacionados) recomeça fotos e escolhas */}
+      <PaginaProduto key={p.id} p={p} {...resto} />
+    </Folha>
+  )
+}
+
+function PaginaProduto({ p, loja, endereco, fatos, categoria, relacionados, qtdNaSacola, onAdicionar, onTrocar, onVerSacola }) {
+  const [foto, setFoto] = useState(0)
+  const vs = variacoesDe(p)
+  // variação com uma opção só já vem escolhida
+  const [escolhas, setEscolhas] = useState(() => vs.map((g) => (g.opcoes.length === 1 ? g.opcoes[0] : null)))
+  const [falta, setFalta] = useState(-1) // variação que o cliente esqueceu de escolher (fica destacada)
+  const [colocou, setColocou] = useState(false) // confirmação rápida no botão
+  const completo = escolhas.every(Boolean)
+  const naSacola = completo ? qtdNaSacola(escolhas) : 0
+  // preço com o que já foi escolhido; faltando escolha numa variação que muda o preço, mostra "A partir de"
+  const mudaPreco = p.preco != null && temExtras(p)
+  const precoAgora = p.preco == null ? null : vs.reduce((s, g, i) => s + (escolhas[i] ? extraDe(g, escolhas[i]) : Math.min(...g.opcoes.map((o) => extraDe(g, o)))), p.preco)
+  const faltaPreco = mudaPreco && vs.some((g, i) => !escolhas[i] && new Set(g.opcoes.map((o) => extraDe(g, o))).size > 1)
+  const off = desconto(p.preco_antigo, p.preco)
+  const raiz = useRef(null)
+  // ao trocar de produto, volta para o topo da folha
+  useEffect(() => { raiz.current?.closest('.cat-folha')?.scrollTo({ top: 0 }) }, [])
+  useEffect(() => { if (!colocou) return; const id = setTimeout(() => setColocou(false), 1400); return () => clearTimeout(id) }, [colocou])
+
+  function escolher(i, o) {
+    setEscolhas((e) => e.map((x, k) => (k === i ? o : x)))
+    if (falta === i) setFalta(-1)
+  }
+  function adicionar() {
+    const i = escolhas.findIndex((x) => !x)
+    if (i >= 0) { setFalta(i); navigator.vibrate?.([12, 40, 12]); return }
+    onAdicionar(escolhas)
+    setColocou(true)
+  }
+  const trilho = useRef(null)
+  const link = `${window.location.origin}/${endereco}?p=${p.id}`
+  const escolhido = completo && vs.length ? `\n${textoEscolhas(p, escolhas)}` : ''
+  const mensagem = `${t('Olá, {loja}! Tenho interesse neste produto:', { loja: loja.nome })}\n*${p.nome}*${p.preco != null ? ` (${valor(precoAgora)})` : ''}${escolhido}\n${link}`
+  const rolar = () => {
+    const el = trilho.current
+    if (el) setFoto(Math.round(el.scrollLeft / el.clientWidth))
+  }
+  const irPara = (i) => trilho.current?.scrollTo({ left: i * trilho.current.clientWidth, behavior: semMovimento() ? 'auto' : 'smooth' })
+  async function compartilhar() {
+    if (navigator.share) { try { await navigator.share({ title: p.nome, url: link }) } catch { /* cancelou */ } return }
+    try { await navigator.clipboard.writeText(link); setCopiado(true) } catch { /* sem acesso */ }
+  }
+  const [copiado, setCopiado] = useState(false)
+  useEffect(() => { if (!copiado) return; const id = setTimeout(() => setCopiado(false), 1600); return () => clearTimeout(id) }, [copiado])
+
+  return (
+    <div ref={raiz} className="cat-pd">
+      <div className="cat-pd-galeria">
+        {p.fotos.length > 0 ? (
+          <div className="cat-galeria">
+            <div className="cat-trilho" ref={trilho} onScroll={rolar}>
+              {p.fotos.map((f, i) => <img key={f} src={urlFoto(f)} alt={t('Foto {n} de {total}', { n: i + 1, total: p.fotos.length })} loading={i ? 'lazy' : 'eager'} decoding="async" />)}
+            </div>
+            {off > 0 && <span className="cat-selo grande">-{off}%</span>}
+            {p.fotos.length > 1 && (
+              <div className="cat-pontos">
+                {p.fotos.map((f, i) => <button key={f} className={i === foto ? 'on' : ''} onClick={() => irPara(i)} aria-label={t('Foto {n} de {total}', { n: i + 1, total: p.fotos.length })} />)}
+              </div>
+            )}
+          </div>
+        ) : <div className="cat-galeria vazia"><IconeSemFoto /></div>}
+        {p.fotos.length > 1 && (
+          <div className="cat-miniaturas">
+            {p.fotos.map((f, i) => (
+              <button key={f} className={i === foto ? 'on' : ''} onClick={() => irPara(i)} aria-label={t('Foto {n} de {total}', { n: i + 1, total: p.fotos.length })}>
+                <img src={miniatura(f)} alt="" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="cat-pd-info">
+        {categoria && <small className="cat-pd-cat">{categoria}</small>}
+        <h2>{p.nome}</h2>
+        <div className="cat-pd-preco">
+          <b key={precoAgora} className={'cat-preco grande' + (p.preco == null ? ' consulte' : '') + (mudaPreco ? ' muda' : '')}>
+            {p.preco == null ? t('Consulte') : faltaPreco ? <><small>{t('A partir de')}</small> {valor(precoAgora)}</> : valor(precoAgora)}
+          </b>
+          {p.preco_antigo > 0 && p.preco != null && !faltaPreco && (
+            <span className="cat-promo"><s>{valor(precoAgora + p.preco_antigo - p.preco)}</s><span className="cat-selo solto">-{off}%</span></span>
+          )}
+        </div>
+
+        {vs.map((g, i) => (
+          <div key={g.nome} className={'cat-var' + (falta === i ? ' falta' : '')}>
+            <span className="cat-var-nome">{g.nome}{escolhas[i] ? <small>{escolhas[i]}</small> : falta === i && <em>{t('Escolha uma opção')}</em>}</span>
+            <div className="cat-var-ops" role="radiogroup" aria-label={g.nome}>
+              {g.opcoes.map((o) => (
+                <button key={o} role="radio" aria-checked={escolhas[i] === o} className={escolhas[i] === o ? 'on' : ''} onClick={() => escolher(i, o)}>{o}{p.preco != null && extraDe(g, o) > 0 && <small>+{valor(extraDe(g, o))}</small>}</button>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        <div className="cat-acoes">
+          {naSacola && !colocou
+            ? <button className="cat-botao" onClick={onVerSacola}><IconeSacola /> {t('Na sacolinha')} ({naSacola}) · {t('Ver')}</button>
+            : <button className={'cat-botao' + (completo ? '' : ' incompleto') + (colocou ? ' ok' : '')} onClick={adicionar} disabled={!loja.whatsapp}>
+              {colocou ? <><IconeCerto /> {t('Adicionado!')}</> : <><IconeSacola /> {completo ? t('Adicionar à sacolinha') : t('Escolha: {nome}', { nome: vs[escolhas.findIndex((x) => !x)].nome })}</>}
+            </button>}
+          {loja.whatsapp
+            ? <a className="cat-botao sec" href={linkWhatsapp(loja.whatsapp, mensagem)} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer"><IconeWhats /> {t('Perguntar no WhatsApp')}</a>
+            : <small className="cat-obs">{t('Esta loja ainda não informou o WhatsApp.')}</small>}
+        </div>
+
+        {p.descricao && (
+          <div className="cat-pd-bloco">
+            <h3>{t('Descrição')}</h3>
+            <p className="cat-descricao">{p.descricao}</p>
+          </div>
+        )}
+        {fatos.length > 0 && (
+          <ul className="cat-pd-fatos">
+            {fatos.filter((f) => f.id !== 'horario').map((f) => <li key={f.id}>{f.icone}<span><b>{f.titulo}</b>{f.texto && <small>{f.texto}</small>}</span></li>)}
+          </ul>
+        )}
+        <button className="cat-compartilhar" onClick={compartilhar}><IconeCompartilhar /> {copiado ? t('Link copiado!') : t('Compartilhar produto')}</button>
+      </div>
+
+      {relacionados.length > 0 && (
+        <div className="cat-pd-rel">
+          <h3>{t('Você também pode gostar')}</h3>
+          <div className="cat-rel-trilho">
+            {relacionados.map((r) => (
+              <button key={r.id} className="cat-rel" onClick={() => onTrocar(r.id)}>
+                <span className="cat-foto">{r.fotos[0] ? <img src={miniatura(r.fotos[0])} alt="" loading="lazy" decoding="async" /> : <IconeSemFoto />}</span>
+                <span className="cat-nome">{r.nome}</span>
+                <PrecoCartao p={r} />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Informações da loja: horário, endereço (com mapa), entrega/retirada e pagamento
+function InfoLoja({ loja, endereco, onFechar }) {
+  return (
+    <Folha rotulo={t('Informações da loja')} onFechar={onFechar} classe="cat-info">
+      <div className="cat-info-topo"><Logo loja={loja} classe="media" /><span><small>{t('Informações da loja')}</small><h2>{loja.nome}</h2></span></div>
+      <div className="cat-info-lista">
+        {loja.horario && <div className="cat-info-item"><IconeRelogio /><span><b>{t('Horário de atendimento')}</b><p>{loja.horario}</p></span></div>}
+        {loja.endereco_loja && (
+          <div className="cat-info-item"><IconeLocal /><span><b>{t('Endereço')}</b><p>{loja.endereco_loja}</p>
+            <a href={linkMapa(loja.endereco_loja)} target="_blank" rel="noopener noreferrer">{t('Ver no mapa')} <IconeSeta /></a></span></div>
+        )}
+        {(loja.entrega || loja.retirada) && (
+          <div className="cat-info-item"><IconeCaixa /><span><b>{loja.entrega && loja.retirada ? t('Entrega e retirada') : loja.entrega ? t('Entrega') : t('Retirada no local')}</b>
+            <p>{[loja.entrega && (loja.entrega_info || t('Fazemos entrega.')), loja.retirada && t('Você também pode retirar o pedido.')].filter(Boolean).join(' ')}</p></span></div>
+        )}
+        {loja.pagamento && <div className="cat-info-item"><IconeCartao /><span><b>{t('Formas de pagamento')}</b><p>{loja.pagamento}</p></span></div>}
+      </div>
+      {loja.whatsapp && <a className="cat-botao whats" href={linkWhatsapp(loja.whatsapp)} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer"><IconeWhats /> {t('Falar no WhatsApp')}</a>}
+    </Folha>
+  )
+}
+
+function Sacola({ itens, loja, endereco, mudarQtd, esvaziar, onFechar }) {
+  // como receber: com as duas opções o cliente escolhe; com uma só, ela já vale
+  const modos = [loja.entrega && 'entrega', loja.retirada && 'retirada'].filter(Boolean)
+  const [receber, setReceber] = useState(modos.length === 1 ? modos[0] : '')
+  const [falta, setFalta] = useState(0) // conta os toques sem escolher: faz a escolha tremer
+  const textoReceber = receber === 'entrega' ? t('Entrega') : receber === 'retirada' ? t('Retirada no local') : ''
+  const unitario = (i) => precoComEscolhas(i.p, i.escolhas) // preço de uma unidade, com o acréscimo das opções
+  const comPreco = itens.filter((i) => i.p.preco != null)
+  const total = comPreco.reduce((s, i) => s + unitario(i) * i.qtd, 0)
+  const semPreco = itens.length > comPreco.length
+  const qtd = itens.reduce((s, i) => s + i.qtd, 0)
+  const linhas = itens.map((i) => `• ${i.qtd}x ${i.p.nome}` + (i.escolhas.length ? ` [${textoEscolhas(i.p, i.escolhas)}]` : '') + (i.p.preco != null ? ` (${t('{preco} cada', { preco: valor(unitario(i)) })})` : ` (${t('Consulte')})`))
+  const mensagem = [
+    t('Olá, {loja}! Quero fazer um pedido pelo catálogo:', { loja: loja.nome }), '', ...linhas, '',
+    comPreco.length ? `*${t('Total')}: ${moeda(total, idioma())}*` + (semPreco ? ` ${t('+ itens sob consulta')}` : '') : '',
+    textoReceber && `${t('Receber')}: *${textoReceber}*`,
+    receber === 'entrega' ? `${t('Endereço para entrega')}: ` : '',
+    `${window.location.origin}/${endereco}`,
+  ].filter((l) => l !== false).filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n')
+
+  return (
+    <Folha rotulo={t('Sua sacolinha')} onFechar={onFechar} classe="cat-sacola" lado="direita">
+      <div className="cat-sacola-topo">
+        <h2>{t('Sua sacolinha')}</h2>
+        {qtd > 0 && <small>{t('{n} item(ns)', { n: qtd })}</small>}
+      </div>
+      {itens.length === 0 && (
+        <div className="cat-sacola-vazia">
+          <span className="cat-vazio-icone"><IconeSacola /></span>
+          <b>{t('Sacolinha vazia')}</b>
+          <p>{t('Toque em um produto e em "Adicionar à sacolinha".')}</p>
+        </div>
+      )}
+      <div className="cat-itens">
+        {itens.map(({ p, qtd, escolhas }) => (
+          <div key={p.id + '|' + escolhas.join('|')} className="cat-item">
+            <span className="cat-item-foto">{p.fotos[0] ? <img src={miniatura(p.fotos[0])} alt="" /> : <IconeSemFoto />}</span>
+            <span className="cat-item-txt">
+              <b>{p.nome}</b>
+              {escolhas.length > 0 && <small className="cat-item-var">{textoEscolhas(p, escolhas)}</small>}
+              <span className="cat-item-baixo">
+                <span className="cat-qtd-botoes">
+                  <button onClick={() => mudarQtd(p.id, -1, escolhas)} aria-label={qtd === 1 ? t('Tirar') : '-1'}>{qtd === 1 ? <IconeLixo /> : '−'}</button>
+                  <b>{qtd}</b>
+                  <button onClick={() => mudarQtd(p.id, 1, escolhas)} aria-label="+1">+</button>
+                </span>
+                <b className="cat-item-preco">{p.preco == null ? <small>{t('Consulte')}</small> : valor(precoComEscolhas(p, escolhas) * qtd)}</b>
+              </span>
+            </span>
+          </div>
+        ))}
+      </div>
+      {itens.length > 0 && (
+        <div className="cat-sacola-fim">
+          {modos.length > 0 && (
+            <div key={falta} className={'cat-var cat-receber' + (falta && !receber ? ' falta' : '')}>
+              <span className="cat-var-nome">{t('Como quer receber?')}</span>
+              <div className="cat-var-ops" role="radiogroup" aria-label={t('Como quer receber?')}>
+                {modos.map((m) => (
+                  <button key={m} role="radio" aria-checked={receber === m} className={receber === m ? 'on' : ''} onClick={() => setReceber(m)}>
+                    {m === 'entrega' ? t('Entrega') : t('Retirada no local')}
+                  </button>
+                ))}
+              </div>
+              {receber === 'entrega' && loja.entrega_info && <small className="cat-receber-info">{loja.entrega_info}</small>}
+              {receber === 'entrega' && <small className="cat-receber-info">{t('No WhatsApp, é só completar o endereço de entrega.')}</small>}
+              {receber === 'retirada' && loja.endereco_loja && <small className="cat-receber-info">{loja.endereco_loja}</small>}
+            </div>
+          )}
+          <div className="cat-total">
+            <span>{t('Total')}</span>
+            <b>{moeda(total, idioma())}</b>
+          </div>
+          {semPreco && <small className="cat-obs">{t('+ itens sob consulta')}</small>}
+          <div className="cat-acoes">
+            {modos.length > 0 && !receber
+              ? <button className="cat-botao whats incompleto" onClick={() => setFalta((n) => n + 1)}><IconeWhats /> {t('Escolha entrega ou retirada')}</button>
+              : <a className="cat-botao whats" href={linkWhatsapp(loja.whatsapp, mensagem)} onClick={() => contar(endereco, 'pedido')} target="_blank" rel="noopener noreferrer"><IconeWhats /> {t('Enviar pedido pelo WhatsApp')}</a>}
+            <button className="cat-link" onClick={() => { if (window.confirm(t('Esvaziar a sacolinha?'))) esvaziar() }}>{t('Esvaziar')}</button>
+          </div>
+        </div>
+      )}
+    </Folha>
+  )
+}
+
+// ---------- ícones (desenhados aqui para a página não depender do painel)
+const Svg = ({ children, size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+)
+const IconeInfo = () => <Svg size={20}><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></Svg>
+const IconeRelogio = () => <Svg><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Svg>
+const IconeLocal = () => <Svg><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></Svg>
+const IconeCaixa = () => <Svg><path d="M3 7l9-4 9 4v10l-9 4-9-4z" /><path d="M3 7l9 4 9-4M12 11v10" /></Svg>
+const IconeCaminhao = () => <Svg><path d="M2 6h11v10H2zM13 9h4.5L21 12.5V16h-8" /><circle cx="6" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></Svg>
+const IconeCartao = () => <Svg><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h4" /></Svg>
+const IconeVoltar = () => <Svg size={18}><path d="M15 18l-6-6 6-6" /></Svg>
+const IconeCelular = () => <Svg size={18}><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M11 18h2" /></Svg>
+const IconeArroba = () => <Svg size={18}><circle cx="12" cy="12" r="3.5" /><path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.3 6.7" /></Svg>
+const IconeSeta = () => <Svg size={14}><path d="M9 6l6 6-6 6" /></Svg>
+const IconeX = () => <Svg><path d="M6 6l12 12M18 6L6 18" /></Svg>
+const IconeSacola = () => <Svg><path d="M5 8h14l-1.2 12H6.2z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></Svg>
+const IconeLixo = () => <Svg size={16}><path d="M4 7h16" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></Svg>
+const IconeSemFoto = () => <Svg size={28}><rect x="3" y="5" width="18" height="15" rx="2" /><circle cx="9" cy="10.5" r="1.8" /><path d="M21 16l-5-5-8 9" /></Svg>
+const IconeInsta = () => <Svg><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r=".6" fill="currentColor" /></Svg>
+const IconeLupa = () => <Svg><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></Svg>
+const IconeMenu = () => <Svg size={22}><path d="M4 7h16M4 12h16M4 17h16" /></Svg>
+const IconeSacolaMais = () => <Svg size={19}><path d="M5 8h14l-1.2 12H6.2z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /><path d="M12 11.5v5M9.5 14h5" /></Svg>
+const IconeCerto = () => <Svg size={18}><path d="M5 12.5l4.5 4.5L19 7.5" /></Svg>
+const IconeCompartilhar = () => <Svg size={18}><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></Svg>
+const IconeWhats = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 2.2A9.7 9.7 0 0 0 3.6 16.8L2.3 21.7l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.1 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.1-.1z" />
+  </svg>
+)

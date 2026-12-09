@@ -1,0 +1,229 @@
+// Regras do catálogo, sem tela e sem banco: preço, endereço da loja, WhatsApp, busca e mensagens.
+// Usado pelo painel do lojista e pela página pública do catálogo.
+
+// texto sem acento e em minúsculas, para buscar e comparar ("Pão" acha "pao")
+export const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+
+// ---------- preço (guardado em centavos, para não ter erro de arredondamento)
+// "1.234,50", "1234,5", "1234.50" e "R$ 12" funcionam; vazio = sem preço (null); inválido = NaN
+export function lerPreco(texto) {
+  const s = String(texto ?? '').replace(/\s/g, '').replace(/R\$/i, '')
+  if (!s) return null
+  const limpo = s.replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')
+  if (!/^\d+(\.\d{1,2})?$/.test(limpo)) return NaN
+  return Math.round(Number(limpo) * 100)
+}
+// centavos -> texto para o campo de digitar ("1234,50")
+export const precoParaCampo = (c) => (c == null ? '' : (c / 100).toFixed(2).replace('.', ','))
+// centavos -> "R$ 1.234,50" (formato do idioma)
+export const moeda = (c, idioma = 'pt-BR') =>
+  (c / 100).toLocaleString(idioma, { style: 'currency', currency: 'BRL' })
+
+// ---------- endereço do catálogo (daxel.vercel.app/<endereço>)
+export const RESERVADOS = ['api', 'assets', 'admin', 'app', 'login', 'entrar', 'conta', 'logos', 'daxel', 'catalogo', 'www', 'suporte', 'ajuda', 'termos']
+export function limparEndereco(s) {
+  return norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').slice(0, 40)
+}
+export function enderecoValido(s) {
+  return /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(s) && !RESERVADOS.includes(s)
+}
+
+// ---------- contatos
+export const soNumeros = (s) => String(s ?? '').replace(/\D/g, '')
+// WhatsApp guardado só com números e com o código do país (55 quando faltar)
+export function lerWhatsapp(s) {
+  let n = soNumeros(s)
+  if (!n) return ''
+  if (n.length <= 11) n = '55' + n
+  return n
+}
+export const whatsappValido = (n) => n === '' || /^\d{12,15}$/.test(n)
+// "5511988887777" -> "(11) 98888-7777"
+export function mostrarWhatsapp(n) {
+  const m = String(n || '').match(/^55(\d{2})(\d{4,5})(\d{4})$/)
+  return m ? `(${m[1]}) ${m[2]}-${m[3]}` : n ? '+' + n : ''
+}
+export const lerInstagram = (s) => String(s ?? '').trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '')
+export const instagramValido = (s) => /^[A-Za-z0-9._]{0,30}$/.test(s)
+
+export function linkWhatsapp(numero, texto) {
+  if (!numero) return null
+  return `https://wa.me/${numero}` + (texto ? `?text=${encodeURIComponent(texto)}` : '')
+}
+
+// ---------- cores
+export const corValida = (s) => /^#[0-9a-f]{6}$/i.test(s || '')
+// cor de texto legível sobre uma cor de fundo
+export function textoSobre(hex) {
+  const n = parseInt(hex.slice(1), 16)
+  const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
+  const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255)
+  return L > 0.4 ? '#10131a' : '#ffffff'
+}
+// ---------- aparência do catálogo (o que a loja escolhe em Minha loja)
+export const TEMAS = ['auto', 'escuro', 'claro']
+export const FORMATOS_FOTO = ['quadrada', 'retrato', 'paisagem']
+export const VITRINES = ['grade', 'lista']
+// valores guardados que não existem mais (ou vazios) viram o padrão
+export const aparencia = (l = {}) => ({
+  tema: TEMAS.includes(l.tema) ? l.tema : 'auto',
+  formato_foto: FORMATOS_FOTO.includes(l.formato_foto) ? l.formato_foto : 'quadrada',
+  vitrine: VITRINES.includes(l.vitrine) ? l.vitrine : 'grade',
+})
+
+export const CORES_SUGERIDAS = ['#1e63ff', '#7c3aed', '#db2777', '#e11d48', '#ea580c', '#ca8a04', '#16a34a', '#0d9488', '#0f172a', '#78350f']
+
+// ---------- fotos: cada foto tem a versão grande e a pequena ("-p"), usada nas listas
+export const fotoPequena = (caminho) => (caminho ? caminho.replace(/(\.[a-z]+)$/i, '-p$1') : '')
+export const MAX_FOTOS = 5
+
+// ---------- busca de produtos
+export function filtrarProdutos(produtos, { busca = '', categoria = null } = {}) {
+  const b = norm(busca)
+  return produtos.filter((p) =>
+    (!categoria || (categoria === 'sem' ? !p.categoria : p.categoria === categoria))
+    && (!b || norm(p.nome).includes(b) || norm(p.descricao).includes(b)))
+}
+
+// ---------- resumo do catálogo (Início)
+// dados: { loja, categorias, produtos } do painel
+export function resumoDoCatalogo({ loja, categorias, produtos }) {
+  const semFoto = produtos.filter((p) => !p.fotos.length)
+  const semCategoria = produtos.filter((p) => !p.categoria_id)
+  const semPreco = produtos.filter((p) => p.mostrar_preco && p.preco_centavos == null)
+  const semDescricao = produtos.filter((p) => !p.descricao.trim())
+  // quantos produtos em cada categoria (na ordem do catálogo), e os sem categoria no fim
+  const porCategoria = [
+    ...categorias.map((c) => ({ id: c.id, nome: c.nome, total: produtos.filter((p) => p.categoria_id === c.id).length })),
+    ...(semCategoria.length ? [{ id: 'sem', nome: null, total: semCategoria.length }] : []),
+  ]
+  // passos para o catálogo ficar completo (cada um vale o mesmo na porcentagem)
+  const passos = [
+    { id: 'logo', ok: !!loja.logo },
+    { id: 'whatsapp', ok: !!loja.whatsapp },
+    { id: 'descricao', ok: !!loja.descricao.trim() },
+    { id: 'categorias', ok: categorias.length > 0 },
+    { id: 'produtos', ok: produtos.length > 0 },
+    { id: 'fotos', ok: produtos.length > 0 && semFoto.length === 0 },
+  ]
+  const completo = Math.round((passos.filter((p) => p.ok).length / passos.length) * 100)
+  // alterados por último primeiro
+  const recentes = [...produtos].sort((a, b) => String(b.atualizado_em || '').localeCompare(String(a.atualizado_em || '')))
+  return { semFoto, semCategoria, semPreco, semDescricao, porCategoria, passos, completo, recentes }
+}
+
+// "hoje", "ontem" ou dias atrás (número), a partir de uma data salva
+export function diasDesde(quando, agora = Date.now()) {
+  if (!quando) return null
+  const d = new Date(quando), h = new Date(agora)
+  const meia = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  return Math.round((meia(h) - meia(d)) / 86400000)
+}
+
+// ---------- variações do produto (ex.: Cor: Azul, Preto / Tamanho: P, M, G)
+export const MAX_VARIACOES = 3
+export const MAX_OPCOES = 20
+export const MAX_TEXTO_VARIACAO = 30
+export const SUGESTOES_VARIACAO = ['Cor', 'Tamanho', 'Sabor', 'Modelo']
+
+// "P, M, G" vira ['P', 'M', 'G'] (dá para colar várias opções de uma vez, separadas por vírgula)
+export const separarOpcoes = (texto) => String(texto ?? '').split(/[,;\n]/).map((s) => s.trim().replace(/\s+/g, ' ')).filter(Boolean)
+
+// limpa o que veio do formulário: tira espaços, grupos sem nome e opções repetidas.
+// extras (opcional): acréscimo de preço de cada opção, na mesma ordem das opções (texto do campo ou centavos).
+// Devolve { variacoes } ou { erro: código } (o painel traduz o código para a mensagem)
+export function limparVariacoes(lista = []) {
+  const variacoes = []
+  for (const g of lista) {
+    const nome = String(g.nome ?? '').trim().replace(/\s+/g, ' ')
+    const vistas = new Set()
+    const opcoes = []
+    const extras = []
+    for (const [k, o] of (g.opcoes || []).entries()) {
+      const op = String(o ?? '').trim().replace(/\s+/g, ' ')
+      if (!op || vistas.has(norm(op))) continue
+      const bruto = g.extras?.[k]
+      const extra = typeof bruto === 'number' ? bruto : lerPreco(bruto)
+      if (Number.isNaN(extra) || (extra != null && (extra < 0 || extra > 100000000))) return { erro: 'preco-opcao', nome: op }
+      vistas.add(norm(op)); opcoes.push(op); extras.push(extra || 0)
+    }
+    if (!nome && !opcoes.length) continue // grupo vazio: ignora
+    if (!nome) return { erro: 'sem-nome' }
+    if (!opcoes.length) return { erro: 'sem-opcoes', nome }
+    if (nome.length > MAX_TEXTO_VARIACAO || opcoes.some((o) => o.length > MAX_TEXTO_VARIACAO)) return { erro: 'longo' }
+    if (opcoes.length > MAX_OPCOES) return { erro: 'muitas-opcoes', nome }
+    if (variacoes.some((v) => norm(v.nome) === norm(nome))) return { erro: 'repetida', nome }
+    variacoes.push(extras.some(Boolean) ? { nome, opcoes, extras } : { nome, opcoes })
+  }
+  if (variacoes.length > MAX_VARIACOES) return { erro: 'muitas' }
+  return { variacoes }
+}
+
+// variações que vieram do banco/catálogo: só o que tem o formato certo
+export const variacoesDe = (p) => (Array.isArray(p?.variacoes) ? p.variacoes.filter((g) => g && typeof g.nome === 'string' && Array.isArray(g.opcoes) && g.opcoes.length) : [])
+
+// a escolha do cliente ainda vale? (a loja pode ter mudado as opções depois que ele pôs na sacolinha)
+export function escolhaValida(p, escolhas = []) {
+  const vs = variacoesDe(p)
+  if (vs.length !== escolhas.length) return false
+  return vs.every((g, i) => g.opcoes.includes(escolhas[i]))
+}
+
+// "Tamanho: M · Cor: Azul"
+export const textoEscolhas = (p, escolhas = []) => variacoesDe(p).map((g, i) => `${g.nome}: ${escolhas[i]}`).join(' · ')
+
+// acréscimo de uma opção (0 se não tiver)
+export const extraDe = (g, opcao) => (Array.isArray(g.extras) ? Number(g.extras[g.opcoes.indexOf(opcao)]) || 0 : 0)
+// alguma opção muda o preço?
+export const temExtras = (p) => variacoesDe(p).some((g) => Array.isArray(g.extras) && g.extras.some((x) => Number(x) > 0))
+// preço com as opções escolhidas (null = sob consulta). Escolha incompleta conta as que já foram escolhidas
+export function precoComEscolhas(p, escolhas = []) {
+  if (p?.preco == null) return null
+  return variacoesDe(p).reduce((soma, g, i) => soma + (escolhas[i] ? extraDe(g, escolhas[i]) : 0), p.preco)
+}
+// menor preço possível (para o "a partir de" do cartão)
+export function precoMinimo(p) {
+  if (p?.preco == null) return null
+  return variacoesDe(p).reduce((soma, g) => soma + Math.min(...g.opcoes.map((o) => extraDe(g, o))), p.preco)
+}
+
+// ---------- ordem, destaque e promoção
+// ordem do catálogo: a que o lojista escolheu; empate (ou produto ainda sem ordem) vai pelo nome
+export const porOrdem = (a, b) => (a.ordem || 0) - (b.ordem || 0) || a.nome.localeCompare(b.nome)
+// quanto o preço caiu, em % arredondado (ex.: de 150,00 por 129,90 = 13%)
+export const desconto = (antes, agora) => (antes > 0 && agora != null && agora < antes ? Math.round((1 - agora / antes) * 100) : 0)
+
+// ---------- informações para o cliente (aviso no topo, horário, endereço, entrega/retirada, pagamento)
+export const LIMITES_INFO = { aviso: 140, horario: 300, endereco_loja: 200, entrega_info: 200, pagamento: 200 }
+export const informacoes = (l = {}) => ({
+  aviso: l.aviso || '', horario: l.horario || '', endereco_loja: l.endereco_loja || '',
+  entrega: !!l.entrega, retirada: !!l.retirada, entrega_info: l.entrega_info || '', pagamento: l.pagamento || '',
+})
+// tem alguma informação para mostrar no "Informações da loja" do catálogo?
+export const temInformacoes = (l = {}) => !!(l.horario || l.endereco_loja || l.entrega || l.retirada || l.pagamento)
+// link do mapa para o endereço (abre no Google Maps do cliente)
+export const linkMapa = (endereco) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(endereco)}`
+
+// ---------- estatísticas
+// dados: { hoje: 'AAAA-MM-DD', dias: [{ dia, tipo, total }], produtos: [{ id, total }] } (vem do banco, já somado)
+// devolve os totais do período, os do período anterior (para comparar), as visitas dia a dia e os produtos mais vistos
+const TIPOS_ESTATISTICA = ['visita', 'produto', 'pedido', 'whats']
+const diaMenos = (dia, n) => { const d = new Date(dia + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10) }
+export function resumirEstatisticas(dados, produtos, dias) {
+  const hoje = dados?.hoje || new Date().toLocaleDateString('sv')
+  const lista = Array.from({ length: dias }, (_, i) => diaMenos(hoje, dias - 1 - i)) // do mais antigo até hoje
+  const inicio = lista[0], inicioAnterior = diaMenos(hoje, 2 * dias - 1)
+  const zerado = () => Object.fromEntries(TIPOS_ESTATISTICA.map((k) => [k, 0]))
+  const totais = zerado(), anteriores = zerado(), visitas = Object.fromEntries(lista.map((d) => [d, 0]))
+  for (const e of dados?.dias || []) {
+    if (!TIPOS_ESTATISTICA.includes(e.tipo)) continue
+    const n = Number(e.total) || 0
+    if (e.dia >= inicio && e.dia <= hoje) { totais[e.tipo] += n; if (e.tipo === 'visita') visitas[e.dia] += n }
+    else if (e.dia >= inicioAnterior && e.dia < inicio) anteriores[e.tipo] += n
+  }
+  const porId = new Map(produtos.map((p) => [p.id, p]))
+  const maisVistos = (dados?.produtos || []).filter((x) => porId.has(x.id)).slice(0, 5).map((x) => ({ produto: porId.get(x.id), total: Number(x.total) || 0 }))
+  return { totais, anteriores, visitas: lista.map((dia) => ({ dia, total: visitas[dia] })), maisVistos, vazio: TIPOS_ESTATISTICA.every((k) => !totais[k] && !anteriores[k]) }
+}
+// variação em % contra o período anterior (null quando não dá para comparar)
+export const variacao = (agora, antes) => (antes > 0 ? Math.round(((agora - antes) / antes) * 100) : null)

@@ -1,0 +1,224 @@
+// Ações do painel do lojista. Cada função confere os dados e devolve { erro } ou aplicar(R),
+// que grava pelo repositório R (banco + preparo de imagens), recebido do app (src/app/useConta.js).
+// As telas nunca falam com o banco direto: sempre passam por aqui.
+import { t } from '../i18n.js'
+import {
+  aparencia, informacoes, LIMITES_INFO, porOrdem, MAX_FOTOS, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, limparVariacoes, corValida, enderecoValido, fotoPequena, instagramValido, lerInstagram, lerPreco, lerWhatsapp, whatsappValido,
+} from '../dominio/catalogo.js'
+
+const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2))
+
+// ---------- produtos
+
+// fotos: lista na ordem da tela; cada item é { caminho } (já salva) ou { arquivo } (nova, escolhida agora)
+export function salvarProduto(dados, produto, form) {
+  const nome = form.nome.trim()
+  if (!nome) return { erro: t('Dê um nome ao produto.') }
+  if (nome.length > 80) return { erro: t('O nome do produto pode ter até 80 caracteres.') }
+  const preco = lerPreco(form.preco)
+  if (Number.isNaN(preco)) return { erro: t('Preço inválido. Exemplo: 49,90') }
+  if (form.descricao.length > 1000) return { erro: t('A descrição pode ter até 1000 caracteres.') }
+  if (form.fotos.length > MAX_FOTOS) return { erro: t('Cada produto pode ter até {n} fotos.', { n: MAX_FOTOS }) }
+  const { variacoes, erro: erroVar, nome: nomeVar } = limparVariacoes(form.variacoes)
+  if (erroVar) {
+    return { erro: {
+      'sem-nome': t('Dê um nome a cada variação. Ex: Cor, Tamanho.'),
+      'sem-opcoes': t('A variação "{nome}" precisa de pelo menos uma opção.', { nome: nomeVar }),
+      longo: t('Nome de variação e opção podem ter até {n} letras.', { n: MAX_TEXTO_VARIACAO }),
+      'muitas-opcoes': t('A variação "{nome}" pode ter até {n} opções.', { nome: nomeVar, n: MAX_OPCOES }),
+      repetida: t('A variação "{nome}" está repetida.', { nome: nomeVar }),
+      muitas: t('Cada produto pode ter até {n} variações.', { n: MAX_VARIACOES }),
+      'preco-opcao': t('Preço inválido na opção "{nome}". Exemplo: 20,00', { nome: nomeVar }),
+    }[erroVar] }
+  }
+  // promoção: preço menor que o normal; o normal aparece riscado no catálogo
+  let promo = null
+  if (form.emPromocao) {
+    if (preco == null) return { erro: t('Para colocar em promoção, digite primeiro o preço normal.') }
+    promo = lerPreco(form.promo)
+    if (promo == null || Number.isNaN(promo)) return { erro: t('Digite o preço promocional. Exemplo: 39,90') }
+    if (promo >= preco) return { erro: t('O preço promocional precisa ser menor que o preço normal.') }
+  }
+  const lojaId = dados.loja.id
+  // produto novo entra no fim da lista (a ordem pode ser mudada depois em "Organizar")
+  const ordem = produto ? undefined : dados.produtos.reduce((m, p) => Math.max(m, p.ordem || 0), 0) + 1
+
+  return {
+    aplicar: async (R) => {
+      // 1. envia as fotos novas (grande + pequena)
+      const caminhos = []
+      for (const f of form.fotos) {
+        if (f.caminho) { caminhos.push(f.caminho); continue }
+        const { grande, pequena } = await R.prepararFoto(f.arquivo).catch(() => { throw new Error(t('Não foi possível ler uma das fotos. Tente outra imagem.')) })
+        const caminho = `${lojaId}/p/${novoId()}.${R.extensao(grande)}`
+        await R.enviarArquivo(caminho, grande)
+        await R.enviarArquivo(fotoPequena(caminho), pequena)
+        caminhos.push(caminho)
+      }
+      // 2. grava o produto
+      await R.salvarProduto(lojaId, produto?.id, {
+        nome,
+        descricao: form.descricao.trim(),
+        preco_centavos: preco,
+        mostrar_preco: !!form.mostrarPreco,
+        categoria_id: form.categoria || null,
+        fotos: caminhos,
+        variacoes,
+        promo_centavos: promo,
+        destaque: !!form.destaque,
+        ...(ordem != null && { ordem }),
+      })
+      // 3. apaga as fotos que saíram
+      const sairam = (produto?.fotos || []).filter((c) => !caminhos.includes(c))
+      await R.apagarArquivos(sairam.flatMap((c) => [c, fotoPequena(c)]))
+    },
+  }
+}
+
+export function excluirProduto(produto) {
+  return {
+    aplicar: async (R) => {
+      await R.excluirProduto(produto.id)
+      await R.apagarArquivos((produto.fotos || []).flatMap((c) => [c, fotoPequena(c)]))
+    },
+  }
+}
+
+// cópia do produto (com cópias das fotos: cada produto com as suas, para excluir um não apagar as fotos do outro)
+export function duplicarProduto(dados, produto) {
+  const lojaId = dados.loja.id
+  const nome = t('{nome} (cópia)', { nome: produto.nome }).slice(0, 80)
+  return {
+    aplicar: async (R) => {
+      const fotos = []
+      for (const c of produto.fotos || []) {
+        const novo = `${lojaId}/p/${novoId()}.${c.split('.').pop()}`
+        await R.copiarArquivo(c, novo)
+        await R.copiarArquivo(fotoPequena(c), fotoPequena(novo))
+        fotos.push(novo)
+      }
+      await R.salvarProduto(lojaId, null, {
+        nome, descricao: produto.descricao, preco_centavos: produto.preco_centavos, mostrar_preco: produto.mostrar_preco,
+        promo_centavos: produto.promo_centavos ?? null, destaque: false, categoria_id: produto.categoria_id || null,
+        fotos, variacoes: produto.variacoes || [], ordem: produto.ordem || 0,
+      })
+    },
+  }
+}
+
+// sobe (-1) ou desce (+1) o produto dentro da categoria dele (o catálogo mostra por categoria); regrava a ordem que mudou
+export function moverProduto(dados, produto, direcao) {
+  const lista = dados.produtos.filter((p) => (p.categoria_id || null) === (produto.categoria_id || null)).sort(porOrdem)
+  const i = lista.findIndex((p) => p.id === produto.id)
+  const j = i + direcao
+  if (i < 0 || j < 0 || j >= lista.length) return { erro: null }
+  ;[lista[i], lista[j]] = [lista[j], lista[i]]
+  const mudaram = lista.map((p, k) => ({ p, ordem: k + 1 })).filter(({ p, ordem }) => (p.ordem || 0) !== ordem)
+  return { aplicar: async (R) => { for (const { p, ordem } of mudaram) await R.salvarProduto(null, p.id, { ordem }) } }
+}
+
+export const mudarCategoriaDoProduto = (produto, categoria) => ({
+  aplicar: (R) => R.salvarProduto(null, produto.id, { categoria_id: categoria || null }),
+})
+
+// ---------- categorias
+
+function conferirNomeCategoria(dados, nome, menos) {
+  const n = nome.trim()
+  if (!n) return t('Dê um nome à categoria.')
+  if (n.length > 40) return t('O nome da categoria pode ter até 40 caracteres.')
+  if (dados.categorias.some((c) => c.id !== menos && c.nome.trim().toLowerCase() === n.toLowerCase())) return t('Já existe uma categoria com esse nome.')
+  return null
+}
+
+export function criarCategoria(dados, nome) {
+  const erro = conferirNomeCategoria(dados, nome)
+  if (erro) return { erro }
+  const ordem = dados.categorias.reduce((m, c) => Math.max(m, c.ordem), 0) + 1
+  return { aplicar: (R) => R.criarCategoria(dados.loja.id, nome.trim(), ordem) }
+}
+
+export function renomearCategoria(dados, categoria, nome) {
+  const erro = conferirNomeCategoria(dados, nome, categoria.id)
+  if (erro) return { erro }
+  return { aplicar: (R) => R.mudarCategoria(categoria.id, { nome: nome.trim() }) }
+}
+
+export const excluirCategoria = (categoria) => ({ aplicar: (R) => R.excluirCategoria(categoria.id) })
+
+// sobe (-1) ou desce (+1) a categoria na ordem do catálogo; regrava a ordem de todas que mudaram
+export function moverCategoria(dados, categoria, direcao) {
+  const lista = [...dados.categorias]
+  const i = lista.findIndex((c) => c.id === categoria.id)
+  const j = i + direcao
+  if (i < 0 || j < 0 || j >= lista.length) return { erro: null }
+  ;[lista[i], lista[j]] = [lista[j], lista[i]]
+  const mudaram = lista.map((c, k) => ({ c, ordem: k + 1 })).filter(({ c, ordem }) => c.ordem !== ordem)
+  return { aplicar: async (R) => { for (const { c, ordem } of mudaram) await R.mudarCategoria(c.id, { ordem }) } }
+}
+
+// ---------- loja (só o dono)
+
+const NOMES_INFO = { aviso: 'Aviso no topo do catálogo', horario: 'Horário de atendimento', endereco_loja: 'Endereço', entrega_info: 'Sobre a entrega', pagamento: 'Formas de pagamento' }
+
+// logo e banner: undefined = não mexe; null = tirar; File = foto nova
+export function salvarLoja(dados, form, logo, banner) {
+  const nome = form.nome.trim()
+  if (!nome) return { erro: t('Dê um nome à loja.') }
+  if (nome.length > 60) return { erro: t('O nome da loja pode ter até 60 caracteres.') }
+  const slug = form.slug.trim().toLowerCase()
+  if (!enderecoValido(slug)) return { erro: t('Endereço inválido. Use de 3 a 40 letras minúsculas, números e hífen (sem hífen no começo ou no fim).') }
+  const whatsapp = lerWhatsapp(form.whatsapp)
+  if (!whatsappValido(whatsapp)) return { erro: t('WhatsApp inválido. Digite o número com DDD.') }
+  const instagram = lerInstagram(form.instagram)
+  if (!instagramValido(instagram)) return { erro: t('Instagram inválido. Digite só o nome de usuário.') }
+  if (!corValida(form.cor)) return { erro: t('Escolha uma cor.') }
+  if (form.descricao.length > 300) return { erro: t('A descrição pode ter até 300 caracteres.') }
+  const visual = aparencia(form)
+  // informações para o cliente: textos limpos e dentro do tamanho
+  const info = informacoes(form)
+  for (const k of Object.keys(LIMITES_INFO)) {
+    info[k] = info[k].trim()
+    if (info[k].length > LIMITES_INFO[k]) return { erro: t('Texto muito longo em "{campo}". Use até {n} letras.', { campo: t(NOMES_INFO[k]), n: LIMITES_INFO[k] }) }
+  }
+  if (!info.entrega) info.entrega_info = ''
+  const lojaId = dados.loja.id
+  const antiga = dados.loja.logo
+  const bannerAntigo = dados.loja.banner || null
+
+  return {
+    aplicar: async (R) => {
+      let caminhoLogo = antiga
+      if (logo === null) caminhoLogo = null
+      else if (logo) {
+        const blob = await R.prepararLogo(logo).catch(() => { throw new Error(t('Não foi possível ler a imagem. Tente outra.')) })
+        // nome novo a cada troca: o celular dos clientes não fica mostrando a logo antiga guardada
+        caminhoLogo = await R.enviarArquivo(`${lojaId}/logo-${novoId()}.${R.extensao(blob)}`, blob)
+      }
+      let caminhoBanner = bannerAntigo
+      if (banner === null) caminhoBanner = null
+      else if (banner) {
+        const blob = await R.prepararBanner(banner).catch(() => { throw new Error(t('Não foi possível ler a imagem. Tente outra.')) })
+        caminhoBanner = await R.enviarArquivo(`${lojaId}/banner-${novoId()}.${R.extensao(blob)}`, blob)
+      }
+      await R.salvarLoja(lojaId, {
+        nome, slug, descricao: form.descricao.trim(), cor: form.cor, whatsapp, instagram, idioma: form.idioma, logo: caminhoLogo, banner: caminhoBanner, ...visual, ...info,
+      })
+      const sobras = [antiga !== caminhoLogo && antiga, bannerAntigo !== caminhoBanner && bannerAntigo].filter(Boolean)
+      if (sobras.length) await R.apagarArquivos(sobras)
+    },
+  }
+}
+
+// ---------- perfil de quem está usando
+
+// foto de perfil já reduzida (texto da imagem, até uns 20 KB); '' tira a foto
+export function trocarFoto(usuarioId, foto) {
+  if (foto && (!/^data:image\/(jpeg|png|webp);base64,/.test(foto) || foto.length > 20000)) return { erro: t('Não foi possível usar esta imagem.') }
+  return { aplicar: (R) => R.salvarFoto(usuarioId, foto) }
+}
+
+export function salvarPerfil(usuarioId, campos) {
+  if (campos.nome != null && !campos.nome.trim()) return { erro: t('Digite seu nome.') }
+  return { aplicar: (R) => R.salvarPerfil(usuarioId, campos.nome != null ? { ...campos, nome: campos.nome.trim().slice(0, 60) } : campos) }
+}

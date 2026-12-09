@@ -1,0 +1,63 @@
+// Prévia pequena do catálogo (num celular desenhado), com a cor, o tema, o formato das fotos e a vitrine
+// que a loja está escolhendo em Minha loja. Muda na hora, antes de salvar.
+import { useEffect, useState } from 'react'
+import { t } from '../i18n.js'
+import { fotoPequena, moeda, textoSobre } from '../dominio/catalogo.js'
+import { urlArquivo } from '../casos-de-uso/fotos.js'
+
+// segue o modo claro/escuro do aparelho (para mostrar o tema "Automático" como o cliente veria aqui)
+function useModoClaro() {
+  const [claro, setClaro] = useState(() => window.matchMedia('(prefers-color-scheme: light)').matches)
+  useEffect(() => {
+    const m = window.matchMedia('(prefers-color-scheme: light)')
+    const mudar = () => setClaro(m.matches)
+    m.addEventListener('change', mudar)
+    return () => m.removeEventListener('change', mudar)
+  }, [])
+  return claro
+}
+
+// fatos: o que a loja informa (entrega, retirada, pagamento, horário), como na faixa de informações do catálogo
+export default function PreviaCatalogo({ nome, cor, logo, tema, formato, vitrine, produtos, categorias, idioma, aviso, fatos = [], banner = '' }) {
+  const claroAqui = useModoClaro()
+  const claro = tema === 'claro' || (tema === 'auto' && claroAqui)
+  // a primeira categoria que tem produto, como no catálogo (se nenhuma tiver, mostra os primeiros produtos)
+  const primeira = categorias.find((c) => produtos.some((p) => p.categoria_id === c.id))
+  const lista = (primeira ? produtos.filter((p) => p.categoria_id === primeira.id) : produtos).slice(0, 4)
+  const letra = textoSobre(cor)
+  // preço como o cliente vê (em promoção, o da promoção)
+  const preco = (p) => (p.mostrar_preco && p.preco_centavos != null ? moeda(p.promo_centavos ?? p.preco_centavos, idioma) : t('Consulte'))
+
+  return (
+    <div className={'pv-celular' + (claro ? ' pv-claro' : '')} style={{ '--pv-cor': cor, '--pv-letra': letra }} aria-hidden="true">
+      <div className="pv-tela">
+        {aviso && <div className="pv-anuncio">{aviso}</div>}
+        <div className="pv-cab">
+          <span className="pv-ic menu" />
+          {logo && <img className="pv-cab-logo" src={logo} alt="" />}
+          <b className="pv-cab-nome">{nome || t('Nome da loja')}</b>
+          <span className="pv-ic" /><span className="pv-ic sacola"><i /></span>
+        </div>
+        <div className="pv-rola">
+          {banner && <span className="pv-banner"><img src={banner} alt="" /></span>}
+          {fatos.length > 0 && <div className="pv-fatos">{fatos.slice(0, 4).map((f) => <span key={f}>{f}</span>)}</div>}
+          {primeira && <b className="pv-grupo">{primeira.nome}<i className="pv-traco" /></b>}
+          <div className={'pv-grade pv-' + vitrine + ' pv-' + formato + (primeira ? '' : ' pv-sem-titulo')}>
+            {lista.length === 0 && <small className="pv-vazio">{t('Seus produtos aparecem aqui.')}</small>}
+            {lista.map((p) => (
+              <div key={p.id} className="pv-card">
+                <span className="pv-foto">{p.fotos[0] && <img src={urlArquivo(fotoPequena(p.fotos[0]))} alt="" loading="lazy" decoding="async" />}<span className="pv-mais" /></span>
+                <span className="pv-txt">
+                  <b>{p.nome}</b>
+                  {vitrine === 'lista' && p.descricao && <small>{p.descricao}</small>}
+                  <i>{preco(p)}</i>
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+        {lista.length > 0 && <div className="pv-sacola"><span>{t('Ver sacolinha')}</span><span>{lista[0].mostrar_preco && lista[0].preco_centavos != null ? preco(lista[0]) : '1'}</span></div>}
+      </div>
+    </div>
+  )
+}

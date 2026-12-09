@@ -1,0 +1,264 @@
+import { useEffect, useRef, useState } from 'react'
+import { IDIOMAS, t } from '../i18n.js'
+import { CORES_SUGERIDAS, LIMITES_INFO, aparencia, informacoes, corValida, enderecoValido, limparEndereco, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
+import { salvarLoja } from '../casos-de-uso/catalogo.js'
+import { urlArquivo } from '../casos-de-uso/fotos.js'
+import { linkDoCatalogo } from '../marca.js'
+import { abrirCatalogo, copiarLink } from '../componentes/LinkDoCatalogo.jsx'
+import { IconeAbrir, IconeCopiar, IconeDescer, IconeFoto, IconeLapis } from '../componentes/icones.jsx'
+import PreviaCatalogo from '../componentes/PreviaCatalogo.jsx'
+
+// Minha loja (no padrão das páginas de Configurações do Brixa): a logo e o nome no topo,
+// os campos em grupos com título pequeno e um botão "Salvar alterações" que só acende quando algo mudou.
+export default function Loja({ dados, executar, aoSalvar }) {
+  const l = dados.loja
+  const inicial = () => ({
+    nome: l.nome, slug: l.slug, descricao: l.descricao, cor: l.cor,
+    whatsapp: mostrarWhatsapp(l.whatsapp), instagram: l.instagram ? '@' + l.instagram : '', idioma: l.idioma, ...aparencia(l), ...informacoes(l),
+  })
+  const [form, setForm] = useState(inicial)
+  const [logo, setLogo] = useState(undefined) // undefined = não mexeu; null = tirar; File = nova
+  const [previa, setPrevia] = useState('')
+  const [banner, setBanner] = useState(undefined) // foto de capa do catálogo: undefined = não mexeu; null = tirar; File = nova
+  const [previaBanner, setPreviaBanner] = useState('')
+  const refBanner = useRef(null)
+  const [salvando, setSalvando] = useState(false)
+  const [aberto, setAberto] = useState(null) // a parte aberta (uma por vez); as outras ficam só com o resumo
+  const grupo = { aberto, alternar: (id) => setAberto((a) => (a === id ? null : id)) }
+  const refArquivo = useRef(null)
+  const campo = (k) => ({ value: form[k], onChange: (e) => setForm({ ...form, [k]: e.target.value }) })
+  useEffect(() => () => previa && URL.revokeObjectURL(previa), [previa])
+  useEffect(() => () => previaBanner && URL.revokeObjectURL(previaBanner), [previaBanner])
+
+  const logoNaTela = logo === null ? '' : logo ? previa : urlArquivo(l.logo)
+  const bannerNaTela = banner === null ? '' : banner ? previaBanner : (l.banner ? urlArquivo(l.banner) : '')
+  const enderecoOk = enderecoValido(form.slug)
+  const mudou = JSON.stringify(form) !== JSON.stringify(inicial()) || logo !== undefined || banner !== undefined
+
+  function escolherLogo(e) {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f || !f.type.startsWith('image/')) return
+    setLogo(f)
+    setPrevia(URL.createObjectURL(f))
+  }
+
+  function escolherBanner(e) {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f || !f.type.startsWith('image/')) return
+    setBanner(f)
+    setPreviaBanner(URL.createObjectURL(f))
+  }
+
+  async function salvar(e) {
+    e.preventDefault()
+    setSalvando(true)
+    const ok = await executar(salvarLoja(dados, form, logo, banner), t('Loja salva.'))
+    setSalvando(false)
+    if (ok) { setLogo(undefined); setBanner(undefined); aoSalvar?.() }
+  }
+
+  // o que já está preenchido em Informações para o cliente
+  function resumoInfo() {
+    const itens = [form.horario.trim() && t('Horário'), form.endereco_loja.trim() && t('Endereço'), form.entrega && t('Entrega'), form.retirada && t('Retirada'), form.pagamento.trim() && t('Pagamento')].filter(Boolean)
+    return itens.length ? itens.join(' · ') : t('Nada preenchido')
+  }
+
+  const corLetra = corValida(form.cor) ? textoSobre(form.cor) : '#fff'
+  const corPropria = corValida(form.cor) && !CORES_SUGERIDAS.includes(form.cor.toLowerCase())
+  return (
+    <section className="tela-registro">
+      <h2>{t('Minha loja')}</h2>
+      <form className="pf dx-pf-loja" onSubmit={salvar}>
+        {/* topo: logo (toque para trocar), nome e endereço, como a foto de perfil no Brixa */}
+        <div className="mc-perfil pf-topo">
+          <button type="button" className="mc-foto" onClick={() => refArquivo.current?.click()} aria-label={logoNaTela ? t('Trocar logo') : t('Escolher logo')}>
+            <span className="dx-logo-grande" style={{ background: form.cor, color: corLetra }}>
+              {logoNaTela ? <img src={logoNaTela} alt="" /> : <b>{(form.nome || '?').trim()[0]?.toUpperCase()}</b>}
+            </span>
+            <span className="mc-lapis"><IconeLapis /></span>
+          </button>
+          <input ref={refArquivo} type="file" accept="image/*" hidden onChange={escolherLogo} />
+          <b className="mc-nome">{form.nome.trim() || t('Sua loja')}</b>
+          <small className="mc-email">{linkDoCatalogo(l.slug).replace(/^https?:\/\//, '')}</small>
+          {logoNaTela && <button type="button" className="link pequeno bad" onClick={() => { setLogo(null); setPrevia('') }}>{t('Tirar logo')}</button>}
+        </div>
+
+        <Grupo id="link" titulo={t('Link do catálogo')} resumo={'/' + form.slug + (enderecoOk ? '' : ' · ' + t('precisa de ajuste'))} {...grupo}>
+          <label>{t('Endereço do catálogo')} *
+            <span className="dx-endereco">
+              <span>{linkDoCatalogo('').replace(/^https?:\/\//, '')}</span>
+              <input required maxLength={40} value={form.slug} autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                onChange={(e) => setForm({ ...form, slug: limparEndereco(e.target.value) })} />
+            </span>
+            {!enderecoOk
+              ? <small className="pf-dica bad">{t('Use de 3 a 40 letras minúsculas, números e hífen (sem hífen no começo ou no fim).')}</small>
+              : form.slug !== l.slug
+                ? <small className="pf-dica warn">{t('Atenção: o link antigo para de funcionar. Mande o novo para seus clientes.')}</small>
+                : <small className="pf-dica">{t('É o link que você manda para os clientes.')}</small>}
+          </label>
+          <div className="dx-pf-botoes">
+            <button type="button" className="sec" onClick={() => copiarLink(l.slug)}><IconeCopiar /> {t('Copiar link')}</button>
+            <button type="button" className="sec" onClick={() => abrirCatalogo(l.slug)}><IconeAbrir /> {t('Abrir catálogo')}</button>
+          </div>
+        </Grupo>
+
+        <Grupo id="dados" titulo={t('Dados da loja')} resumo={form.nome.trim() || t('Sem nome')} {...grupo}>
+          <label>{t('Nome da loja')} *
+            <input required maxLength={60} {...campo('nome')} />
+          </label>
+          <label>{t('Descrição curta')}
+            <textarea rows={3} maxLength={300} placeholder={t('Ex: Bolos e doces caseiros sob encomenda. Entregamos em toda a cidade.')} {...campo('descricao')} />
+            <small className="pf-dica">{t('Aparece no rodapé do catálogo.')}</small>
+          </label>
+        </Grupo>
+
+        <Grupo id="contato" titulo={t('Contato')} resumo={[form.whatsapp, form.instagram].filter(Boolean).join(' · ') || t('Nada preenchido')} {...grupo}>
+          <label>{t('WhatsApp da loja')}
+            <input type="tel" inputMode="tel" placeholder="(11) 98888-7777" {...campo('whatsapp')} />
+            <small className="pf-dica">{t('Os pedidos dos clientes chegam neste número.')}</small>
+          </label>
+          <label>{t('Instagram')}
+            <input placeholder="@sualoja" autoCapitalize="none" {...campo('instagram')} />
+          </label>
+        </Grupo>
+
+        <Grupo id="aviso" titulo={t('Aviso no topo do catálogo')} resumo={form.aviso.trim() || t('Sem aviso')} {...grupo}>
+          <label>{t('Aviso')}
+            <input maxLength={LIMITES_INFO.aviso} placeholder={t('Ex: Encomendas para o fim de semana até quinta-feira!')} {...campo('aviso')} />
+            <small className="pf-dica">{t('Uma faixa na cor da loja, acima dos produtos. Bom para prazos, feriados e promoções. Deixe vazio para não mostrar.')}</small>
+          </label>
+        </Grupo>
+
+        <Grupo id="info" titulo={t('Informações para o cliente')} resumo={resumoInfo()} {...grupo}>
+          <small className="pf-dica dx-info-dica">{t('Aparecem em "Informações da loja", no topo do catálogo. Respondem as perguntas que todo cliente faz.')}</small>
+          <label>{t('Horário de atendimento')}
+            <textarea rows={2} maxLength={LIMITES_INFO.horario} placeholder={t('Ex: Seg a Sex: 9h às 18h. Sábado: 9h às 13h')} {...campo('horario')} />
+          </label>
+          <label>{t('Endereço')}
+            <input maxLength={LIMITES_INFO.endereco_loja} placeholder={t('Ex: Rua das Flores, 123 - Centro')} {...campo('endereco_loja')} />
+            <small className="pf-dica">{t('Se você só vende online, deixe vazio.')}</small>
+          </label>
+          <label className="chave dx-ajuste">
+            <input type="checkbox" checked={form.entrega} onChange={(e) => setForm({ ...form, entrega: e.target.checked })} />
+            <span className="trilho" />
+            <span className="chave-texto">{t('Faço entrega')}<small>{t('O cliente pode pedir para receber em casa.')}</small></span>
+          </label>
+          {form.entrega && (
+            <label>{t('Sobre a entrega')}
+              <input maxLength={LIMITES_INFO.entrega_info} placeholder={t('Ex: Grátis no centro. Outros bairros: R$ 10,00')} {...campo('entrega_info')} />
+            </label>
+          )}
+          <label className="chave dx-ajuste">
+            <input type="checkbox" checked={form.retirada} onChange={(e) => setForm({ ...form, retirada: e.target.checked })} />
+            <span className="trilho" />
+            <span className="chave-texto">{t('O cliente pode retirar')}<small>{t('Na sacolinha, o cliente escolhe entre entrega e retirada.')}</small></span>
+          </label>
+          <label>{t('Formas de pagamento')}
+            <input maxLength={LIMITES_INFO.pagamento} placeholder={t('Ex: Pix, cartão e dinheiro')} {...campo('pagamento')} />
+          </label>
+        </Grupo>
+
+        <Grupo id="aparencia" titulo={t('Aparência do catálogo')} resumo={t('Banner, cor, tema, fotos e idioma')} cor={corValida(form.cor) ? form.cor : null} {...grupo}>
+          <PreviaCatalogo nome={form.nome} descricao={form.descricao} cor={corValida(form.cor) ? form.cor : '#1e63ff'} logo={logoNaTela} banner={bannerNaTela}
+            tema={form.tema} formato={form.formato_foto} vitrine={form.vitrine} produtos={dados.produtos} categorias={dados.categorias} idioma={form.idioma} aviso={form.aviso.trim()}
+            fatos={[form.entrega && t('Entrega'), form.retirada && t('Retirada'), form.pagamento.trim() && t('Pagamento'), form.horario.trim() && t('Horário')].filter(Boolean)} />
+          <small className="pf-dica dx-previa-dica">{t('Prévia: muda na hora. Para o cliente ver, salve.')}</small>
+
+          {/* banner: foto de capa no topo do catálogo, embaixo do cabeçalho */}
+          <div className="dx-pf-campo">
+            <span>{t('Banner (foto de capa)')}</span>
+            <button type="button" className={'dx-banner' + (bannerNaTela ? ' tem' : '')} onClick={() => refBanner.current?.click()}>
+              {bannerNaTela ? <img src={bannerNaTela} alt="" /> : <span><IconeFoto /> {t('Escolher foto')}</span>}
+            </button>
+            <input ref={refBanner} type="file" accept="image/*" hidden onChange={escolherBanner} />
+            <small className="pf-dica">{t('Aparece no topo do catálogo. Use uma foto deitada, de boa qualidade (por exemplo, 1800 × 800).')}</small>
+            {bannerNaTela && (
+              <div className="dx-banner-acoes">
+                <button type="button" className="link pequeno" onClick={() => refBanner.current?.click()}>{t('Trocar banner')}</button>
+                <button type="button" className="link pequeno bad" onClick={() => { setBanner(null); setPreviaBanner('') }}>{t('Tirar banner')}</button>
+              </div>
+            )}
+          </div>
+
+          <div className="dx-pf-campo">
+            <span>{t('Cor da loja')}</span>
+            <div className="dx-cores">
+              {CORES_SUGERIDAS.map((c) => (
+                <button key={c} type="button" className={'dx-cor' + (form.cor.toLowerCase() === c ? ' escolhida' : '')} style={{ background: c }}
+                  onClick={() => setForm({ ...form, cor: c })} aria-label={c} aria-pressed={form.cor.toLowerCase() === c} />
+              ))}
+              {/* outra cor: o círculo de arco-íris abre o seletor do aparelho; escolhida, ele mostra a cor */}
+              <label className={'dx-cor dx-cor-livre' + (corPropria ? ' escolhida' : '')} style={corPropria ? { background: form.cor } : undefined} title={t('Outra cor')}>
+                <input type="color" value={corValida(form.cor) ? form.cor : '#1e63ff'} onChange={(e) => setForm({ ...form, cor: e.target.value })} aria-label={t('Outra cor')} />
+                {!corPropria && <span>+</span>}
+              </label>
+            </div>
+            {corPropria && <small className="pf-dica">{t('Cor escolhida: {cor}', { cor: form.cor.toUpperCase() })}</small>}
+          </div>
+
+          <Escolha titulo={t('Tema do catálogo')} valor={form.tema} mudar={(v) => setForm({ ...form, tema: v })} opcoes={[
+            { id: 'auto', nome: t('Automático'), dica: t('Segue o celular do cliente'), icone: <span className="dx-op-tema auto" /> },
+            { id: 'escuro', nome: t('Escuro'), icone: <span className="dx-op-tema escuro" /> },
+            { id: 'claro', nome: t('Claro'), icone: <span className="dx-op-tema claro" /> },
+          ]} />
+          <Escolha titulo={t('Formato das fotos')} valor={form.formato_foto} mudar={(v) => setForm({ ...form, formato_foto: v })} opcoes={[
+            { id: 'quadrada', nome: t('Quadrada'), icone: <span className="dx-op-forma quadrada" /> },
+            { id: 'retrato', nome: t('Em pé'), dica: t('Roupas, bolsas'), icone: <span className="dx-op-forma retrato" /> },
+            { id: 'paisagem', nome: t('Deitada'), dica: t('Pratos, ambientes'), icone: <span className="dx-op-forma paisagem" /> },
+          ]} />
+          <Escolha titulo={t('Como mostrar os produtos')} valor={form.vitrine} mudar={(v) => setForm({ ...form, vitrine: v })} opcoes={[
+            { id: 'grade', nome: t('Grade'), dica: t('Fotos grandes'), icone: <span className="dx-op-vitrine grade"><i /><i /><i /><i /></span> },
+            { id: 'lista', nome: t('Lista'), dica: t('Com descrição, bom para cardápio'), icone: <span className="dx-op-vitrine lista"><i /><i /><i /></span> },
+          ]} />
+          <label>{t('Idioma do catálogo')}
+            <select {...campo('idioma')}>
+              {IDIOMAS.map((i) => <option key={i.id} value={i.id}>{i.nome}</option>)}
+            </select>
+          </label>
+        </Grupo>
+
+        <button type="submit" className="pf-salvar" disabled={salvando || !mudou || !enderecoOk}>
+          {salvando ? t('Salvando...') : mudou ? t('Salvar alterações') : t('Tudo salvo')}
+        </button>
+        {mudou && !salvando && <button type="button" className="link pequeno dx-desfazer" onClick={() => { setForm(inicial()); setLogo(undefined); setPrevia(''); setBanner(undefined); setPreviaBanner('') }}>{t('Desfazer alterações')}</button>}
+      </form>
+    </section>
+  )
+}
+
+// uma parte da tela: fechada mostra o título e um resumo; tocando, abre com os campos
+function Grupo({ id, titulo, resumo, cor, aberto, alternar, children }) {
+  const estaAberto = aberto === id
+  return (
+    <div className={'pf-grupo dx-grupo' + (estaAberto ? ' aberto' : '')}>
+      <button type="button" className="dx-grupo-topo" onClick={() => alternar(id)} aria-expanded={estaAberto} aria-controls={'grupo-' + id}>
+        <span className="dx-grupo-txt">
+          <b>{titulo}</b>
+          {!estaAberto && <small>{cor && <i className="dx-grupo-cor" style={{ background: cor }} />}<span>{resumo}</span></small>}
+        </span>
+        <span className="dx-grupo-seta"><IconeDescer /></span>
+      </button>
+      {estaAberto && <div id={'grupo-' + id} className="dx-grupo-corpo">{children}</div>}
+    </div>
+  )
+}
+
+// Opções lado a lado (tema, formato das fotos, vitrine): cada uma com um desenhinho, o nome e uma dica curta
+function Escolha({ titulo, valor, mudar, opcoes }) {
+  return (
+    <div className="dx-pf-campo" role="radiogroup" aria-label={titulo}>
+      <span>{titulo}</span>
+      <div className="dx-opcoes">
+        {opcoes.map((o) => (
+          <button key={o.id} type="button" role="radio" aria-checked={valor === o.id} className={'dx-opcao' + (valor === o.id ? ' escolhida' : '')} onClick={() => mudar(o.id)}>
+            {o.icone}
+            <b>{o.nome}</b>
+            {o.dica && <small>{o.dica}</small>}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}

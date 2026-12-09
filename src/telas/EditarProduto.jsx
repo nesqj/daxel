@@ -1,0 +1,179 @@
+import { useEffect, useRef, useState } from 'react'
+import { idioma, t } from '../i18n.js'
+import { MAX_FOTOS, desconto, fotoPequena, lerPreco, moeda, precoParaCampo } from '../dominio/catalogo.js'
+import { duplicarProduto, excluirProduto, salvarProduto } from '../casos-de-uso/catalogo.js'
+import { urlArquivo } from '../casos-de-uso/fotos.js'
+import { aviso, confirmar } from '../componentes/avisos-tela.jsx'
+import { IconeEsquerda, IconeFechar, IconeFoto } from '../componentes/icones.jsx'
+import FolhaBase from '../componentes/FolhaBase.jsx'
+import EditarVariacoes from '../componentes/EditarVariacoes.jsx'
+
+// Formulário do produto (novo ou editar), numa folha por cima da lista.
+// Fotos: até 5; a primeira é a capa. Fotos novas só sobem quando tocar em Salvar.
+export default function EditarProduto({ dados, produto, executar, irPara, onFechar }) {
+  const [form, setForm] = useState(() => ({
+    nome: produto?.nome || '',
+    preco: precoParaCampo(produto?.preco_centavos),
+    mostrarPreco: produto ? produto.mostrar_preco : true,
+    emPromocao: produto?.promo_centavos != null,
+    promo: precoParaCampo(produto?.promo_centavos),
+    destaque: !!produto?.destaque,
+    categoria: produto?.categoria_id || '',
+    descricao: produto?.descricao || '',
+    // extras: acréscimo de cada opção, pelo nome da opção (texto do campo); comPreco: mostra os campos de preço
+    variacoes: (produto?.variacoes || []).map((g) => ({
+      nome: g.nome, opcoes: [...g.opcoes], nova: '',
+      extras: Object.fromEntries(g.opcoes.map((o, i) => [o, g.extras?.[i] ? precoParaCampo(g.extras[i]) : ''])),
+      comPreco: !!g.extras?.some((x) => x > 0),
+    })),
+    fotos: (produto?.fotos || []).map((caminho) => ({ caminho, previa: urlArquivo(fotoPequena(caminho)) })),
+  }))
+  const [salvando, setSalvando] = useState(false)
+  const campo = (k) => ({ value: form[k], onChange: (e) => setForm({ ...form, [k]: e.target.value }) })
+  const refNome = useRef(null)
+  // produto novo: no computador já deixa o cursor no nome (no celular não, para o teclado não empurrar a folha)
+  useEffect(() => { if (!produto && window.matchMedia('(min-width: 768px)').matches) setTimeout(() => refNome.current?.focus({ preventScroll: true }), 350) }, [produto])
+  // prévias das fotos novas: liberadas ao fechar
+  useEffect(() => () => form.fotos.forEach((f) => f.arquivo && URL.revokeObjectURL(f.previa)), []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  function escolherFotos(e) {
+    const arquivos = [...(e.target.files || [])].filter((f) => f.type.startsWith('image/'))
+    e.target.value = ''
+    const cabem = MAX_FOTOS - form.fotos.length
+    if (arquivos.length > cabem) aviso.alerta(t('Cada produto pode ter até {n} fotos.', { n: MAX_FOTOS }))
+    const novas = arquivos.slice(0, Math.max(0, cabem)).map((arquivo) => ({ arquivo, previa: URL.createObjectURL(arquivo) }))
+    setForm((f) => ({ ...f, fotos: [...f.fotos, ...novas] }))
+  }
+  function tirarFoto(i) {
+    setForm((f) => ({ ...f, fotos: f.fotos.filter((_, k) => k !== i) }))
+  }
+  // passa a foto para a esquerda (a primeira é a capa)
+  function adiantarFoto(i) {
+    if (i === 0) return
+    setForm((f) => { const l = [...f.fotos]; [l[i - 1], l[i]] = [l[i], l[i - 1]]; return { ...f, fotos: l } })
+  }
+
+  async function salvar(e, fechar) {
+    e.preventDefault()
+    setSalvando(true)
+    // acréscimos na ordem das opções (só das variações com "preço diferente por opção" ligado)
+    const variacoes = form.variacoes.map((g) => ({ ...g, extras: g.comPreco ? g.opcoes.map((o) => g.extras?.[o] ?? '') : undefined }))
+    const ok = await executar(salvarProduto(dados, produto, { ...form, variacoes }), produto ? t('Produto salvo.') : t('Produto cadastrado.'))
+    setSalvando(false)
+    if (ok) fechar()
+  }
+
+  async function duplicar(fechar) {
+    setSalvando(true)
+    const ok = await executar(duplicarProduto(dados, produto), t('Cópia criada: "{nome}". Toque nela para editar.', { nome: t('{nome} (cópia)', { nome: produto.nome }) }))
+    setSalvando(false)
+    if (ok) fechar()
+  }
+
+  async function excluir(fechar) {
+    if (!(await confirmar(t('Excluir "{produto}"? As fotos dele também serão apagadas.', { produto: produto.nome }), { botao: t('Excluir') }))) return
+    setSalvando(true)
+    const ok = await executar(excluirProduto(produto), t('Produto excluído.'))
+    setSalvando(false)
+    if (ok) fechar()
+  }
+
+  const nomeCategoria = dados.categorias.find((c) => c.id === form.categoria)?.nome
+  const sub = produto
+    ? nomeCategoria || t('Sem categoria')
+    : t('Fotos, preço e descrição aparecem no seu catálogo.')
+
+  // folha de detalhes no padrão do Brixa: X redondo, nome grande, seções com título pequeno e Excluir discreto no rodapé
+  return (
+    <FolhaBase classeFolha="dv-folha" rotulo={produto ? t('Editar produto') : t('Novo produto')} onFechar={onFechar}>{(fechar) => (
+      <form className="dx-form dx-form-folha" onSubmit={(e) => salvar(e, fechar)}>
+        <div className="notif-topo"><button type="button" className="in-icone" onClick={() => fechar()} aria-label={t('Fechar')}><IconeFechar /></button></div>
+        <h2 className="notif-titulo">{produto ? (form.nome.trim() || produto.nome) : t('Novo produto')}</h2>
+        <p className="notif-sub">{sub}</p>
+
+        <h3 className="dv-secao">{t('Fotos')}</h3>
+        <div className="dx-fotos">
+          {form.fotos.map((f, i) => (
+            <div key={f.caminho || f.previa} className="dx-foto-item">
+              <img src={f.previa} alt="" />
+              {i === 0 && <span className="dx-capa">{t('Capa')}</span>}
+              <button type="button" className="dx-foto-x" onClick={() => tirarFoto(i)} aria-label={t('Tirar foto')}><IconeFechar /></button>
+              {i > 0 && <button type="button" className="dx-foto-mover" onClick={() => adiantarFoto(i)} aria-label={t('Mover para a esquerda')} title={t('Mover para a esquerda')}><IconeEsquerda /></button>}
+            </div>
+          ))}
+          {form.fotos.length < MAX_FOTOS && (
+            <label className="dx-foto-add">
+              <IconeFoto />
+              <span>{form.fotos.length ? t('Mais fotos') : t('Adicionar fotos')}</span>
+              <input type="file" accept="image/*" multiple hidden onChange={escolherFotos} />
+            </label>
+          )}
+        </div>
+        <small className="dv-nota">{t('Até {n} fotos. A primeira é a capa do produto.', { n: MAX_FOTOS })}</small>
+
+        <h3 className="dv-secao">{t('Produto')}</h3>
+        <label>{t('Nome do produto')} *
+          <input ref={refNome} required maxLength={80} placeholder={t('Ex: Bolo de chocolate')} {...campo('nome')} />
+        </label>
+        <label>{t('Categoria')}
+          <select {...campo('categoria')}>
+            <option value="">{t('Sem categoria')}</option>
+            {dados.categorias.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+          </select>
+        </label>
+        {dados.categorias.length === 0 && (
+          <small className="dv-nota">{t('Você ainda não tem categorias.')} <button type="button" className="link pequeno" onClick={() => { fechar(); irPara('categorias') }}>{t('Criar categorias')}</button></small>
+        )}
+        <label>{t('Descrição')}
+          <textarea rows={3} maxLength={1000} placeholder={t('Tamanho, sabor, material, medidas...')} {...campo('descricao')} />
+        </label>
+
+        <h3 className="dv-secao">{t('Variações')}</h3>
+        <small className="dv-nota dx-var-dica">{t('Ex: Cor (Azul, Preto) ou Tamanho (P, M, G). O cliente escolhe antes de pôr na sacolinha, e a escolha vai no pedido.')}</small>
+        <EditarVariacoes variacoes={form.variacoes} precoBase={form.mostrarPreco ? lerPreco(form.preco) : null} mudar={(variacoes) => setForm((f) => ({ ...f, variacoes }))} />
+
+        <h3 className="dv-secao">{t('Preço')}</h3>
+        <label>{t('Preço (R$)')}
+          <span className="lf-preco"><span>R$</span><input inputMode="decimal" placeholder="0,00" disabled={!form.mostrarPreco} {...campo('preco')} /></span>
+        </label>
+        <label className="chave">
+          <input type="checkbox" checked={form.mostrarPreco} onChange={(e) => setForm({ ...form, mostrarPreco: e.target.checked })} />
+          <span className="trilho" />
+          <span className="chave-texto">{t('Mostrar preço no catálogo')}<small>{t('Desligado, aparece "Consulte" no lugar do preço.')}</small></span>
+        </label>
+        <label className="chave">
+          <input type="checkbox" checked={form.emPromocao} onChange={(e) => setForm({ ...form, emPromocao: e.target.checked })} />
+          <span className="trilho" />
+          <span className="chave-texto">{t('Em promoção')}<small>{t('O preço normal aparece riscado, com o promocional ao lado.')}</small></span>
+        </label>
+        {form.emPromocao && (() => {
+          const normal = lerPreco(form.preco), promo = lerPreco(form.promo)
+          const pct = desconto(normal, promo)
+          return (
+            <label>{t('Preço promocional (R$)')}
+              <span className="lf-preco"><span>R$</span><input inputMode="decimal" placeholder="0,00" {...campo('promo')} /></span>
+              {pct > 0
+                ? <small className="dv-nota dx-promo-ok">{t('No catálogo: de {antes} por {agora} ({pct}% off)', { antes: moeda(normal, idioma()), agora: moeda(promo, idioma()), pct })}</small>
+                : form.promo.trim() && <small className="dv-nota bad">{t('Precisa ser menor que o preço normal.')}</small>}
+            </label>
+          )
+        })()}
+
+        <h3 className="dv-secao">{t('Destaque')}</h3>
+        <label className="chave">
+          <input type="checkbox" checked={form.destaque} onChange={(e) => setForm({ ...form, destaque: e.target.checked })} />
+          <span className="trilho" />
+          <span className="chave-texto">{t('Mostrar em Destaques')}<small>{t('Aparece no topo do catálogo, antes das categorias. Bom para o carro-chefe e as novidades.')}</small></span>
+        </label>
+
+        <button type="submit" className="dx-salvar" disabled={salvando}>{salvando ? t('Salvando...') : produto ? t('Salvar alterações') : t('Cadastrar produto')}</button>
+        {produto && (
+          <div className="dv-rodape dx-rodape-produto">
+            <button type="button" className="link pequeno" disabled={salvando} onClick={() => duplicar(fechar)}>{t('Duplicar produto')}</button>
+            <button type="button" className="link pequeno bad" disabled={salvando} onClick={() => excluir(fechar)}>{t('Excluir produto')}</button>
+          </div>
+        )}
+      </form>
+    )}</FolhaBase>
+  )
+}
