@@ -248,8 +248,10 @@ function Vitrine({ cat, endereco }) {
               </nav>
             </div>
             <button className="cat-marca" onClick={() => { fecharBusca(); escolherCategoria(null) }} aria-label={loja.nome}>
-              {loja.logo && urlFoto(loja.logo) && <img className="cat-marca-logo" src={urlFoto(loja.logo)} alt="" />}
-              <span className={loja.logo ? 'com-logo' : ''}>{loja.nome}</span>
+              {/* com logo, aparece só a logo; sem logo, o nome (o nome continua no aria-label para quem usa leitor de tela) */}
+              {loja.logo && urlFoto(loja.logo)
+                ? <img className="cat-marca-logo" src={urlFoto(loja.logo)} alt="" />
+                : <span>{loja.nome}</span>}
             </button>
             <div className="cat-cab-acoes">
               <button className={'cat-icone' + (buscando ? ' on' : '')} onClick={() => (buscando ? fecharBusca() : abrirBusca())} aria-label={t('Buscar produtos...')} aria-expanded={buscando}><IconeLupa /></button>

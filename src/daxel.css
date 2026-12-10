@@ -579,5 +579,5 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .pv-cab { justify-content: space-between }
 .pv-cab .pv-ic.menu { margin-right: auto }
 .pv-cab-nome { flex: 0 1 auto }
-.pv-cab-logo { height: 15px; width: auto; max-width: 40px; object-fit: contain; border-radius: 3px; flex: none }
+.pv-cab-logo { height: 18px; width: auto; max-width: 70px; object-fit: contain; border-radius: 3px; flex: none }
 .pv-cab-nome + .pv-ic { margin-left: auto }

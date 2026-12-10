@@ -36,8 +36,8 @@ export default function PreviaCatalogo({ nome, cor: corEscolhida, logo, tema, fo
         {aviso && <div className="pv-anuncio">{aviso}</div>}
         <div className="pv-cab">
           <span className="pv-ic menu" />
-          {logo && <img className="pv-cab-logo" src={logo} alt="" />}
-          <b className="pv-cab-nome">{nome || t('Nome da loja')}</b>
+          {/* com logo, só a logo; sem logo, o nome (como no catálogo) */}
+          {logo ? <img className="pv-cab-logo" src={logo} alt="" /> : <b className="pv-cab-nome">{nome || t('Nome da loja')}</b>}
           <span className="pv-ic" /><span className="pv-ic sacola"><i /></span>
         </div>
         <div className="pv-rola">
