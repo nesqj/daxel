@@ -7,6 +7,7 @@ import { linkDoCatalogo } from '../marca.js'
 import { abrirCatalogo, copiarLink } from '../componentes/LinkDoCatalogo.jsx'
 import { IconeAbrir, IconeCopiar, IconeDescer, IconeEsquerda, IconeFoto, IconeLapis, IconeLixo, IconeMais } from '../componentes/icones.jsx'
 import PreviaCatalogo from '../componentes/PreviaCatalogo.jsx'
+import { useOrdenarArrastando } from '../componentes/useOrdenarArrastando.js'
 
 // Minha loja (no padrão das páginas de Configurações do Brixa): a logo e o nome no topo,
 // os campos em grupos com título pequeno e um botão "Salvar alterações" que só acende quando algo mudou.
@@ -35,6 +36,12 @@ export default function Loja({ dados, executar, aoSalvar }) {
   const logoNaTela = logo === null ? '' : logo ? previa : urlArquivo(l.logo)
   const listaBanners = banners ?? bannersDe(l).map((c) => ({ caminho: c }))
   const verBanner = (b) => b.previa || urlArquivo(b.caminho)
+  // arrastar uma miniatura para outra posição muda a ordem dos banners
+  const ordenarBanners = useOrdenarArrastando(listaBanners.length, (de, para) => {
+    const nova = [...listaBanners]
+    nova.splice(para, 0, nova.splice(de, 1)[0])
+    setBanners(nova)
+  })
   const enderecoOk = enderecoValido(form.slug)
   const mudou = JSON.stringify(form) !== JSON.stringify(inicial()) || logo !== undefined || banners !== undefined
 
@@ -185,9 +192,9 @@ export default function Loja({ dados, executar, aoSalvar }) {
             {/* miniaturas lado a lado: tocar na foto troca; botões pequenos para mudar a ordem e tirar */}
             <div className="dx-banners">
               {listaBanners.map((b, i) => (
-                <div key={b.caminho || b.previa} className="dx-banner-mini">
-                  <button type="button" className="dx-banner-mini-foto" onClick={() => abrirEscolhaBanner(i)} aria-label={t('Trocar banner {n}', { n: i + 1 })} title={t('Trocar')}>
-                    <img src={verBanner(b)} alt="" />
+                <div key={b.caminho || b.previa} className="dx-banner-mini" {...ordenarBanners.item(i)}>
+                  <button type="button" className="dx-banner-mini-foto" {...ordenarBanners.alca(i)} onClick={() => abrirEscolhaBanner(i)} aria-label={t('Trocar banner {n}', { n: i + 1 })} title={t('Trocar')}>
+                    <img src={verBanner(b)} alt="" draggable={false} />
                     <em className="dx-banner-num">{i + 1}</em>
                   </button>
                   <div className="dx-banner-mini-acoes">
@@ -205,7 +212,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
               )}
             </div>
             <input ref={refBanner} type="file" accept="image/*" hidden onChange={escolherBanner} />
-            <small className="pf-dica">{t('Aparecem no topo do catálogo. Com mais de um, eles passam sozinhos, um de cada vez (até {n}). Use fotos deitadas, de boa qualidade (por exemplo, 1800 × 800).', { n: MAX_BANNERS })}</small>
+            <small className="pf-dica">{t('Aparecem no topo do catálogo. Com mais de um, eles passam sozinhos, um de cada vez (até {n}); arraste para mudar a ordem. Use fotos deitadas, de boa qualidade (por exemplo, 1800 × 800).', { n: MAX_BANNERS })}</small>
           </div>
 
           <div className="dx-pf-campo">

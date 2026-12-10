@@ -513,6 +513,12 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 }
 .dx-banner-novo svg { width: 18px; height: 18px }
 @media (hover: hover) { .dx-banner-mini-foto:hover, .dx-banner-novo:hover { border-color: var(--mut) } }
+/* arrastar para mudar a ordem: a miniatura "levanta" com uma sombra; segurar o dedo não seleciona nem abre menu */
+.dx-banner-mini { position: relative }
+.dx-banner-mini-foto { touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none }
+@media (hover: hover) and (pointer: fine) { .dx-banners:has(.dx-banner-mini + .dx-banner-mini) .dx-banner-mini-foto { cursor: grab } }
+.dx-banner-mini.arrastando .dx-banner-mini-foto { cursor: grabbing; border-color: var(--mut); box-shadow: 0 12px 28px rgba(0, 0, 0, .45) }
+.dx-banner-mini.arrastando .dx-banner-mini-acoes { visibility: hidden }
 /* número do banner (ordem em que passam no catálogo) */
 .dx-banner-num {
   position: absolute; top: 4px; left: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: grid; place-items: center;
