@@ -41,7 +41,7 @@ export default function Categorias({ dados, executar, semTitulo }) {
       <div className="cat-pagina">
         <p className="texto-precos">{t('As categorias aparecem no topo do catálogo, nesta ordem. Categoria sem produto não aparece para o cliente.')}</p>
         <form className="cat-nova" onSubmit={criar}>
-          <input required maxLength={40} placeholder={t('Nome da nova categoria (ex: Bolos)')} value={nome} onChange={(e) => setNome(e.target.value)} />
+          <input required maxLength={40} placeholder={t('Nome da nova categoria (ex: Camisetas)')} value={nome} onChange={(e) => setNome(e.target.value)} />
           <button type="submit" disabled={ocupado || !nome.trim()}>+ {t('Criar categoria')}</button>
         </form>
 

@@ -124,7 +124,7 @@ export function diasDesde(quando, agora = Date.now()) {
 export const MAX_VARIACOES = 3
 export const MAX_OPCOES = 20
 export const MAX_TEXTO_VARIACAO = 30
-export const SUGESTOES_VARIACAO = ['Cor', 'Tamanho', 'Sabor', 'Modelo']
+export const SUGESTOES_VARIACAO = ['Cor', 'Tamanho', 'Modelo', 'Armazenamento']
 
 // "P, M, G" vira ['P', 'M', 'G'] (dá para colar várias opções de uma vez, separadas por vírgula)
 export const separarOpcoes = (texto) => String(texto ?? '').split(/[,;\n]/).map((s) => s.trim().replace(/\s+/g, ' ')).filter(Boolean)

@@ -109,7 +109,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
             <input required maxLength={60} {...campo('nome')} />
           </label>
           <label>{t('Descrição curta')}
-            <textarea rows={3} maxLength={300} placeholder={t('Ex: Bolos e doces caseiros sob encomenda. Entregamos em toda a cidade.')} {...campo('descricao')} />
+            <textarea rows={3} maxLength={300} placeholder={t('Ex: Moda feminina e masculina com peças novas toda semana. Entregamos em toda a cidade.')} {...campo('descricao')} />
             <small className="pf-dica">{t('Aparece no rodapé do catálogo.')}</small>
           </label>
         </Grupo>
@@ -126,7 +126,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
 
         <Grupo id="aviso" titulo={t('Aviso no topo do catálogo')} resumo={form.aviso.trim() || t('Sem aviso')} {...grupo}>
           <label>{t('Aviso')}
-            <input maxLength={LIMITES_INFO.aviso} placeholder={t('Ex: Encomendas para o fim de semana até quinta-feira!')} {...campo('aviso')} />
+            <input maxLength={LIMITES_INFO.aviso} placeholder={t('Ex: iPhone 13 com 10% de desconto no Pix até sexta!')} {...campo('aviso')} />
             <small className="pf-dica">{t('Uma faixa na cor da loja, acima dos produtos. Bom para prazos, feriados e promoções. Deixe vazio para não mostrar.')}</small>
           </label>
         </Grupo>

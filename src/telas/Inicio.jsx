@@ -42,7 +42,7 @@ export default function Inicio({ dados, executar, irPara, nome, perfil, abrirCon
   const avisos = [
     !loja.whatsapp && { classe: 'bad', titulo: t('Falta o WhatsApp da loja'), desc: t('Sem ele, os clientes não conseguem mandar pedidos.'), acao: () => irPara('loja') },
     produtos.length === 0 && { classe: 'warn', titulo: t('Seu catálogo ainda está vazio'), desc: t('Cadastre o primeiro produto com fotos, preço e descrição.'), acao: novoProduto },
-    categorias.length === 0 && { classe: 'neutro', titulo: t('Crie as categorias'), desc: t('Categorias ajudam o cliente a achar o que procura. Ex: Bolos, Doces, Salgados.'), acao: () => irPara('categorias') },
+    categorias.length === 0 && { classe: 'neutro', titulo: t('Crie as categorias'), desc: t('Categorias ajudam o cliente a achar o que procura. Ex: Camisetas, Calças, iPhones.'), acao: () => irPara('categorias') },
     r.semFoto.length > 0 && { classe: 'warn', titulo: t('{n} produto(s) sem foto', { n: r.semFoto.length }), desc: t('Produtos com foto chamam muito mais atenção.'), acao: () => verProdutos('semfoto') },
     !loja.logo && { classe: 'neutro', titulo: t('Coloque a logo da loja'), desc: t('Ela aparece no topo do catálogo.'), acao: () => irPara('loja') },
     r.semCategoria.length > 0 && categorias.length > 0 && { classe: 'neutro', titulo: t('{n} produto(s) sem categoria', { n: r.semCategoria.length }), desc: t('Aparecem em "Outros" no fim do catálogo.'), acao: () => verProdutos('semcategoria') },

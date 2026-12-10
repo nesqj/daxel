@@ -7,7 +7,7 @@ Não tem venda, caixa, estoque com custo nem nada de dinheiro: é só catálogo.
 ## Endereços
 
 - `/`: painel do lojista (login, produtos, categorias, minha loja). Pode ser instalado no celular como app.
-- `/<endereço-da-loja>`: catálogo público da loja (ex.: `/doce-atelie`). Um produto abre direto com `?p=<id>`.
+- `/<endereço-da-loja>`: catálogo público da loja (ex.: `/estilo-tech`). Um produto abre direto com `?p=<id>`.
 
 ## Testar sem banco de dados (modo de exemplo)
 
@@ -16,7 +16,7 @@ npm install
 npm run exemplo
 ```
 
-Abra http://localhost:5173. Qualquer e-mail e senha entram. Vem uma loja fictícia pronta, com o catálogo em http://localhost:5173/doce-atelie. Tudo fica guardado só no navegador.
+Abra http://localhost:5173. Qualquer e-mail e senha entram. Vem uma loja fictícia pronta, com o catálogo em http://localhost:5173/estilo-tech. Tudo fica guardado só no navegador.
 
 ## Rodar com o banco de verdade
 

@@ -113,7 +113,7 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
 
         <h3 className="dv-secao">{t('Produto')}</h3>
         <label>{t('Nome do produto')} *
-          <input ref={refNome} required maxLength={80} placeholder={t('Ex: Bolo de chocolate')} {...campo('nome')} />
+          <input ref={refNome} required maxLength={80} placeholder={t('Ex: iPhone 15 128 GB')} {...campo('nome')} />
         </label>
         <label>{t('Categoria')}
           <select {...campo('categoria')}>
@@ -125,7 +125,7 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
           <small className="dv-nota">{t('Você ainda não tem categorias.')} <button type="button" className="link pequeno" onClick={() => { fechar(); irPara('categorias') }}>{t('Criar categorias')}</button></small>
         )}
         <label>{t('Descrição')}
-          <textarea rows={3} maxLength={1000} placeholder={t('Tamanho, sabor, material, medidas...')} {...campo('descricao')} />
+          <textarea rows={3} maxLength={1000} placeholder={t('Tamanho, cor, tecido, armazenamento, estado...')} {...campo('descricao')} />
         </label>
 
         <h3 className="dv-secao">{t('Variações')}</h3>

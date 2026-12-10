@@ -1,6 +1,6 @@
 // Modo de exemplo: os "dados do banco" ficam guardados neste navegador (localStorage).
 // Começa com uma loja fictícia, com produtos e fotos desenhadas (nenhum dado real).
-const CHAVE = 'exemplo-banco-v1'
+const CHAVE = 'exemplo-banco-v2'
 
 function foto(texto, c1, c2) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="600" height="600" fill="url(#g)"/><circle cx="300" cy="270" r="150" fill="#ffffff33"/><circle cx="300" cy="270" r="100" fill="#ffffff55"/><text x="300" y="500" font-family="Arial, sans-serif" font-size="44" font-weight="700" fill="#fff" text-anchor="middle">${texto}</text></svg>`
@@ -12,32 +12,45 @@ function inicial() {
   const arquivos = {}
   const f = (nome, texto, c1, c2) => { const c = `${LOJA}/p/${nome}.svg`; arquivos[c] = foto(texto, c1, c2); return c }
   const categorias = [
-    { id: 'cat-bolos', loja_id: LOJA, nome: 'Bolos', ordem: 1 },
-    { id: 'cat-doces', loja_id: LOJA, nome: 'Doces', ordem: 2 },
-    { id: 'cat-salgados', loja_id: LOJA, nome: 'Salgados', ordem: 3 },
+    { id: 'cat-camisetas', loja_id: LOJA, nome: 'Camisetas', ordem: 1 },
+    { id: 'cat-calcas', loja_id: LOJA, nome: 'Calças e bermudas', ordem: 2 },
+    { id: 'cat-iphones', loja_id: LOJA, nome: 'iPhones', ordem: 3 },
+    { id: 'cat-acessorios', loja_id: LOJA, nome: 'Acessórios', ordem: 4 },
   ]
   const p = (id, categoria_id, nome, preco, descricao, fotos, extra = {}) => ({
     id, loja_id: LOJA, categoria_id, nome, descricao, preco_centavos: preco, mostrar_preco: true, fotos, variacoes: [], ordem: 0, destaque: false, promo_centavos: null, atualizado_em: new Date().toISOString(), ...extra,
   })
   const produtos = [
-    p('p1', 'cat-bolos', 'Bolo de chocolate', 8990, 'Massa fofinha de chocolate com recheio e cobertura de brigadeiro.\nServe 15 pessoas.', [f('bolo-choc', 'Chocolate', '#7c4a2d', '#3b2314'), f('bolo-choc-2', 'Fatia', '#a0653f', '#5a3420')], {
-      variacoes: [{ nome: 'Tamanho', opcoes: ['Médio (15 fatias)', 'Grande (30 fatias)'], extras: [0, 6000] }],
+    p('p1', 'cat-camisetas', 'Camiseta básica algodão', 5990, 'Algodão 100%, toque macio e caimento reto.\nModelagem unissex.', [f('cam-basica', 'Básica', '#334155', '#0f172a'), f('cam-basica-2', 'Costas', '#64748b', '#334155')], {
+      variacoes: [{ nome: 'Cor', opcoes: ['Preta', 'Branca', 'Cinza'] }, { nome: 'Tamanho', opcoes: ['P', 'M', 'G', 'GG'], extras: [0, 0, 0, 1000] }],
     }),
-    p('p2', 'cat-bolos', 'Bolo de cenoura', 6990, 'Com cobertura de chocolate. Serve 12 pessoas.', [f('bolo-cen', 'Cenoura', '#f59e0b', '#c2410c')], { destaque: true }),
-    p('p3', 'cat-bolos', 'Bolo de aniversário personalizado', null, 'Escolha o sabor, o tamanho e o tema. Encomende com 5 dias de antecedência.', [f('bolo-aniv', 'Festa', '#ec4899', '#8b5cf6')], {
+    p('p2', 'cat-camisetas', 'Camiseta oversized estampada', 7990, 'Malha encorpada, modelagem larga e estampa em silk.', [f('cam-over', 'Oversized', '#f59e0b', '#c2410c')], {
+      destaque: true, variacoes: [{ nome: 'Tamanho', opcoes: ['P', 'M', 'G'] }],
+    }),
+    p('p3', 'cat-calcas', 'Calça jeans slim', 15990, 'Jeans com elastano, lavagem escura.', [f('calca-jeans', 'Jeans', '#1e3a8a', '#172554')], {
+      promo_centavos: 12990, variacoes: [{ nome: 'Tamanho', opcoes: ['38', '40', '42', '44'] }],
+    }),
+    p('p4', 'cat-calcas', 'Bermuda de sarja', 8990, 'Sarja com elastano, bolsos laterais.', [f('bermuda', 'Bermuda', '#a8a29e', '#57534e')]),
+    p('p5', 'cat-iphones', 'iPhone 15 128 GB', 469900, 'Novo, lacrado, com nota fiscal e 1 ano de garantia Apple.', [f('iphone15', 'iPhone 15', '#ec4899', '#8b5cf6'), f('iphone15-2', 'Câmera', '#6366f1', '#312e81')], {
+      destaque: true,
+      variacoes: [{ nome: 'Armazenamento', opcoes: ['128 GB', '256 GB'], extras: [0, 70000] }, { nome: 'Cor', opcoes: ['Preto', 'Azul', 'Rosa'] }],
+    }),
+    p('p6', 'cat-iphones', 'iPhone 13 128 GB (seminovo)', 239900, 'Bateria acima de 85%, sem marcas de uso. 3 meses de garantia da loja.', [f('iphone13', 'iPhone 13', '#0ea5e9', '#0369a1')], {
+      promo_centavos: 219900,
+    }),
+    p('p7', 'cat-iphones', 'iPhone 16 Pro', null, 'Consulte cores, armazenamento e disponibilidade pelo WhatsApp.', [f('iphone16pro', 'iPhone 16 Pro', '#78716c', '#292524')], {
       mostrar_preco: false,
-      variacoes: [{ nome: 'Tamanho', opcoes: ['P (15 fatias)', 'M (25 fatias)', 'G (40 fatias)'] }, { nome: 'Massa', opcoes: ['Chocolate', 'Baunilha', 'Red velvet'] }],
+      variacoes: [{ nome: 'Armazenamento', opcoes: ['256 GB', '512 GB', '1 TB'] }],
     }),
-    p('p4', 'cat-doces', 'Brigadeiro gourmet (cento)', 15000, 'Cento de brigadeiros de chocolate belga.', [f('brig', 'Brigadeiro', '#4b2e1e', '#1f130c')], { destaque: true, promo_centavos: 12990 }),
-    p('p5', 'cat-doces', 'Beijinho (cento)', 14000, 'Cento de beijinhos de coco.', [f('beij', 'Beijinho', '#f5f5f4', '#d6d3d1')]),
-    p('p6', 'cat-doces', 'Pudim de leite', 4500, '', [f('pudim', 'Pudim', '#eab308', '#a16207')]),
-    p('p7', 'cat-salgados', 'Coxinha (cento)', 9000, 'Massa de batata, recheio de frango com catupiry.', [f('coxa', 'Coxinha', '#d97706', '#92400e')]),
-    p('p8', 'cat-salgados', 'Empada de palmito', 800, 'Unidade.', []),
+    p('p8', 'cat-acessorios', 'Capinha de silicone para iPhone', 4990, 'Proteção com toque aveludado. Escolha o modelo do seu iPhone.', [f('capinha', 'Capinha', '#10b981', '#047857')], {
+      variacoes: [{ nome: 'Modelo', opcoes: ['iPhone 13', 'iPhone 15', 'iPhone 16'] }],
+    }),
+    p('p9', 'cat-acessorios', 'Carregador USB-C 20W', 9990, 'Carregamento rápido, compatível com iPhone.', []),
   ]
   return {
-    lojas: [{ id: LOJA, nome: 'Doce Ateliê (exemplo)', slug: 'doce-atelie', descricao: 'Bolos, doces e salgados caseiros sob encomenda.\nEsta é uma loja de exemplo.', cor: '#db2777', whatsapp: '5511900000000', instagram: 'doceatelie.exemplo', idioma: 'pt-BR', logo: null, tema: 'auto', formato_foto: 'quadrada', vitrine: 'grade',
-      aviso: 'Encomendas para o fim de semana até quinta-feira!', horario: 'Seg a Sex: 9h às 18h\nSábado: 9h às 13h', endereco_loja: 'Rua das Flores, 123 - Centro, São Paulo - SP',
-      entrega: true, retirada: true, entrega_info: 'Entrega grátis no centro. Outros bairros: R$ 10,00.', pagamento: 'Pix, cartão de crédito e débito, dinheiro',
+    lojas: [{ id: LOJA, nome: 'Estilo & Tech (exemplo)', slug: 'estilo-tech', descricao: 'Roupas, iPhones e acessórios com peças novas toda semana.\nEsta é uma loja de exemplo.', cor: '#2563eb', whatsapp: '5511900000000', instagram: 'estilotech.exemplo', idioma: 'pt-BR', logo: null, tema: 'auto', formato_foto: 'quadrada', vitrine: 'grade',
+      aviso: 'iPhone 13 com 10% de desconto no Pix até sexta!', horario: 'Seg a Sex: 9h às 18h\nSábado: 9h às 13h', endereco_loja: 'Rua das Flores, 123 - Centro, São Paulo - SP',
+      entrega: true, retirada: true, entrega_info: 'Entrega grátis no centro. Outros bairros: R$ 10,00.', pagamento: 'Pix, cartão de crédito (até 12x) e débito',
       suspensa: false, criada_em: new Date().toISOString() }],
     membros: [], perfis: {}, admins: [], categorias, produtos, arquivos, estatisticas: numerosDeExemplo(produtos),
   }
@@ -59,7 +72,7 @@ function numerosDeExemplo(produtos) {
     linhas.push({ loja_id: LOJA, dia, tipo: 'visita', chave: '', total: visitas })
     linhas.push({ loja_id: LOJA, dia, tipo: 'pedido', chave: '', total: (i * 5) % 3 })
     linhas.push({ loja_id: LOJA, dia, tipo: 'whats', chave: '', total: (i * 3) % 4 })
-    produtos.forEach((p, k) => { const n = (visitas * (8 - k)) % 5; if (n) linhas.push({ loja_id: LOJA, dia, tipo: 'produto', chave: p.id, total: n }) })
+    produtos.forEach((p, k) => { const n = (visitas * (9 - k)) % 5; if (n) linhas.push({ loja_id: LOJA, dia, tipo: 'produto', chave: p.id, total: n }) })
   }
   return linhas
 }
