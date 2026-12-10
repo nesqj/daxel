@@ -5,7 +5,7 @@ import { salvarLoja } from '../casos-de-uso/catalogo.js'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { linkDoCatalogo } from '../marca.js'
 import { abrirCatalogo, copiarLink } from '../componentes/LinkDoCatalogo.jsx'
-import { IconeAbrir, IconeCopiar, IconeDescer, IconeFoto, IconeLapis } from '../componentes/icones.jsx'
+import { IconeAbrir, IconeCopiar, IconeDescer, IconeEsquerda, IconeFoto, IconeLapis, IconeLixo, IconeMais } from '../componentes/icones.jsx'
 import PreviaCatalogo from '../componentes/PreviaCatalogo.jsx'
 
 // Minha loja (no padrão das páginas de Configurações do Brixa): a logo e o nome no topo,
@@ -182,24 +182,28 @@ export default function Loja({ dados, executar, aoSalvar }) {
           {/* banners: fotos de capa no topo do catálogo (até 3, passam em sequência), embaixo do cabeçalho */}
           <div className="dx-pf-campo">
             <span>{t('Banners (fotos de capa)')}</span>
-            {listaBanners.map((b, i) => (
-              <div key={b.caminho || b.previa} className="dx-banner-item">
-                <button type="button" className="dx-banner tem" onClick={() => abrirEscolhaBanner(i)} aria-label={t('Trocar banner {n}', { n: i + 1 })}>
-                  <img src={verBanner(b)} alt="" />
-                  {listaBanners.length > 1 && <em className="dx-banner-num">{i + 1}</em>}
-                </button>
-                <div className="dx-banner-acoes">
-                  <button type="button" className="link pequeno" onClick={() => abrirEscolhaBanner(i)}>{t('Trocar')}</button>
-                  {i > 0 && <button type="button" className="link pequeno" onClick={() => subirBanner(i)}>{t('Passar para antes')}</button>}
-                  <button type="button" className="link pequeno bad" onClick={() => tirarBanner(i)}>{t('Tirar')}</button>
+            {/* miniaturas lado a lado: tocar na foto troca; botões pequenos para mudar a ordem e tirar */}
+            <div className="dx-banners">
+              {listaBanners.map((b, i) => (
+                <div key={b.caminho || b.previa} className="dx-banner-mini">
+                  <button type="button" className="dx-banner-mini-foto" onClick={() => abrirEscolhaBanner(i)} aria-label={t('Trocar banner {n}', { n: i + 1 })} title={t('Trocar')}>
+                    <img src={verBanner(b)} alt="" />
+                    <em className="dx-banner-num">{i + 1}</em>
+                  </button>
+                  <div className="dx-banner-mini-acoes">
+                    {i > 0 && <button type="button" onClick={() => subirBanner(i)} aria-label={t('Passar o banner {n} para antes', { n: i + 1 })} title={t('Passar para antes')}><IconeEsquerda /></button>}
+                    <button type="button" onClick={() => abrirEscolhaBanner(i)} aria-label={t('Trocar banner {n}', { n: i + 1 })} title={t('Trocar')}><IconeLapis /></button>
+                    <button type="button" className="bad" onClick={() => tirarBanner(i)} aria-label={t('Tirar banner {n}', { n: i + 1 })} title={t('Tirar')}><IconeLixo /></button>
+                  </div>
                 </div>
-              </div>
-            ))}
-            {listaBanners.length < MAX_BANNERS && (
-              <button type="button" className={'dx-banner' + (listaBanners.length ? ' dx-banner-mais' : '')} onClick={() => abrirEscolhaBanner(null)}>
-                <span><IconeFoto /> {listaBanners.length ? t('Adicionar outro banner') : t('Escolher foto')}</span>
-              </button>
-            )}
+              ))}
+              {listaBanners.length < MAX_BANNERS && (
+                <button type="button" className="dx-banner-novo" onClick={() => abrirEscolhaBanner(null)}>
+                  {listaBanners.length ? <IconeMais /> : <IconeFoto />}
+                  <span>{listaBanners.length ? t('Adicionar') : t('Escolher foto')}</span>
+                </button>
+              )}
+            </div>
             <input ref={refBanner} type="file" accept="image/*" hidden onChange={escolherBanner} />
             <small className="pf-dica">{t('Aparecem no topo do catálogo. Com mais de um, eles passam sozinhos, um de cada vez (até {n}). Use fotos deitadas, de boa qualidade (por exemplo, 1800 × 800).', { n: MAX_BANNERS })}</small>
           </div>

@@ -890,4 +890,8 @@ export default {
   'Adicionar outro banner': 'Add another banner',
   'Aparecem no topo do catálogo. Com mais de um, eles passam sozinhos, um de cada vez (até {n}). Use fotos deitadas, de boa qualidade (por exemplo, 1800 × 800).': 'Shown at the top of the catalog. With more than one, they rotate on their own, one at a time (up to {n}). Use good-quality landscape photos (for example, 1800 × 800).',
   'Use até {n} banners.': 'Use up to {n} banners.',
+  // painel da plataforma
+  'Passar o banner {n} para antes': 'Move banner {n} earlier',
+  'Tirar banner {n}': 'Remove banner {n}',
+  'Adicionar': 'Add',
 }
