@@ -189,6 +189,23 @@ export default function Loja({ dados, executar, aoSalvar }) {
             fatos={[form.entrega && t('Entrega'), form.retirada && t('Retirada'), form.pagamento.trim() && t('Pagamento'), form.horario.trim() && t('Horário')].filter(Boolean)} />
           <small className="pf-dica dx-previa-dica">{t('Prévia: muda na hora. Para o cliente ver, salve.')}</small>
 
+          {/* logo: aparece no cabeçalho do catálogo, ao lado do nome (é a mesma do topo desta página) */}
+          <div className="dx-pf-campo">
+            <span>{t('Logo')}</span>
+            <div className="dx-logo-campo">
+              <button type="button" className={'dx-logo-caixa' + (logoNaTela ? ' tem' : '')} onClick={() => refArquivo.current?.click()} aria-label={logoNaTela ? t('Trocar logo') : t('Escolher logo')}>
+                {logoNaTela ? <img src={logoNaTela} alt="" /> : <span><IconeFoto /> {t('Escolher logo')}</span>}
+              </button>
+              {logoNaTela && (
+                <div className="dx-logo-acoes">
+                  <button type="button" className="link pequeno" onClick={() => refArquivo.current?.click()}>{t('Trocar logo')}</button>
+                  <button type="button" className="link pequeno bad" onClick={() => { setLogo(null); setPrevia('') }}>{t('Tirar logo')}</button>
+                </div>
+              )}
+            </div>
+            <small className="pf-dica">{t('Aparece no cabeçalho do catálogo, ao lado do nome da loja. Fica melhor com fundo transparente (PNG).')}</small>
+          </div>
+
           {/* banners: fotos de capa no topo do catálogo (até 3, passam em sequência), embaixo do cabeçalho */}
           <div className="dx-pf-campo">
             <span>{t('Banners (fotos de capa)')}</span>
@@ -262,7 +279,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
         <button type="submit" className="pf-salvar" disabled={salvando || !mudou || !enderecoOk}>
           {salvando ? t('Salvando...') : mudou ? t('Salvar alterações') : t('Tudo salvo')}
         </button>
-        {mudou && !salvando && <button type="button" className="link pequeno dx-desfazer" onClick={() => { setForm(inicial()); setLogo(undefined); setPrevia(''); setBanner(undefined); setPreviaBanner('') }}>{t('Desfazer alterações')}</button>}
+        {mudou && !salvando && <button type="button" className="link pequeno dx-desfazer" onClick={() => { setForm(inicial()); setLogo(undefined); setPrevia(''); setBanners(undefined) }}>{t('Desfazer alterações')}</button>}
       </form>
     </section>
   )

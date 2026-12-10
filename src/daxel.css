@@ -500,6 +500,19 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .dx-banner:active { transform: scale(.99) }
 @media (hover: hover) { .dx-banner:hover { border-color: var(--mut) } }
 .dx-banner-acoes { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 2px }
+/* logo em "Aparência do catálogo": caixa baixa, com a logo inteira (sem cortar) */
+.dx-logo-campo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap }
+.dx-logo-caixa {
+  display: grid; place-items: center; width: 200px; max-width: 100%; height: 72px; padding: 10px 14px; border-radius: 12px;
+  border: 1.5px dashed var(--bd-forte); background: var(--campo, transparent); color: var(--mut); transition: border-color .15s, transform .1s ease-out
+}
+.dx-logo-caixa.tem { border-style: solid; border-color: var(--bd) }
+.dx-logo-caixa img { max-width: 100%; max-height: 100%; object-fit: contain; display: block }
+.dx-logo-caixa span { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500 }
+.dx-logo-caixa:active { transform: scale(.98) }
+@media (hover: hover) { .dx-logo-caixa:hover { border-color: var(--mut) } }
+@media (prefers-reduced-motion: reduce) { .dx-logo-caixa:active { transform: none } }
+.dx-logo-acoes { display: flex; flex-direction: column; align-items: flex-start; gap: 6px }
 /* banners: até 3 miniaturas lado a lado */
 .dx-banners { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
 .dx-banner-mini { display: grid; gap: 4px; min-width: 0 }

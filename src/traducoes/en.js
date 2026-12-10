@@ -897,4 +897,7 @@ export default {
   // painel da plataforma
   'Automática': 'Automatic',
   'Automática: branca no tema escuro e preta no tema claro.': 'Automatic: white in the dark theme and black in the light theme.',
+  // painel da plataforma
+  'Logo': 'Logo',
+  'Aparece no cabeçalho do catálogo, ao lado do nome da loja. Fica melhor com fundo transparente (PNG).': 'Shown in the catalog header, next to the store name. Looks best with a transparent background (PNG).',
 }
