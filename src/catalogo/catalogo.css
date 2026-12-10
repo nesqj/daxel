@@ -163,6 +163,11 @@ a { color: inherit }
 .cat-banner img { width: 100%; height: 100%; object-fit: cover; animation: cat-esmaece .4s ease }
 /* até 3 banners lado a lado: o dedo arrasta e cada um para inteiro na tela */
 .cat-banner { position: relative }
+/* computador: o banner fica na largura do conteúdo da loja (alinhado ao menu de cima), com cantos arredondados,
+   e aparece sempre inteiro (sem cortar em cima e embaixo) */
+@media (min-width: 1000px) {
+  .cat-banner { width: calc(100% - var(--lado) * 2); max-width: var(--largura); max-height: none; margin: 24px auto 0; border-radius: 16px }
+}
 .cat-banner-trilho {
   display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch
