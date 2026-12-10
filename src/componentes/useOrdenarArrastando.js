@@ -21,12 +21,13 @@ export function useOrdenarArrastando(quantos, aoMover) {
   const ocupado = useRef(false) // arrastando ou terminando a animação
   const ignorarClique = useRef(false)
 
-  function limpar() {
+  function limpar(s) {
     for (const el of itens.current) {
       if (!el) continue
       el.style.transform = ''; el.style.transition = ''; el.style.zIndex = ''
       el.classList.remove('arrastando')
     }
+    s?.trilho?.classList.remove('ordenando')
   }
 
   function comecar(s) {
@@ -37,10 +38,35 @@ export function useOrdenarArrastando(quantos, aoMover) {
     el.style.zIndex = '2'
     el.style.transition = 'none'
     navigator.vibrate?.(8)
+    // faixa que rola para o lado (celular): chegando perto da beirada, ela rola sozinha
+    const trilho = el.parentElement
+    if (trilho && trilho.scrollWidth > trilho.clientWidth + 1) {
+      s.trilho = trilho
+      s.rolagem0 = trilho.scrollLeft
+      // limite medido antes de mexer: a miniatura na mão não "estica" a faixa para o vazio
+      s.rolagemMax = trilho.scrollWidth - trilho.clientWidth
+      trilho.classList.add('ordenando')
+      const rolar = () => {
+        if (!s.ativo) return
+        const b = trilho.getBoundingClientRect(), borda = 56
+        const v = s.px < b.left + borda ? -(b.left + borda - s.px) / 5 : s.px > b.right - borda ? (s.px - (b.right - borda)) / 5 : 0
+        if (v) {
+          const antes = trilho.scrollLeft
+          trilho.scrollLeft = Math.max(0, Math.min(s.rolagemMax, antes + Math.max(-14, Math.min(14, v))))
+          if (trilho.scrollLeft !== antes) mover(s, s.px, s.py)
+        }
+        s.quadro = requestAnimationFrame(rolar)
+      }
+      s.quadro = requestAnimationFrame(rolar)
+    }
   }
 
   function mover(s, x, y) {
-    s.dx = x - s.x0
+    s.px = x
+    s.py = y
+    // tudo é medido na posição do começo do gesto: o quanto a faixa já rolou entra no deslocamento
+    const rolou = s.trilho ? s.trilho.scrollLeft - s.rolagem0 : 0
+    s.dx = x - s.x0 + rolou
     s.dy = y - s.y0
     s.hist.push({ x, y, t: performance.now() })
     if (s.hist.length > 5) s.hist.shift()
@@ -74,8 +100,10 @@ export function useOrdenarArrastando(quantos, aoMover) {
     const terminar = () => {
       // grava a ordem nova e tira os deslocamentos no mesmo quadro (sem piscar na posição antiga)
       flushSync(() => { if (s.alvo !== s.i) aoMoverRef.current(s.i, s.alvo) })
-      limpar()
+      limpar(s)
       ocupado.current = false
+      // na faixa que rola: deixa à vista a miniatura que acabou de mudar de lugar
+      if (s.trilho) itens.current[s.alvo]?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: semMovimento() ? 'auto' : 'smooth' })
     }
     if (semMovimento()) return terminar()
     // velocidade do ponteiro ao soltar (px/s): a mola começa no mesmo embalo
@@ -125,6 +153,8 @@ export function useOrdenarArrastando(quantos, aoMover) {
         window.removeEventListener('pointercancel', aoSoltar)
         el.removeEventListener('touchmove', travarRolagem)
         if (!s.ativo) { ocupado.current = false; return }
+        s.ativo = false // para a rolagem automática da faixa
+        cancelAnimationFrame(s.quadro)
         // arrastou: o clique que vem logo depois não vale (não abre a escolha de foto)
         ignorarClique.current = true
         setTimeout(() => { ignorarClique.current = false }, 400)

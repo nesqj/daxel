@@ -195,9 +195,9 @@ export default function Loja({ dados, executar, aoSalvar }) {
                 <div key={b.caminho || b.previa} className="dx-banner-mini" {...ordenarBanners.item(i)}>
                   <button type="button" className="dx-banner-mini-foto" {...ordenarBanners.alca(i)} onClick={() => abrirEscolhaBanner(i)} aria-label={t('Trocar banner {n}', { n: i + 1 })} title={t('Trocar')}>
                     <img src={verBanner(b)} alt="" draggable={false} />
-                    <em className="dx-banner-num">{i + 1}</em>
                   </button>
                   <div className="dx-banner-mini-acoes">
+                    <span className="dx-banner-num" aria-hidden="true">{i + 1}</span>
                     {i > 0 && <button type="button" onClick={() => subirBanner(i)} aria-label={t('Passar o banner {n} para antes', { n: i + 1 })} title={t('Passar para antes')}><IconeEsquerda /></button>}
                     <button type="button" onClick={() => abrirEscolhaBanner(i)} aria-label={t('Trocar banner {n}', { n: i + 1 })} title={t('Trocar')}><IconeLapis /></button>
                     <button type="button" className="bad" onClick={() => tirarBanner(i)} aria-label={t('Tirar banner {n}', { n: i + 1 })} title={t('Tirar')}><IconeLixo /></button>

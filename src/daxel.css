@@ -520,12 +520,13 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .dx-banner-mini.arrastando .dx-banner-mini-foto { cursor: grabbing; border-color: var(--mut); box-shadow: 0 12px 28px rgba(0, 0, 0, .45) }
 .dx-banner-mini.arrastando .dx-banner-mini-acoes { visibility: hidden }
 /* número do banner (ordem em que passam no catálogo) */
+/* fica embaixo da foto, à esquerda dos botões, para não cobrir a logo e o título do banner */
 .dx-banner-num {
-  position: absolute; top: 4px; left: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: grid; place-items: center;
-  font-style: normal; font-size: 11px; font-weight: 600; color: #fff; background: rgba(0, 0, 0, .6); backdrop-filter: blur(8px)
+  margin-right: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; display: grid; place-items: center;
+  font-size: 12px; font-weight: 600; color: var(--txt); background: var(--bd)
 }
-/* ações pequenas embaixo de cada miniatura, alinhadas à direita */
-.dx-banner-mini-acoes { display: flex; justify-content: flex-end; gap: 2px }
+/* ações pequenas embaixo de cada miniatura: número à esquerda, botões à direita */
+.dx-banner-mini-acoes { display: flex; align-items: center; justify-content: flex-end; gap: 2px }
 .dx-banner-mini-acoes button {
   display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: none; border-radius: 8px; background: none; color: var(--mut)
 }
@@ -534,6 +535,21 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .dx-banner-mini-acoes button:active { background: var(--bd) }
 @media (hover: hover) { .dx-banner-mini-acoes button:hover { background: var(--bd); color: var(--txt) } .dx-banner-mini-acoes button.bad:hover { color: var(--bad, #e5484d) } }
 @media (prefers-reduced-motion: reduce) { .dx-banner-mini-foto:active, .dx-banner-novo:active { transform: none } }
+@media (max-width: 767px) {
+  .dx-banners {
+    display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    scrollbar-width: none; padding-bottom: 2px
+  }
+  .dx-banners::-webkit-scrollbar { display: none }
+  .dx-banner-mini, .dx-banner-novo { flex: 0 0 84%; scroll-snap-align: start }
+  /* "adicionar" do mesmo tamanho do banner (sem a linha de botões) */
+  .dx-banner-novo { align-self: flex-start; font-size: 13px }
+  .dx-banner-novo svg { width: 22px; height: 22px }
+  /* arrastando: a rolagem não puxa para a vaga no meio do caminho */
+  .dx-banners.ordenando { scroll-snap-type: none }
+  .dx-banner-mini-acoes button { width: 36px; height: 36px }
+  .dx-banner-mini-acoes button svg { width: 18px; height: 18px }
+}
 /* prévia: pontinhos quando há mais de um banner */
 .pv-banner { position: relative }
 .pv-pontos { position: absolute; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center; gap: 4px }
