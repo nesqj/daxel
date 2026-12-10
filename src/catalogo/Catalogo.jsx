@@ -900,6 +900,13 @@ function Banners({ fotos, nome }) {
             aria-hidden={i !== atual || undefined} />
         ))}
       </div>
+      {/* setas dos lados (só no computador; no celular o dedo arrasta): a do fim volta para o primeiro */}
+      {n > 1 && (
+        <>
+          <button type="button" className="cat-banner-seta anterior" aria-label={t('Banner anterior')} onClick={() => { mexeu(); irPara((atual - 1 + n) % n) }}><IconeVoltar /></button>
+          <button type="button" className="cat-banner-seta proxima" aria-label={t('Próximo banner')} onClick={() => { mexeu(); irPara((atual + 1) % n) }}><IconeVoltar /></button>
+        </>
+      )}
       {n > 1 && (
         <div className="cat-banner-pontos">
           {fotos.map((f, i) => (
