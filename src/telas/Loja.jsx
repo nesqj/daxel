@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { IDIOMAS, t } from '../i18n.js'
-import { CORES_SUGERIDAS, LIMITES_INFO, aparencia, informacoes, corValida, enderecoValido, limparEndereco, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
+import { CORES_SUGERIDAS, LIMITES_INFO, MAX_BANNERS, bannersDe, aparencia, informacoes, corValida, enderecoValido, limparEndereco, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
 import { salvarLoja } from '../casos-de-uso/catalogo.js'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { linkDoCatalogo } from '../marca.js'
@@ -19,21 +19,24 @@ export default function Loja({ dados, executar, aoSalvar }) {
   const [form, setForm] = useState(inicial)
   const [logo, setLogo] = useState(undefined) // undefined = não mexeu; null = tirar; File = nova
   const [previa, setPrevia] = useState('')
-  const [banner, setBanner] = useState(undefined) // foto de capa do catálogo: undefined = não mexeu; null = tirar; File = nova
-  const [previaBanner, setPreviaBanner] = useState('')
+  // banners (fotos de capa do catálogo, até 3): undefined = não mexeu; ou a lista nova, cada um { caminho } ou { arquivo, previa }
+  const [banners, setBanners] = useState(undefined)
   const refBanner = useRef(null)
+  const trocandoBanner = useRef(null) // posição do banner sendo trocado (null = acrescentar um novo)
+  const previasBanner = useRef([])
   const [salvando, setSalvando] = useState(false)
   const [aberto, setAberto] = useState(null) // a parte aberta (uma por vez); as outras ficam só com o resumo
   const grupo = { aberto, alternar: (id) => setAberto((a) => (a === id ? null : id)) }
   const refArquivo = useRef(null)
   const campo = (k) => ({ value: form[k], onChange: (e) => setForm({ ...form, [k]: e.target.value }) })
   useEffect(() => () => previa && URL.revokeObjectURL(previa), [previa])
-  useEffect(() => () => previaBanner && URL.revokeObjectURL(previaBanner), [previaBanner])
+  useEffect(() => () => previasBanner.current.forEach((u) => URL.revokeObjectURL(u)), [])
 
   const logoNaTela = logo === null ? '' : logo ? previa : urlArquivo(l.logo)
-  const bannerNaTela = banner === null ? '' : banner ? previaBanner : (l.banner ? urlArquivo(l.banner) : '')
+  const listaBanners = banners ?? bannersDe(l).map((c) => ({ caminho: c }))
+  const verBanner = (b) => b.previa || urlArquivo(b.caminho)
   const enderecoOk = enderecoValido(form.slug)
-  const mudou = JSON.stringify(form) !== JSON.stringify(inicial()) || logo !== undefined || banner !== undefined
+  const mudou = JSON.stringify(form) !== JSON.stringify(inicial()) || logo !== undefined || banners !== undefined
 
   function escolherLogo(e) {
     const f = e.target.files?.[0]
@@ -47,16 +50,26 @@ export default function Loja({ dados, executar, aoSalvar }) {
     const f = e.target.files?.[0]
     e.target.value = ''
     if (!f || !f.type.startsWith('image/')) return
-    setBanner(f)
-    setPreviaBanner(URL.createObjectURL(f))
+    const previa = URL.createObjectURL(f)
+    previasBanner.current.push(previa)
+    const novo = { arquivo: f, previa }
+    const i = trocandoBanner.current
+    setBanners(i == null ? [...listaBanners, novo].slice(0, MAX_BANNERS) : listaBanners.map((b, k) => (k === i ? novo : b)))
   }
+  function abrirEscolhaBanner(i) {
+    trocandoBanner.current = i
+    refBanner.current?.click()
+  }
+  const tirarBanner = (i) => setBanners(listaBanners.filter((_, k) => k !== i))
+  // passa o banner uma posição para a frente (o 1º é o que aparece primeiro)
+  const subirBanner = (i) => setBanners(listaBanners.map((b, k) => (k === i - 1 ? listaBanners[i] : k === i ? listaBanners[i - 1] : b)))
 
   async function salvar(e) {
     e.preventDefault()
     setSalvando(true)
-    const ok = await executar(salvarLoja(dados, form, logo, banner), t('Loja salva.'))
+    const ok = await executar(salvarLoja(dados, form, logo, banners?.map((b) => b.arquivo || b.caminho)), t('Loja salva.'))
     setSalvando(false)
-    if (ok) { setLogo(undefined); setBanner(undefined); aoSalvar?.() }
+    if (ok) { setLogo(undefined); setBanners(undefined); aoSalvar?.() }
   }
 
   // o que já está preenchido em Informações para o cliente
@@ -161,25 +174,34 @@ export default function Loja({ dados, executar, aoSalvar }) {
         </Grupo>
 
         <Grupo id="aparencia" titulo={t('Aparência do catálogo')} resumo={t('Banner, cor, tema, fotos e idioma')} cor={corValida(form.cor) ? form.cor : null} {...grupo}>
-          <PreviaCatalogo nome={form.nome} descricao={form.descricao} cor={corValida(form.cor) ? form.cor : '#1e63ff'} logo={logoNaTela} banner={bannerNaTela}
+          <PreviaCatalogo nome={form.nome} descricao={form.descricao} cor={corValida(form.cor) ? form.cor : '#1e63ff'} logo={logoNaTela} banner={listaBanners[0] ? verBanner(listaBanners[0]) : ''} totalBanners={listaBanners.length}
             tema={form.tema} formato={form.formato_foto} vitrine={form.vitrine} produtos={dados.produtos} categorias={dados.categorias} idioma={form.idioma} aviso={form.aviso.trim()}
             fatos={[form.entrega && t('Entrega'), form.retirada && t('Retirada'), form.pagamento.trim() && t('Pagamento'), form.horario.trim() && t('Horário')].filter(Boolean)} />
           <small className="pf-dica dx-previa-dica">{t('Prévia: muda na hora. Para o cliente ver, salve.')}</small>
 
-          {/* banner: foto de capa no topo do catálogo, embaixo do cabeçalho */}
+          {/* banners: fotos de capa no topo do catálogo (até 3, passam em sequência), embaixo do cabeçalho */}
           <div className="dx-pf-campo">
-            <span>{t('Banner (foto de capa)')}</span>
-            <button type="button" className={'dx-banner' + (bannerNaTela ? ' tem' : '')} onClick={() => refBanner.current?.click()}>
-              {bannerNaTela ? <img src={bannerNaTela} alt="" /> : <span><IconeFoto /> {t('Escolher foto')}</span>}
-            </button>
-            <input ref={refBanner} type="file" accept="image/*" hidden onChange={escolherBanner} />
-            <small className="pf-dica">{t('Aparece no topo do catálogo. Use uma foto deitada, de boa qualidade (por exemplo, 1800 × 800).')}</small>
-            {bannerNaTela && (
-              <div className="dx-banner-acoes">
-                <button type="button" className="link pequeno" onClick={() => refBanner.current?.click()}>{t('Trocar banner')}</button>
-                <button type="button" className="link pequeno bad" onClick={() => { setBanner(null); setPreviaBanner('') }}>{t('Tirar banner')}</button>
+            <span>{t('Banners (fotos de capa)')}</span>
+            {listaBanners.map((b, i) => (
+              <div key={b.caminho || b.previa} className="dx-banner-item">
+                <button type="button" className="dx-banner tem" onClick={() => abrirEscolhaBanner(i)} aria-label={t('Trocar banner {n}', { n: i + 1 })}>
+                  <img src={verBanner(b)} alt="" />
+                  {listaBanners.length > 1 && <em className="dx-banner-num">{i + 1}</em>}
+                </button>
+                <div className="dx-banner-acoes">
+                  <button type="button" className="link pequeno" onClick={() => abrirEscolhaBanner(i)}>{t('Trocar')}</button>
+                  {i > 0 && <button type="button" className="link pequeno" onClick={() => subirBanner(i)}>{t('Passar para antes')}</button>}
+                  <button type="button" className="link pequeno bad" onClick={() => tirarBanner(i)}>{t('Tirar')}</button>
+                </div>
               </div>
+            ))}
+            {listaBanners.length < MAX_BANNERS && (
+              <button type="button" className={'dx-banner' + (listaBanners.length ? ' dx-banner-mais' : '')} onClick={() => abrirEscolhaBanner(null)}>
+                <span><IconeFoto /> {listaBanners.length ? t('Adicionar outro banner') : t('Escolher foto')}</span>
+              </button>
             )}
+            <input ref={refBanner} type="file" accept="image/*" hidden onChange={escolherBanner} />
+            <small className="pf-dica">{t('Aparecem no topo do catálogo. Com mais de um, eles passam sozinhos, um de cada vez (até {n}). Use fotos deitadas, de boa qualidade (por exemplo, 1800 × 800).', { n: MAX_BANNERS })}</small>
           </div>
 
           <div className="dx-pf-campo">

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { buscarCatalogo, configurado, registrar, urlFoto } from './dados.js'
 import { definirIdioma, idioma, t } from './textos.js'
 import { useFolhaMovel } from '../componentes/useFolhaMovel.js'
-import { aparencia, corValida, desconto, escolhaValida, linkMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
+import { aparencia, bannersDe, corValida, desconto, escolhaValida, linkMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
 
 const chaveCache = (e) => 'daxel-cat-' + e
 const chaveSacola = (e) => 'daxel-sacola-' + e
@@ -199,6 +199,7 @@ function Vitrine({ cat, endereco }) {
       .concat({ id: 'sem', nome: t('Outros'), lista: filtrados.filter((p) => !p.categoria) }).filter((g) => g.lista.length)
     : [{ id: 'todos', nome: '', lista: ordenar(filtrados, ordem) }]
   const fatos = fatosDaLoja(loja)
+  const banners = bannersDe(loja).map((c) => urlFoto(c)).filter(Boolean)
   const produtoAberto = aberto && porId.get(aberto)
   // foto de cada categoria: a do primeiro produto dela que tem foto
   const capas = categorias.map((c) => ({ ...c, foto: produtos.find((p) => p.categoria === c.id && p.fotos[0])?.fotos[0] })).filter((c) => produtos.some((p) => p.categoria === c.id))
@@ -289,13 +290,9 @@ function Vitrine({ cat, endereco }) {
       </div>
 
       {/* página inicial: banner (foto de capa escolhida pela loja) e o que a loja oferece */}
-      {inicio && loja.banner && urlFoto(loja.banner) && (
-        <section className="cat-banner" aria-label={loja.nome}>
-          <img src={urlFoto(loja.banner)} alt="" fetchPriority="high" decoding="async" />
-        </section>
-      )}
+      {inicio && banners.length > 0 && <Banners fotos={banners} nome={loja.nome} />}
       {inicio && fatos.length > 0 && (
-        <ul className={'cat-fatos' + (loja.banner ? '' : ' sem-banner')}>
+        <ul className={'cat-fatos' + (banners.length ? '' : ' sem-banner')}>
           {fatos.map((f) => <li key={f.id}>{f.icone}<span><b>{f.titulo}</b>{f.texto && <small>{f.texto}</small>}</span></li>)}
         </ul>
       )}
@@ -866,3 +863,51 @@ const IconeWhats = () => (
     <path d="M12 2.2A9.7 9.7 0 0 0 3.6 16.8L2.3 21.7l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.1 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.1-.1z" />
   </svg>
 )
+
+// Banners da loja no topo do catálogo (até 3). Com mais de um, passam sozinhos a cada 5 segundos;
+// o cliente também arrasta com o dedo (a rolagem do próprio aparelho: acompanha o dedo e pode ser interrompida)
+// ou toca nos pontinhos. Mexeu, a passagem automática para de vez: quem manda passa a ser o cliente.
+// Com "reduzir movimento" ligado no aparelho, nada passa sozinho.
+function Banners({ fotos, nome }) {
+  const trilho = useRef(null)
+  const [atual, setAtual] = useState(0)
+  const [parado, setParado] = useState(false)
+  const n = fotos.length
+
+  function irPara(i) {
+    const el = trilho.current
+    if (!el) return
+    el.scrollTo({ left: i * el.clientWidth, behavior: semMovimento() ? 'auto' : 'smooth' })
+  }
+  useEffect(() => {
+    if (n < 2 || parado || semMovimento()) return
+    const id = setInterval(() => { if (!document.hidden) irPara((atual + 1) % n) }, 5000)
+    return () => clearInterval(id)
+  }, [n, parado, atual])
+
+  const aoRolar = () => {
+    const el = trilho.current
+    if (el && el.clientWidth) setAtual(Math.min(n - 1, Math.round(el.scrollLeft / el.clientWidth)))
+  }
+  const mexeu = () => setParado(true)
+
+  return (
+    <section className="cat-banner" aria-label={nome} aria-roledescription={n > 1 ? t('carrossel') : undefined}>
+      <div ref={trilho} className="cat-banner-trilho" onScroll={n > 1 ? aoRolar : undefined}
+        onPointerDown={n > 1 ? mexeu : undefined} onWheel={n > 1 ? mexeu : undefined}>
+        {fotos.map((f, i) => (
+          <img key={f} src={f} alt="" decoding="async" fetchPriority={i === 0 ? 'high' : 'low'} loading={i === 0 ? 'eager' : 'lazy'}
+            aria-hidden={i !== atual || undefined} />
+        ))}
+      </div>
+      {n > 1 && (
+        <div className="cat-banner-pontos">
+          {fotos.map((f, i) => (
+            <button key={f} type="button" className={i === atual ? 'ativo' : ''} aria-label={t('Banner {n} de {total}', { n: i + 1, total: n })}
+              aria-current={i === atual || undefined} onClick={() => { mexeu(); irPara(i) }}><i /></button>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}

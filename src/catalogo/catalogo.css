@@ -161,6 +161,23 @@ a { color: inherit }
 /* mesmo formato da foto recomendada (1800 × 800): a foto aparece inteira, sem cortar textos */
 .cat-banner { width: 100%; aspect-ratio: 9 / 4; max-height: 640px; background: var(--poco); overflow: hidden }
 .cat-banner img { width: 100%; height: 100%; object-fit: cover; animation: cat-esmaece .4s ease }
+/* até 3 banners lado a lado: o dedo arrasta e cada um para inteiro na tela */
+.cat-banner { position: relative }
+.cat-banner-trilho {
+  display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch
+}
+.cat-banner-trilho::-webkit-scrollbar { display: none }
+.cat-banner-trilho img { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always }
+/* pontinhos: o da vez fica comprido; área de toque maior que o pontinho */
+.cat-banner-pontos { position: absolute; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center }
+.cat-banner-pontos button { display: grid; place-items: center; height: 28px; padding: 0 3px; background: none; border: none; cursor: pointer }
+.cat-banner-pontos i {
+  display: block; width: 7px; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, .6);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .25); transition: width .3s cubic-bezier(.2, .8, .2, 1), background-color .3s
+}
+.cat-banner-pontos .ativo i { width: 20px; background: #fff }
+@media (prefers-reduced-motion: reduce) { .cat-banner-pontos i { transition: none } }
 /* logo no cabeçalho, ao lado do nome */
 .cat-marca-logo { height: 34px; width: auto; max-width: 120px; object-fit: contain; flex: none; border-radius: 6px }
 @media (max-width: 999px) { .cat-marca > span.com-logo { font-size: 15.5px } }

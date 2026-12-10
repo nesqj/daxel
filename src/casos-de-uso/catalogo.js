@@ -3,7 +3,7 @@
 // As telas nunca falam com o banco direto: sempre passam por aqui.
 import { t } from '../i18n.js'
 import {
-  aparencia, informacoes, LIMITES_INFO, porOrdem, MAX_FOTOS, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, limparVariacoes, corValida, enderecoValido, fotoPequena, instagramValido, lerInstagram, lerPreco, lerWhatsapp, whatsappValido,
+  aparencia, informacoes, LIMITES_INFO, porOrdem, MAX_FOTOS, MAX_BANNERS, bannersDe, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, limparVariacoes, corValida, enderecoValido, fotoPequena, instagramValido, lerInstagram, lerPreco, lerWhatsapp, whatsappValido,
 } from '../dominio/catalogo.js'
 
 const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2))
@@ -161,8 +161,9 @@ export function moverCategoria(dados, categoria, direcao) {
 
 const NOMES_INFO = { aviso: 'Aviso no topo do catálogo', horario: 'Horário de atendimento', endereco_loja: 'Endereço', entrega_info: 'Sobre a entrega', pagamento: 'Formas de pagamento' }
 
-// logo e banner: undefined = não mexe; null = tirar; File = foto nova
-export function salvarLoja(dados, form, logo, banner) {
+// logo: undefined = não mexe; null = tirar; File = foto nova
+// banners: undefined = não mexe; ou a lista nova, na ordem, com o caminho (banner que já existia) ou File (foto nova)
+export function salvarLoja(dados, form, logo, banners) {
   const nome = form.nome.trim()
   if (!nome) return { erro: t('Dê um nome à loja.') }
   if (nome.length > 60) return { erro: t('O nome da loja pode ter até 60 caracteres.') }
@@ -184,7 +185,8 @@ export function salvarLoja(dados, form, logo, banner) {
   if (!info.entrega) info.entrega_info = ''
   const lojaId = dados.loja.id
   const antiga = dados.loja.logo
-  const bannerAntigo = dados.loja.banner || null
+  const bannersAntigos = bannersDe(dados.loja)
+  if (banners && banners.length > MAX_BANNERS) return { erro: t('Use até {n} banners.', { n: MAX_BANNERS }) }
 
   return {
     aplicar: async (R) => {
@@ -195,16 +197,20 @@ export function salvarLoja(dados, form, logo, banner) {
         // nome novo a cada troca: o celular dos clientes não fica mostrando a logo antiga guardada
         caminhoLogo = await R.enviarArquivo(`${lojaId}/logo-${novoId()}.${R.extensao(blob)}`, blob)
       }
-      let caminhoBanner = bannerAntigo
-      if (banner === null) caminhoBanner = null
-      else if (banner) {
-        const blob = await R.prepararBanner(banner).catch(() => { throw new Error(t('Não foi possível ler a imagem. Tente outra.')) })
-        caminhoBanner = await R.enviarArquivo(`${lojaId}/banner-${novoId()}.${R.extensao(blob)}`, blob)
+      let caminhosBanners = bannersAntigos
+      if (banners) {
+        caminhosBanners = []
+        for (const b of banners) {
+          if (typeof b === 'string') { caminhosBanners.push(b); continue }
+          const blob = await R.prepararBanner(b).catch(() => { throw new Error(t('Não foi possível ler a imagem. Tente outra.')) })
+          caminhosBanners.push(await R.enviarArquivo(`${lojaId}/banner-${novoId()}.${R.extensao(blob)}`, blob))
+        }
       }
       await R.salvarLoja(lojaId, {
-        nome, slug, descricao: form.descricao.trim(), cor: form.cor, whatsapp, instagram, idioma: form.idioma, logo: caminhoLogo, banner: caminhoBanner, ...visual, ...info,
+        nome, slug, descricao: form.descricao.trim(), cor: form.cor, whatsapp, instagram, idioma: form.idioma, logo: caminhoLogo, banners: caminhosBanners, ...visual, ...info,
       })
-      const sobras = [antiga !== caminhoLogo && antiga, bannerAntigo !== caminhoBanner && bannerAntigo].filter(Boolean)
+      // fotos que saíram (logo trocada, banners tirados ou trocados): apaga do depósito
+      const sobras = [antiga !== caminhoLogo && antiga, ...bannersAntigos.filter((c) => !caminhosBanners.includes(c))].filter(Boolean)
       if (sobras.length) await R.apagarArquivos(sobras)
     },
   }

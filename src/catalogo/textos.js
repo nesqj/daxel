@@ -68,6 +68,8 @@ const EN = {
   'Volte em breve para ver as novidades.': 'Come back soon to see what is new.',
   'Tente outra palavra ou veja todas as categorias.': 'Try another word or browse all categories.',
   'Ver todos os produtos': 'See all products',
+  'carrossel': 'carousel',
+  'Banner {n} de {total}': 'Banner {n} of {total}',
   'Resultados para "{busca}"': 'Results for "{busca}"',
   '{n} item(ns)': '{n} item(s)',
   'Destaque': 'Featured',

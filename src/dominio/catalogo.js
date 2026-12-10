@@ -76,6 +76,10 @@ export const CORES_SUGERIDAS = ['#1e63ff', '#7c3aed', '#db2777', '#e11d48', '#ea
 // ---------- fotos: cada foto tem a versão grande e a pequena ("-p"), usada nas listas
 export const fotoPequena = (caminho) => (caminho ? caminho.replace(/(\.[a-z]+)$/i, '-p$1') : '')
 export const MAX_FOTOS = 5
+// banners da loja (fotos de capa no topo do catálogo): até 3, passam em sequência.
+// Aceita o formato antigo (um banner só) para catálogos guardados no celular antes da mudança.
+export const MAX_BANNERS = 3
+export const bannersDe = (l = {}) => (Array.isArray(l.banners) ? l.banners : l.banner ? [l.banner] : []).filter(Boolean).slice(0, MAX_BANNERS)
 
 // ---------- busca de produtos
 export function filtrarProdutos(produtos, { busca = '', categoria = null } = {}) {

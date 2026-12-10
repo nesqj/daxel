@@ -84,7 +84,7 @@ export const salvarPerfil = (userId, campos) =>
 // ---------- loja aberta: tudo o que o painel precisa (sem as fotos, que só baixam quando aparecem)
 export async function carregarLoja(lojaId) {
   const [loja, categorias, produtos] = await Promise.all([
-    pedido(supabase.from('lojas').select('id, nome, slug, descricao, cor, whatsapp, instagram, idioma, logo, banner, tema, formato_foto, vitrine, aviso, horario, endereco_loja, entrega, retirada, entrega_info, pagamento, suspensa').eq('id', lojaId).single(), 'loja'),
+    pedido(supabase.from('lojas').select('id, nome, slug, descricao, cor, whatsapp, instagram, idioma, logo, banners, tema, formato_foto, vitrine, aviso, horario, endereco_loja, entrega, retirada, entrega_info, pagamento, suspensa').eq('id', lojaId).single(), 'loja'),
     pedido(supabase.from('categorias').select('id, nome, ordem').eq('loja_id', lojaId).order('ordem').order('nome'), 'categorias'),
     pedido(supabase.from('produtos').select('id, categoria_id, nome, descricao, preco_centavos, mostrar_preco, promo_centavos, destaque, ordem, fotos, variacoes, atualizado_em').eq('loja_id', lojaId).order('ordem').order('nome'), 'produtos'),
   ])

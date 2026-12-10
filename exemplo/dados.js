@@ -13,7 +13,7 @@ export async function buscarCatalogo(endereco) {
   if (!o || bloqueada(completarCobranca(d), o.id)) return null
   const produtos = d.produtos.filter((p) => p.loja_id === o.id)
   return {
-    loja: { nome: o.nome, slug: o.slug, descricao: o.descricao, cor: o.cor, whatsapp: o.whatsapp, instagram: o.instagram, idioma: o.idioma, logo: o.logo, banner: o.banner || null,
+    loja: { nome: o.nome, slug: o.slug, descricao: o.descricao, cor: o.cor, whatsapp: o.whatsapp, instagram: o.instagram, idioma: o.idioma, logo: o.logo, banners: o.banners || (o.banner ? [o.banner] : []),
       tema: o.tema || 'auto', formato_foto: o.formato_foto || 'quadrada', vitrine: o.vitrine || 'grade', ...informacoes(o) },
     categorias: d.categorias.filter((c) => c.loja_id === o.id && produtos.some((p) => p.categoria_id === c.id))
       .sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome)).map((c) => ({ id: c.id, nome: c.nome })),

@@ -18,7 +18,7 @@ function useModoClaro() {
 }
 
 // fatos: o que a loja informa (entrega, retirada, pagamento, horário), como na faixa de informações do catálogo
-export default function PreviaCatalogo({ nome, cor, logo, tema, formato, vitrine, produtos, categorias, idioma, aviso, fatos = [], banner = '' }) {
+export default function PreviaCatalogo({ nome, cor, logo, tema, formato, vitrine, produtos, categorias, idioma, aviso, fatos = [], banner = '', totalBanners = 0 }) {
   const claroAqui = useModoClaro()
   const claro = tema === 'claro' || (tema === 'auto' && claroAqui)
   // a primeira categoria que tem produto, como no catálogo (se nenhuma tiver, mostra os primeiros produtos)
@@ -39,7 +39,7 @@ export default function PreviaCatalogo({ nome, cor, logo, tema, formato, vitrine
           <span className="pv-ic" /><span className="pv-ic sacola"><i /></span>
         </div>
         <div className="pv-rola">
-          {banner && <span className="pv-banner"><img src={banner} alt="" /></span>}
+          {banner && <span className="pv-banner"><img src={banner} alt="" />{totalBanners > 1 && <span className="pv-pontos">{Array.from({ length: totalBanners }, (_, i) => <i key={i} />)}</span>}</span>}
           {fatos.length > 0 && <div className="pv-fatos">{fatos.slice(0, 4).map((f) => <span key={f}>{f}</span>)}</div>}
           {primeira && <b className="pv-grupo">{primeira.nome}<i className="pv-traco" /></b>}
           <div className={'pv-grade pv-' + vitrine + ' pv-' + formato + (primeira ? '' : ' pv-sem-titulo')}>

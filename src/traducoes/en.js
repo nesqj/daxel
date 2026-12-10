@@ -462,12 +462,8 @@ export default {
   'Ver sacolinha': 'View bag',
   // minha loja em partes
   'Aparece no rodapé do catálogo.': 'Shown in the catalog footer.',
-  'Aparece no topo do catálogo. Use uma foto deitada, de boa qualidade (por exemplo, 1800 × 800).': 'Shown at the top of the catalog. Use a good-quality landscape photo (for example, 1800 × 800).',
-  'Banner (foto de capa)': 'Banner (cover photo)',
   'Banner, cor, tema, fotos e idioma': 'Banner, color, theme, photos and language',
   'Escolher foto': 'Choose photo',
-  'Tirar banner': 'Remove banner',
-  'Trocar banner': 'Change banner',
   // painel da plataforma
   'A plataforma precisa de pelo menos um administrador.': 'The platform needs at least one administrator.',
   'Admin plataforma': 'Platform admin',
@@ -885,4 +881,13 @@ export default {
   'Stripe': 'Stripe',
   'Uso o {app} para montar o catálogo da minha loja e receber pedidos pelo WhatsApp. Crie o seu pelo meu link: {link}': 'I use {app} to build my store\'s catalog and get orders on WhatsApp. Create yours with my link: {link}',
   'até {n} produtos': 'up to {n} products',
+  // painel da plataforma
+  'Banners (fotos de capa)': 'Banners (cover photos)',
+  'Trocar banner {n}': 'Change banner {n}',
+  'Trocar': 'Change',
+  'Passar para antes': 'Move earlier',
+  'Tirar': 'Remove',
+  'Adicionar outro banner': 'Add another banner',
+  'Aparecem no topo do catálogo. Com mais de um, eles passam sozinhos, um de cada vez (até {n}). Use fotos deitadas, de boa qualidade (por exemplo, 1800 × 800).': 'Shown at the top of the catalog. With more than one, they rotate on their own, one at a time (up to {n}). Use good-quality landscape photos (for example, 1800 × 800).',
+  'Use até {n} banners.': 'Use up to {n} banners.',
 }
