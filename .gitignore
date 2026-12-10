@@ -4,3 +4,6 @@ dist
 .env
 .env.local
 
+
+# banco de dados: fica só neste computador, não vai para o GitHub
+supabase/
