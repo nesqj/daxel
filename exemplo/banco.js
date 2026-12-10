@@ -23,7 +23,7 @@ function auditar(d, lojaId, acao, detalhe = null) {
 }
 const novaLoja = (d, nome) => {
   const lojaId = 'loja-' + id()
-  d.lojas.push({ id: lojaId, nome, slug: 'loja-' + id().slice(0, 4), descricao: '', cor: '#1e63ff', whatsapp: '', instagram: '', idioma: 'pt-BR', logo: null, suspensa: false, criada_em: new Date().toISOString() })
+  d.lojas.push({ id: lojaId, nome, slug: 'loja-' + id().slice(0, 4), descricao: '', cor: '#000000', whatsapp: '', instagram: '', idioma: 'pt-BR', logo: null, suspensa: false, criada_em: new Date().toISOString() })
   Cob.assinaturaNova(d, lojaId)
   return lojaId
 }

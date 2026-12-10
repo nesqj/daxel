@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { buscarCatalogo, configurado, registrar, urlFoto } from './dados.js'
 import { definirIdioma, idioma, t } from './textos.js'
 import { useFolhaMovel } from '../componentes/useFolhaMovel.js'
-import { aparencia, bannersDe, corValida, desconto, escolhaValida, linkMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
+import { aparencia, bannersDe, corAutomatica, corValida, desconto, escolhaValida, linkMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
 
 const chaveCache = (e) => 'daxel-cat-' + e
 const chaveSacola = (e) => 'daxel-sacola-' + e
@@ -111,9 +111,11 @@ function Vitrine({ cat, endereco }) {
   useEffect(() => {
     document.title = loja.nome
     const raiz = document.documentElement.style
-    raiz.setProperty('--loja', cor)
-    raiz.setProperty('--loja-txt', textoSobre(cor))
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', cor)
+    // cor automática: acompanha o tema (branca no escuro, preta no claro), inclusive no tema que segue o aparelho
+    const auto = corAutomatica(cor)
+    raiz.setProperty('--loja', auto ? 'var(--txt)' : cor)
+    raiz.setProperty('--loja-txt', auto ? 'var(--bg)' : textoSobre(cor))
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', auto ? getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#0e0e0f' : cor)
   }, [loja.nome, cor])
   // tema, formato das fotos e jeito de mostrar os produtos (escolhidos em Minha loja)
   const visual = aparencia(loja)

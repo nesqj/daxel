@@ -2,7 +2,7 @@
 // que a loja está escolhendo em Minha loja. Muda na hora, antes de salvar.
 import { useEffect, useState } from 'react'
 import { t } from '../i18n.js'
-import { fotoPequena, moeda, textoSobre } from '../dominio/catalogo.js'
+import { corAutomatica, fotoPequena, moeda, textoSobre } from '../dominio/catalogo.js'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
 
 // segue o modo claro/escuro do aparelho (para mostrar o tema "Automático" como o cliente veria aqui)
@@ -18,9 +18,11 @@ function useModoClaro() {
 }
 
 // fatos: o que a loja informa (entrega, retirada, pagamento, horário), como na faixa de informações do catálogo
-export default function PreviaCatalogo({ nome, cor, logo, tema, formato, vitrine, produtos, categorias, idioma, aviso, fatos = [], banner = '', totalBanners = 0 }) {
+export default function PreviaCatalogo({ nome, cor: corEscolhida, logo, tema, formato, vitrine, produtos, categorias, idioma, aviso, fatos = [], banner = '', totalBanners = 0 }) {
   const claroAqui = useModoClaro()
   const claro = tema === 'claro' || (tema === 'auto' && claroAqui)
+  // cor automática: branca no tema escuro, preta no claro (as mesmas do catálogo)
+  const cor = corAutomatica(corEscolhida) ? (claro ? '#131313' : '#f2f2f2') : corEscolhida
   // a primeira categoria que tem produto, como no catálogo (se nenhuma tiver, mostra os primeiros produtos)
   const primeira = categorias.find((c) => produtos.some((p) => p.categoria_id === c.id))
   const lista = (primeira ? produtos.filter((p) => p.categoria_id === primeira.id) : produtos).slice(0, 4)

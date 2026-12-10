@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { IDIOMAS, t } from '../i18n.js'
-import { CORES_SUGERIDAS, LIMITES_INFO, MAX_BANNERS, bannersDe, aparencia, informacoes, corValida, enderecoValido, limparEndereco, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
+import { COR_AUTOMATICA, CORES_SUGERIDAS, LIMITES_INFO, corAutomatica, MAX_BANNERS, bannersDe, aparencia, informacoes, corValida, enderecoValido, limparEndereco, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
 import { salvarLoja } from '../casos-de-uso/catalogo.js'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { linkDoCatalogo } from '../marca.js'
@@ -85,8 +85,11 @@ export default function Loja({ dados, executar, aoSalvar }) {
     return itens.length ? itens.join(' · ') : t('Nada preenchido')
   }
 
-  const corLetra = corValida(form.cor) ? textoSobre(form.cor) : '#fff'
-  const corPropria = corValida(form.cor) && !CORES_SUGERIDAS.includes(form.cor.toLowerCase())
+  const auto = corAutomatica(form.cor)
+  // na logo de exemplo e no resumo, a cor automática aparece como a cor do texto do painel
+  const corNaTela = auto ? 'var(--txt)' : form.cor
+  const corLetra = auto ? 'var(--bg)' : corValida(form.cor) ? textoSobre(form.cor) : '#fff'
+  const corPropria = corValida(form.cor) && !auto && !CORES_SUGERIDAS.includes(form.cor.toLowerCase())
   return (
     <section className="tela-registro">
       <h2>{t('Minha loja')}</h2>
@@ -94,7 +97,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
         {/* topo: logo (toque para trocar), nome e endereço, como a foto de perfil no Brixa */}
         <div className="mc-perfil pf-topo">
           <button type="button" className="mc-foto" onClick={() => refArquivo.current?.click()} aria-label={logoNaTela ? t('Trocar logo') : t('Escolher logo')}>
-            <span className="dx-logo-grande" style={{ background: form.cor, color: corLetra }}>
+            <span className="dx-logo-grande" style={{ background: corNaTela, color: corLetra }}>
               {logoNaTela ? <img src={logoNaTela} alt="" /> : <b>{(form.nome || '?').trim()[0]?.toUpperCase()}</b>}
             </span>
             <span className="mc-lapis"><IconeLapis /></span>
@@ -180,7 +183,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
           </label>
         </Grupo>
 
-        <Grupo id="aparencia" titulo={t('Aparência do catálogo')} resumo={t('Banner, cor, tema, fotos e idioma')} cor={corValida(form.cor) ? form.cor : null} {...grupo}>
+        <Grupo id="aparencia" titulo={t('Aparência do catálogo')} resumo={t('Banner, cor, tema, fotos e idioma')} cor={corValida(form.cor) ? corNaTela : null} {...grupo}>
           <PreviaCatalogo nome={form.nome} descricao={form.descricao} cor={corValida(form.cor) ? form.cor : '#1e63ff'} logo={logoNaTela} banner={listaBanners[0] ? verBanner(listaBanners[0]) : ''} totalBanners={listaBanners.length}
             tema={form.tema} formato={form.formato_foto} vitrine={form.vitrine} produtos={dados.produtos} categorias={dados.categorias} idioma={form.idioma} aviso={form.aviso.trim()}
             fatos={[form.entrega && t('Entrega'), form.retirada && t('Retirada'), form.pagamento.trim() && t('Pagamento'), form.horario.trim() && t('Horário')].filter(Boolean)} />
@@ -218,6 +221,9 @@ export default function Loja({ dados, executar, aoSalvar }) {
           <div className="dx-pf-campo">
             <span>{t('Cor da loja')}</span>
             <div className="dx-cores">
+              {/* automática: metade branca e metade preta */}
+              <button type="button" className={'dx-cor dx-cor-auto' + (auto ? ' escolhida' : '')} onClick={() => setForm({ ...form, cor: COR_AUTOMATICA })}
+                aria-label={t('Automática')} title={t('Automática')} aria-pressed={auto} />
               {CORES_SUGERIDAS.map((c) => (
                 <button key={c} type="button" className={'dx-cor' + (form.cor.toLowerCase() === c ? ' escolhida' : '')} style={{ background: c }}
                   onClick={() => setForm({ ...form, cor: c })} aria-label={c} aria-pressed={form.cor.toLowerCase() === c} />
@@ -228,6 +234,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
                 {!corPropria && <span>+</span>}
               </label>
             </div>
+            {auto && <small className="pf-dica">{t('Automática: branca no tema escuro e preta no tema claro.')}</small>}
             {corPropria && <small className="pf-dica">{t('Cor escolhida: {cor}', { cor: form.cor.toUpperCase() })}</small>}
           </div>
 

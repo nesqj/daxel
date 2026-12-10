@@ -894,4 +894,7 @@ export default {
   'Passar o banner {n} para antes': 'Move banner {n} earlier',
   'Tirar banner {n}': 'Remove banner {n}',
   'Adicionar': 'Add',
+  // painel da plataforma
+  'Automática': 'Automatic',
+  'Automática: branca no tema escuro e preta no tema claro.': 'Automatic: white in the dark theme and black in the light theme.',
 }

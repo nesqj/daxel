@@ -71,6 +71,10 @@ export const aparencia = (l = {}) => ({
   vitrine: VITRINES.includes(l.vitrine) ? l.vitrine : 'grade',
 })
 
+// cor automática: branca no tema escuro e preta no tema claro (fica sempre visível).
+// Guardada como preto; escolher branco ou preto puro também conta como automática (branco some no tema claro e preto no escuro).
+export const COR_AUTOMATICA = '#000000'
+export const corAutomatica = (c) => /^#(000000|ffffff)$/i.test(c || '')
 export const CORES_SUGERIDAS = ['#1e63ff', '#7c3aed', '#db2777', '#e11d48', '#ea580c', '#ca8a04', '#16a34a', '#0d9488', '#0f172a', '#78350f']
 
 // ---------- fotos: cada foto tem a versão grande e a pequena ("-p"), usada nas listas
