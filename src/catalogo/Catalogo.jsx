@@ -7,6 +7,7 @@ import { buscarCatalogo, configurado, registrar, urlFoto } from './dados.js'
 import { definirIdioma, idioma, t } from './textos.js'
 import { useFolhaMovel } from '../componentes/useFolhaMovel.js'
 import IconeCategoria from '../componentes/IconeCategoria.jsx'
+import Assistencia from './Assistencia.jsx'
 import { aparencia, bannersCompletos, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
 
 const chaveCache = (e) => 'daxel-cat-' + e
@@ -214,9 +215,12 @@ function Vitrine({ cat, endereco }) {
   const todos = categoria === 'todos'
   const paginaLojas = categoria === 'lojas' // página "Lojas" (como o localizador de lojas da iPlace)
   const abrirLojas = () => escolherCategoria('lojas')
+  // página "Assistência Técnica" (pedido de orçamento de reparo, no estilo da Müller Delivery): precisa do WhatsApp da loja
+  const paginaAssistencia = categoria === 'assistencia' && !!loja?.whatsapp
+  const abrirAssistencia = () => escolherCategoria('assistencia')
   const catEscolhida = categoria && !todos && categorias.find((c) => c.id === categoria)
   const filtrados = filtrarProdutos(produtos, { busca, categoria: catEscolhida && !busca.trim() ? categoria : null }) // a busca procura na loja toda
-  const inicio = !busca.trim() && !catEscolhida && !todos && !paginaLojas // página inicial da loja (com a apresentação e os destaques)
+  const inicio = !busca.trim() && !catEscolhida && !todos && !paginaLojas && !paginaAssistencia // página inicial da loja (com a apresentação e os destaques)
   const agrupar = inicio && categorias.length > 0
   // Destaques (escolhidos pelo lojista) vêm primeiro, na página inicial; continuam também na categoria deles
   const destaques = agrupar ? filtrados.filter((p) => p.destaque) : []
@@ -307,6 +311,8 @@ function Vitrine({ cat, endereco }) {
                 {colunas.length > 0 && <i className="cat-menu-pc-traco" aria-hidden="true" />}
                 <button className={mega || (todos && !busca.trim()) ? 'on' : ''} aria-expanded={colunas.length ? mega : undefined} aria-controls={colunas.length ? 'cat-mega' : undefined}
                   onClick={() => { fecharMega(); fecharBusca(); escolherCategoria('todos') }} onMouseEnter={colunas.length ? abrirMega : undefined} onFocus={colunas.length ? abrirMega : undefined}>{t('Todos os produtos')}</button>
+                {loja.whatsapp && <button className={paginaAssistencia && !busca.trim() ? 'on' : ''} aria-current={paginaAssistencia && !busca.trim() ? 'page' : undefined}
+                  onClick={() => { fecharMega(); fecharBusca(); abrirAssistencia() }} onMouseEnter={fecharMega}>{t('Assistência Técnica')}</button>}
               </div>
             </nav>
           )}
@@ -333,7 +339,8 @@ function Vitrine({ cat, endereco }) {
       {/* página inicial: banner (foto de capa escolhida pela loja) */}
       {inicio && banners.length > 0 && <Banners banners={banners} nome={loja.nome} onAbrir={abrirLinkBanner} />}
 
-      {paginaLojas && !busca.trim() ? <PaginaLojas loja={loja} endereco={endereco} /> : (
+      {paginaAssistencia && !busca.trim() ? <Assistencia loja={loja} endereco={endereco} onWhats={() => contar(endereco, 'whats')} />
+        : paginaLojas && !busca.trim() ? <PaginaLojas loja={loja} endereco={endereco} /> : (
       <main className="cat-conteudo">
         {capas.length > 0 && (
           <nav className="cat-atalhos" aria-label={t('Categorias')}>
@@ -408,7 +415,7 @@ function Vitrine({ cat, endereco }) {
       </main>
       )}
 
-      <Rodape loja={loja} endereco={endereco} fatos={fatos} categorias={categorias} onCategoria={escolherCategoria} onInfo={() => abrirLojas()} />
+      <Rodape loja={loja} endereco={endereco} fatos={fatos} categorias={categorias} onCategoria={escolherCategoria} onInfo={() => abrirLojas()} onAssistencia={abrirAssistencia} />
 
       {produtoAberto && (
         <DetalheProduto p={produtoAberto} loja={loja} endereco={endereco} fatos={fatos} categoria={nomeCategoria(produtoAberto.categoria)}
@@ -417,8 +424,8 @@ function Vitrine({ cat, endereco }) {
           onAdicionar={(escolhas) => mudarQtd(produtoAberto.id, 1, escolhas)} onTrocar={trocarProduto} onFechar={fecharProduto}
           onVerSacola={() => { fecharProduto(); setSacolaAberta(true) }} />
       )}
-      {menuAberto && <Menu loja={loja} endereco={endereco} categorias={categorias} atual={todos ? 'todos' : catEscolhida ? categoria : null}
-        onEscolher={(id) => { setMenuAberto(false); escolherCategoria(id) }} onInfo={() => { setMenuAberto(false); abrirLojas() }} onFechar={() => setMenuAberto(false)} />}
+      {menuAberto && <Menu loja={loja} endereco={endereco} categorias={categorias} atual={todos ? 'todos' : paginaAssistencia ? 'assistencia' : catEscolhida ? categoria : null}
+        onEscolher={(id) => { setMenuAberto(false); escolherCategoria(id) }} onInfo={() => { setMenuAberto(false); abrirLojas() }} onAssistencia={() => { setMenuAberto(false); abrirAssistencia() }} onFechar={() => setMenuAberto(false)} />}
       {sacolaAberta && <Sacola itens={itens} loja={loja} endereco={endereco} mudarQtd={mudarQtd} esvaziar={() => setSacola([])} onFechar={() => setSacolaAberta(false)} />}
     </>
   )
@@ -502,7 +509,7 @@ function Cartao({ p, naSacola, podeComprar, onAbrir, onAdicionar }) {
 // rodapé em colunas: a loja, navegar pelas categorias, como comprar e contato
 // Rodapé no jeito do rodapé da Apple: a descrição da loja em letras pequenas no alto, as colunas de links
 // (no celular viram uma lista que abre ao tocar, com a setinha), outras formas de comprar e, no pé, o copyright
-function Rodape({ loja, endereco, fatos, categorias, onCategoria, onInfo }) {
+function Rodape({ loja, endereco, fatos, categorias, onCategoria, onInfo, onAssistencia }) {
   const ano = new Date().getFullYear()
   const whats = loja.whatsapp && linkWhatsapp(loja.whatsapp)
   const insta = loja.instagram && `https://instagram.com/${loja.instagram}`
@@ -526,6 +533,7 @@ function Rodape({ loja, endereco, fatos, categorias, onCategoria, onInfo }) {
           {(whats || insta || loja.endereco_loja) && (
             <ColunaRodape titulo={t('Contato')}>
               {whats && <li><a href={whats} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}
+              {whats && <li><button onClick={onAssistencia}>{t('Assistência Técnica')}</button></li>}
               {insta && <li><a href={insta} target="_blank" rel="noopener noreferrer">Instagram</a></li>}
               {loja.endereco_loja && <li><a href={linkMapa(loja.endereco_loja)} target="_blank" rel="noopener noreferrer">{t('Como chegar')}</a></li>}
             </ColunaRodape>
@@ -567,7 +575,7 @@ function ColunaRodape({ titulo, children }) {
 
 // menu do celular (no estilo das lojas virtuais): gaveta pela esquerda com o X no canto, itens grandes separados
 // por linhas, "Produtos" abre a lista de categorias, links menores, contato e redes no fim
-function Menu({ loja, endereco, categorias, atual, onEscolher, onInfo, onFechar }) {
+function Menu({ loja, endereco, categorias, atual, onEscolher, onInfo, onAssistencia, onFechar }) {
   const painel = useRef(null)
   const [saindo, setSaindo] = useState(false)
   // ao fechar: sai junto com a animação (e, por garantia, fecha mesmo se a animação não avisar)
@@ -594,11 +602,11 @@ function Menu({ loja, endereco, categorias, atual, onEscolher, onInfo, onFechar 
               {categorias.map((c) => <li key={c.id}><button className={atual === c.id ? 'on' : ''} onClick={() => onEscolher(c.id)}>{c.nome}<IconeSeta /></button></li>)}
               <li><button className={atual === 'todos' ? 'on' : ''} onClick={() => onEscolher('todos')}>{t('Todos os produtos')}<IconeSeta /></button></li>
             </ul>
-            {/* depois das categorias, como na iPlace: "Lojas" (abre as informações da loja) e "Assistência Técnica" */}
+            {/* depois das categorias, como na iPlace: "Lojas" (página da loja) e "Assistência Técnica" (pedido de orçamento de reparo) */}
             {(temInformacoes(loja) || whats) && (
               <ul className="cat-menu-lista cat-menu-mais">
                 {temInformacoes(loja) && <li><button onClick={onInfo}>{t('Lojas')}</button></li>}
-                {whats && <li><a href={linkWhatsapp(loja.whatsapp, t('Olá, {loja}! Preciso de assistência técnica.', { loja: loja.nome }))} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer">{t('Assistência Técnica')}</a></li>}
+                {whats && <li><button className={atual === 'assistencia' ? 'on' : ''} onClick={onAssistencia}>{t('Assistência Técnica')}</button></li>}
               </ul>
             )}
         </div>
