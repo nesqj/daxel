@@ -42,6 +42,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
   const [banners, setBanners] = useState(undefined)
   const refBanner = useRef(null)
   const trocandoBanner = useRef(null) // posição do banner sendo trocado (null = acrescentar um novo)
+  const lugarNovo = useRef('topo') // grupo que recebe o banner novo
   const refCelular = useRef(null)
   const trocandoCelular = useRef(0) // posição do banner que recebe a foto do celular
   const previasBanner = useRef([])
@@ -60,23 +61,75 @@ export default function Loja({ dados, executar, aoSalvar }) {
   useEffect(() => () => previasBanner.current.forEach((u) => URL.revokeObjectURL(u)), [])
 
   const logoNaTela = logo === null ? '' : logo ? previa : urlArquivo(l.logo)
-  const listaBanners = banners ?? bannersCompletos(l).map((b) => ({ caminho: b.foto, celular: b.celular ? { caminho: b.celular } : null, link: b.link, lugar: b.lugar }))
-  // quantos banners há em cada lugar (até MAX_BANNERS no topo e MAX_BANNERS no meio)
-  const noLugar = (g) => listaBanners.filter((b) => (b.lugar || 'topo') === g).length
-  const bannersTopo = listaBanners.filter((b) => b.lugar !== 'meio') // a prévia mostra só os do topo
+  const todosBanners = banners ?? bannersCompletos(l).map((b) => ({ caminho: b.foto, celular: b.celular ? { caminho: b.celular } : null, link: b.link, lugar: b.lugar }))
+  // dois grupos (até MAX_BANNERS em cada): os do topo e os do meio da página. A lista fica sempre com os do topo primeiro,
+  // assim a posição de cada banner na lista serve para os dois grupos
+  const bannersTopo = todosBanners.filter((b) => b.lugar !== 'meio')
+  const bannersMeio = todosBanners.filter((b) => b.lugar === 'meio')
+  const listaBanners = [...bannersTopo, ...bannersMeio]
+  const noLugar = (g) => (g === 'meio' ? bannersMeio : bannersTopo).length
   // para onde o banner pode levar: todos os produtos, uma categoria ou um produto
   const destinosBanner = [
     ...dados.categorias.map((c) => ({ v: 'c:' + c.id, nome: c.nome, grupo: 'c' })),
     ...dados.produtos.map((pr) => ({ v: 'p:' + pr.id, nome: pr.nome, grupo: 'p' })),
   ]
   const verBanner = (b) => b.previa || urlArquivo(b.caminho)
-  // arrastar uma miniatura para outra posição muda a ordem dos banners
-  const ordenarBanners = useOrdenarArrastando(listaBanners.length, (de, para) => {
+  // arrastar uma miniatura para outra posição muda a ordem dos banners (dentro do mesmo grupo)
+  const reordenar = (inicio) => (de, para) => {
     const nova = [...listaBanners]
-    nova.splice(para, 0, nova.splice(de, 1)[0])
+    nova.splice(inicio + para, 0, nova.splice(inicio + de, 1)[0])
     setBanners(nova)
-  })
+  }
+  const ordenarTopo = useOrdenarArrastando(bannersTopo.length, reordenar(0))
+  const ordenarMeio = useOrdenarArrastando(bannersMeio.length, reordenar(bannersTopo.length))
   const enderecoOk = enderecoValido(form.slug)
+
+  // cartão de um banner: foto do computador à esquerda; à direita, a foto do celular, para onde leva e os botões.
+  // i = posição na lista toda; k = posição dentro do grupo
+  const cartaoBanner = (b, i, k, ordenar, lugar) => {
+    const outro = lugar === 'meio' ? 'topo' : 'meio'
+    return (
+      <div key={b.caminho || b.previa} className="dx-banner-mini" {...ordenar.item(k)}>
+        <button type="button" className="dx-banner-mini-foto" {...ordenar.alca(k)} onClick={() => abrirEscolhaBanner(i)} aria-label={t('Trocar banner {n}', { n: k + 1 })} title={t('Trocar')}>
+          <img src={verBanner(b)} alt="" draggable={false} />
+          <span className="dx-banner-num" aria-hidden="true">{k + 1}</span>
+        </button>
+        <div className="dx-banner-campos">
+          <div className="dx-banner-celular">
+            <button type="button" className={'dx-banner-celular-foto' + (b.celular ? '' : ' vazio')} onClick={() => abrirEscolhaCelular(i)}
+              aria-label={b.celular ? t('Trocar a foto do celular do banner {n}', { n: k + 1 }) : t('Pôr uma foto do celular no banner {n}', { n: k + 1 })}>
+              {b.celular ? <img src={verBanner(b.celular)} alt="" /> : <IconeMais />}
+            </button>
+            <span>
+              <b>{t('Foto do celular')}</b>
+              <small>{b.celular ? t('Foto em pé') : t('Opcional. Sem ela, aparece a do computador.')}</small>
+              {b.celular && <button type="button" className="dx-link-pequeno" onClick={() => tirarCelular(i)}>{t('Tirar')}</button>}
+            </span>
+          </div>
+          <label className="dx-banner-link">
+            <span>{t('Ao tocar, abre')}</span>
+            <select value={b.link || ''} onChange={(e) => mudarLink(i, e.target.value)}>
+              <option value="">{t('Nada (só a foto)')}</option>
+              <option value="todos">{t('Todos os produtos')}</option>
+              {destinosBanner.some((d) => d.grupo === 'c') && <optgroup label={t('Categorias')}>{destinosBanner.filter((d) => d.grupo === 'c').map((d) => <option key={d.v} value={d.v}>{d.nome}</option>)}</optgroup>}
+              {destinosBanner.some((d) => d.grupo === 'p') && <optgroup label={t('Produtos')}>{destinosBanner.filter((d) => d.grupo === 'p').map((d) => <option key={d.v} value={d.v}>{d.nome}</option>)}</optgroup>}
+              {b.link && !['todos', ...destinosBanner.map((d) => d.v)].includes(b.link) && <option value={b.link}>{t('(foi apagado)')}</option>}
+            </select>
+          </label>
+          <div className="dx-banner-mini-acoes">
+            {noLugar(outro) < MAX_BANNERS && (
+              <button type="button" className="dx-banner-mover" onClick={() => mudarLugar(i, outro)}>
+                {outro === 'meio' ? t('Mover para o meio') : t('Mover para o topo')}
+              </button>
+            )}
+            {k > 0 && <button type="button" className="dx-banner-subir" onClick={() => subirBanner(i)} aria-label={t('Passar o banner {n} para antes', { n: k + 1 })} title={t('Passar para antes')}><IconeEsquerda /></button>}
+            <button type="button" onClick={() => abrirEscolhaBanner(i)} aria-label={t('Trocar banner {n}', { n: k + 1 })} title={t('Trocar')}><IconeLapis /></button>
+            <button type="button" className="bad" onClick={() => tirarBanner(i)} aria-label={t('Tirar banner {n}', { n: k + 1 })} title={t('Tirar')}><IconeLixo /></button>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   // o que mudou e ainda não foi salvo
   const antes = inicial()
@@ -112,7 +165,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
     previasBanner.current.push(previa)
     const i = trocandoBanner.current
     // trocar a foto do computador mantém a do celular e o destino
-    setBanners(i == null ? [...listaBanners, { arquivo: f, previa, celular: null, link: '', lugar: noLugar('topo') < MAX_BANNERS ? 'topo' : 'meio' }].slice(0, MAX_BANNERS_TOTAL)
+    setBanners(i == null ? [...listaBanners, { arquivo: f, previa, celular: null, link: '', lugar: lugarNovo.current }].slice(0, MAX_BANNERS_TOTAL)
       : listaBanners.map((b, k) => (k === i ? { ...b, caminho: undefined, arquivo: f, previa } : b)))
   }
   function escolherCelular(e) {
@@ -131,8 +184,9 @@ export default function Loja({ dados, executar, aoSalvar }) {
   const tirarCelular = (i) => setBanners(listaBanners.map((b, k) => (k === i ? { ...b, celular: null } : b)))
   const mudarLink = (i, v) => setBanners(listaBanners.map((b, k) => (k === i ? { ...b, link: v } : b)))
   const mudarLugar = (i, v) => setBanners(listaBanners.map((b, k) => (k === i ? { ...b, lugar: v } : b)))
-  function abrirEscolhaBanner(i) {
+  function abrirEscolhaBanner(i, lugar = 'topo') {
     trocandoBanner.current = i
+    lugarNovo.current = lugar
     refBanner.current?.click()
   }
   const tirarBanner = (i) => setBanners(listaBanners.filter((_, k) => k !== i))
@@ -251,64 +305,33 @@ export default function Loja({ dados, executar, aoSalvar }) {
             </>}
 
             {aba === 'visual' && <>
-              <Bloco titulo={t('Banners (fotos de capa)')} area="banner">
-                {/* miniaturas lado a lado: tocar na foto troca; botões pequenos para mudar a ordem e tirar */}
+              <Bloco titulo={t('Banners do topo')} area="banner">
+                <p className="dx-bloco-dica">{t('Fotos de capa no alto do catálogo. Com mais de um, eles passam sozinhos. Use fotos deitadas de 1557 × 407, como a iPlace.')}</p>
                 <div className="dx-banners">
-                  {listaBanners.map((b, i) => (
-                    <div key={b.caminho || b.previa} className="dx-banner-mini" {...ordenarBanners.item(i)}>
-                      <span className="dx-banner-rotulo">{t('Computador')}</span>
-                      <button type="button" className="dx-banner-mini-foto" {...ordenarBanners.alca(i)} onClick={() => abrirEscolhaBanner(i)} aria-label={t('Trocar banner {n}', { n: i + 1 })} title={t('Trocar')}>
-                        <img src={verBanner(b)} alt="" draggable={false} />
-                      </button>
-                      <div className="dx-banner-mini-acoes">
-                        <span className="dx-banner-num" aria-hidden="true">{i + 1}</span>
-                        {i > 0 && <button type="button" onClick={() => subirBanner(i)} aria-label={t('Passar o banner {n} para antes', { n: i + 1 })} title={t('Passar para antes')}><IconeEsquerda /></button>}
-                        <button type="button" onClick={() => abrirEscolhaBanner(i)} aria-label={t('Trocar banner {n}', { n: i + 1 })} title={t('Trocar')}><IconeLapis /></button>
-                        <button type="button" className="bad" onClick={() => tirarBanner(i)} aria-label={t('Tirar banner {n}', { n: i + 1 })} title={t('Tirar')}><IconeLixo /></button>
-                      </div>
-                      {/* foto em pé só para o celular (opcional): sem ela, o celular mostra a do computador */}
-                      <div className="dx-banner-celular">
-                        <button type="button" className={'dx-banner-celular-foto' + (b.celular ? '' : ' vazio')} onClick={() => abrirEscolhaCelular(i)}
-                          aria-label={b.celular ? t('Trocar a foto do celular do banner {n}', { n: i + 1 }) : t('Pôr uma foto do celular no banner {n}', { n: i + 1 })}>
-                          {b.celular ? <img src={verBanner(b.celular)} alt="" /> : <IconeMais />}
-                        </button>
-                        <span>
-                          <b>{t('Celular')}</b>
-                          <small>{b.celular ? t('Foto em pé') : t('Opcional')}</small>
-                          {b.celular && <button type="button" className="dx-link-pequeno" onClick={() => tirarCelular(i)}>{t('Tirar')}</button>}
-                        </span>
-                      </div>
-                      {/* onde aparece: no topo (passam em sequência) ou no meio da página, entre as fileiras de produtos */}
-                      <label className="dx-banner-link">
-                        <span>{t('Onde aparece')}</span>
-                        <select value={b.lugar || 'topo'} onChange={(e) => mudarLugar(i, e.target.value)}>
-                          <option value="topo" disabled={(b.lugar || 'topo') !== 'topo' && noLugar('topo') >= MAX_BANNERS}>{t('No topo')}</option>
-                          <option value="meio" disabled={b.lugar !== 'meio' && noLugar('meio') >= MAX_BANNERS}>{t('No meio da página')}</option>
-                        </select>
-                      </label>
-                      <label className="dx-banner-link">
-                        <span>{t('Ao tocar, abre')}</span>
-                        <select value={b.link || ''} onChange={(e) => mudarLink(i, e.target.value)}>
-                          <option value="">{t('Nada (só a foto)')}</option>
-                          <option value="todos">{t('Todos os produtos')}</option>
-                          {destinosBanner.some((d) => d.grupo === 'c') && <optgroup label={t('Categorias')}>{destinosBanner.filter((d) => d.grupo === 'c').map((d) => <option key={d.v} value={d.v}>{d.nome}</option>)}</optgroup>}
-                          {destinosBanner.some((d) => d.grupo === 'p') && <optgroup label={t('Produtos')}>{destinosBanner.filter((d) => d.grupo === 'p').map((d) => <option key={d.v} value={d.v}>{d.nome}</option>)}</optgroup>}
-                          {b.link && !['todos', ...destinosBanner.map((d) => d.v)].includes(b.link) && <option value={b.link}>{t('(foi apagado)')}</option>}
-                        </select>
-                      </label>
-                    </div>
-                  ))}
-                  {listaBanners.length < MAX_BANNERS_TOTAL && (
-                    <button type="button" className="dx-banner-novo" onClick={() => abrirEscolhaBanner(null)}>
-                      {listaBanners.length ? <IconeMais /> : <IconeFoto />}
-                      <span>{listaBanners.length ? t('Adicionar') : t('Escolher foto')}</span>
+                  {bannersTopo.map((b, k) => cartaoBanner(b, k, k, ordenarTopo, 'topo'))}
+                  {bannersTopo.length < MAX_BANNERS && (
+                    <button type="button" className="dx-banner-novo" onClick={() => abrirEscolhaBanner(null, 'topo')}>
+                      <IconeMais /><span>{bannersTopo.length ? t('Adicionar outro banner') : t('Adicionar banner')}</span>
+                      <small>{t('Até {n}', { n: MAX_BANNERS })}</small>
                     </button>
                   )}
                 </div>
-                <input ref={refBanner} type="file" accept="image/*" hidden onChange={escolherBanner} />
-                <input ref={refCelular} type="file" accept="image/*" hidden onChange={escolherCelular} />
-                <small className="pf-dica">{t('Em "Onde aparece", escolha o topo ou o meio da página (entre as fileiras de produtos, como na Apple): até {n} em cada lugar.', { n: MAX_BANNERS })} {t('Aparecem no topo do catálogo. Com mais de um, eles passam sozinhos, um de cada vez (até {n}); arraste para mudar a ordem. No computador, o banner tem 407 px de altura na largura toda da tela: use fotos deitadas de 1557 × 407, como a iPlace.', { n: MAX_BANNERS })} {t('No celular, você pode pôr uma foto própria (por exemplo, 600 × 510); sem ela, aparece a do computador.')}</small>
               </Bloco>
+              <Bloco titulo={t('Banners no meio da página')} area="banner">
+                <p className="dx-bloco-dica">{t('Aparecem entre as fileiras de produtos da página inicial, como na Apple. Use fotos deitadas, por exemplo 1557 × 600.')}</p>
+                <div className="dx-banners">
+                  {bannersMeio.map((b, k) => cartaoBanner(b, bannersTopo.length + k, k, ordenarMeio, 'meio'))}
+                  {bannersMeio.length < MAX_BANNERS && (
+                    <button type="button" className="dx-banner-novo" onClick={() => abrirEscolhaBanner(null, 'meio')}>
+                      <IconeMais /><span>{bannersMeio.length ? t('Adicionar outro banner') : t('Adicionar banner')}</span>
+                      <small>{t('Até {n}', { n: MAX_BANNERS })}</small>
+                    </button>
+                  )}
+                </div>
+              </Bloco>
+              <input ref={refBanner} type="file" accept="image/*" hidden onChange={escolherBanner} />
+              <input ref={refCelular} type="file" accept="image/*" hidden onChange={escolherCelular} />
+
 
               <Bloco titulo={t('Cor da loja')} area="cor">
                 <div className="dx-cores">
