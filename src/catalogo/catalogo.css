@@ -184,16 +184,6 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
 /* logo no cabeçalho, ao lado do nome */
 .cat-marca-logo { height: 40px; width: auto; max-width: 180px; object-fit: contain; flex: none; border-radius: 6px }
 @media (min-width: 1000px) { .cat-marca-logo { height: 48px; max-width: 240px } }
-/* o que a loja oferece (entrega, retirada, pagamento, horário): faixa de confiança, sem caixas */
-.cat-fatos {
-  list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; padding: 24px 0;
-  width: calc(100% - var(--lado) * 2); max-width: var(--largura); margin: 0 auto; border-bottom: 1px solid var(--bd)
-}
-.cat-fatos li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; min-width: 0 }
-.cat-fatos svg { flex: none; width: 24px; height: 24px; color: var(--txt); stroke-width: 1.5 }
-.cat-fatos span { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-width: 100% }
-.cat-fatos b { font-size: 13px; font-weight: 600 }
-.cat-fatos small { color: var(--mut); font-size: 12.5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
 
 /* ---------- conteúdo: seções com título centralizado e grade */
 .cat-conteudo { padding-top: 4px; padding-bottom: 56px; min-height: 40vh }
@@ -506,7 +496,6 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
 
 /* ---------- tablet e computador */
 @media (min-width: 700px) {
-  .cat-fatos { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 0; padding: 30px 0 }
   .cat-secao { margin-top: 64px }
   .cat-secao-topo { margin-bottom: 34px }
   .cat-secao-topo h2 { font-size: 24px }
@@ -792,10 +781,6 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
 @media (prefers-reduced-motion: reduce) { .cat-cab-info { transition: none } }
 @media (min-width: 1000px) { .cat-ferramentas { justify-content: center } } /* no computador a busca fica no topo; aqui sobra só o Filtrar */
 .cat-procura:has(.cat-procura-limpar) input::-webkit-search-cancel-button, .cat-cab-busca input::-webkit-search-cancel-button, .cat-ferramentas .cat-procura input::-webkit-search-cancel-button { -webkit-appearance: none; display: none }
-/* informações da loja acima do rodapé: uma linha separada do conteúdo, colada ao rodapé */
-.cat-fatos { margin-top: 40px; border-top: 1px solid var(--bd); border-bottom: none }
-.cat-fatos + .cat-rodape { margin-top: 0 }
-@media (min-width: 900px) { .cat-fatos { margin-top: 56px } }
 
 /* =====================================================================================================
    PADRÃO APPLE (apple.com/br e iplace.com.br): as mesmas cores, a fonte do sistema da Apple (SF Pro no
@@ -885,16 +870,13 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 .cat-pd-rel h3 { font-size: 24px }
 
 /* informações acima do rodapé e rodapé: cinza-claro, letras pequenas, como o rodapé da Apple */
-.cat-fatos { background: var(--rodape); width: 100%; max-width: none; padding-left: max(var(--lado), calc((100% - var(--largura)) / 2)); padding-right: max(var(--lado), calc((100% - var(--largura)) / 2)); border-top: none }
-.cat-fatos b { font-size: 14px; letter-spacing: -.016em }
-.cat-fatos small { font-size: 12px; color: var(--rodape-txt); letter-spacing: -.01em }
 
 /* ---------- movimentos */
 /* ao rolar, cada seção, cartão e informação aparece subindo de leve (só onde o navegador sabe fazer) */
 @keyframes cat-revela { from { opacity: 0; transform: translateY(28px) } to { opacity: 1; transform: none } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .cat-secao-topo, .cat-card, .cat-fatos li, .cat-atalho, .cat-ver-tudo, .cat-pd-rel .cat-rel {
+    .cat-secao-topo, .cat-card, .cat-atalho, .cat-ver-tudo, .cat-pd-rel .cat-rel {
       animation: cat-revela linear both; animation-timeline: view(); animation-range: entry 0% entry 40%
     }
   }
@@ -924,7 +906,6 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
    "outras formas de comprar" e o copyright no pé. No celular as colunas viram uma lista que abre ao tocar. */
 .cat-rodape { background: var(--rodape); color: var(--rodape-txt); font-size: 12px; line-height: 1.33337; letter-spacing: -.01em; padding-bottom: calc(96px + env(safe-area-inset-bottom)) }
 .cat-rodape-in { max-width: calc(980px + var(--lado) * 2); padding-top: 17px; padding-bottom: 21px }
-.cat-fatos + .cat-rodape .cat-rodape-in { border-top: 1px solid var(--bd) }
 .cat-rodape a, .cat-rodape li button { color: var(--rodape-txt); text-decoration: none; background: none; border: none; padding: 0; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer }
 .cat-rodape-nota { margin: 0; padding: 17px 0 11px; border-bottom: 1px solid var(--bd); white-space: pre-line; overflow-wrap: anywhere }
 /* colunas */
@@ -967,8 +948,6 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
   .cat-rodape-fim .cat-feito { grid-column: 3; grid-row: 1 }
 }
 @media (prefers-reduced-motion: reduce) { .cat-rodape-col h3 svg { transition: none } .cat-rodape-col.aberta ul { animation: none } }
-/* a faixa de entrega/retirada/atendimento fica com a mesma largura do rodapé (980 px, como na Apple) */
-.cat-fatos { padding-left: max(var(--lado), calc((100% - 980px) / 2)); padding-right: max(var(--lado), calc((100% - 980px) / 2)) }
 /* pílula das bolinhas com as medidas da iPlace: 48 px de altura, bolinhas de 12 px (28 px de toque cada),
    sombra leve, metade em cima do banner e metade embaixo */
 .cat-banner { margin-bottom: 30px }
@@ -1033,3 +1012,6 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 @media (hover: hover) { .cat-var-ops .cat-var-cor:not(.on):hover { border-color: transparent } }
 .cat-var-cor i { width: 36px; height: 36px; box-sizing: border-box; box-shadow: none; border: 1px solid color-mix(in srgb, var(--txt) 16%, transparent); background-clip: border-box }
 .cat-var-cor small { top: calc(100% + 2px) }
+/* sem a faixa de informações: o rodapé vem logo depois dos produtos, com um respiro antes */
+.cat-rodape { margin-top: 56px }
+@media (min-width: 900px) { .cat-rodape { margin-top: 80px } }
