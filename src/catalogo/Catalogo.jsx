@@ -639,7 +639,6 @@ function Menu({ loja, endereco, categorias, atual, onEscolher, onInfo, onAssiste
         <div className="cat-menu-tela">
             <ul className="cat-menu-lista">
               {categorias.map((c) => <li key={c.id}><button className={atual === c.id ? 'on' : ''} onClick={() => onEscolher(c.id)}>{c.nome}<IconeSeta /></button></li>)}
-              <li><button className={atual === 'todos' ? 'on' : ''} onClick={() => onEscolher('todos')}>{t('Todos os produtos')}<IconeSeta /></button></li>
             </ul>
             {/* depois das categorias, como na iPlace: "Lojas" (página da loja) e "Assistência Técnica" (pedido de orçamento de reparo) */}
             {(temInformacoes(loja) || whats) && (
