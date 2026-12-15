@@ -143,3 +143,6 @@ export const IconeStory = () => (
 export const IconeOlho = () => (
   <Svg><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></Svg>
 )
+export const IconeOlhoFechado = () => (
+  <Svg><path d="M9.9 5.2A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.5 6.6C3.6 8.4 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.5 4.5-1.2M3 3l18 18" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></Svg>
+)

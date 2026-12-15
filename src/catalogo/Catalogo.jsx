@@ -225,7 +225,7 @@ function Vitrine({ cat, endereco }) {
   const banners = bannersDe(loja).map((c) => urlFoto(c)).filter(Boolean)
   const produtoAberto = aberto && porId.get(aberto)
   // foto de cada categoria: a do primeiro produto dela que tem foto
-  const capas = categorias.map((c) => ({ ...c, foto: produtos.find((p) => p.categoria === c.id && p.fotos[0])?.fotos[0], desenho: iconeDaCategoria(c) })).filter((c) => produtos.some((p) => p.categoria === c.id))
+  const capas = categorias.map((c) => ({ ...c, foto: produtos.find((p) => p.categoria === c.id && p.fotos[0])?.fotos[0], desenho: iconeDaCategoria(c) }))
   // com ícones (escolhidos ou pelo nome), a faixa mostra só desenhos de linha, como nas lojas da Apple; sem nenhum, mostra as fotos
   const comIcones = capas.some((c) => c.desenho)
   // menu grande do computador: abre ao passar o mouse (ou tocar) em Produtos e fecha ao sair dele
@@ -241,7 +241,7 @@ function Vitrine({ cat, endereco }) {
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
   }, [mega])
-  const colunas = categorias.map((c) => ({ ...c, lista: produtos.filter((p) => p.categoria === c.id) })).filter((c) => c.lista.length)
+  const colunas = categorias.map((c) => ({ ...c, lista: produtos.filter((p) => p.categoria === c.id) }))
   const nomeCategoria = (id) => categorias.find((c) => c.id === id)?.nome
 
   const cartao = (p) => (
@@ -312,7 +312,7 @@ function Vitrine({ cat, endereco }) {
       )}
 
       <main className="cat-conteudo">
-        {capas.length > 1 && (
+        {capas.length > 0 && (
           <nav className="cat-atalhos" aria-label={t('Categorias')}>
             {capas.map((c) => (
               <button key={c.id} className={'cat-atalho' + (comIcones ? ' desenho' : '') + (catEscolhida?.id === c.id && !busca.trim() ? ' on' : '')} aria-current={catEscolhida?.id === c.id && !busca.trim() ? 'page' : undefined}
@@ -348,7 +348,11 @@ function Vitrine({ cat, endereco }) {
         )}
 
         {produtos.length === 0 && <Vazio titulo={t('Este catálogo ainda não tem produtos.')} texto={t('Volte em breve para ver as novidades.')} />}
-        {produtos.length > 0 && filtrados.length === 0 && (
+        {produtos.length > 0 && filtrados.length === 0 && catEscolhida && !busca.trim() && (
+          <Vazio titulo={t('Em breve')} texto={t('Ainda não há produtos em "{categoria}".', { categoria: catEscolhida.nome })}
+            botao={t('Ver todos os produtos')} aoTocar={() => escolherCategoria('todos')} />
+        )}
+        {produtos.length > 0 && filtrados.length === 0 && !(catEscolhida && !busca.trim()) && (
           <Vazio titulo={t('Nenhum produto encontrado.')} texto={t('Tente outra palavra ou veja todas as categorias.')}
             botao={t('Ver todos os produtos')} aoTocar={() => { fecharBusca(); escolherCategoria(null) }} />
         )}

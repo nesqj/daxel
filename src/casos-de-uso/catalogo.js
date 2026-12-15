@@ -160,6 +160,9 @@ export function usarCategoriasProntas(dados, tipo) {
   }
 }
 
+// olho: esconde (ou volta a mostrar) a categoria no catálogo
+export const mudarVisibilidadeCategoria = (categoria, oculta) => ({ aplicar: (R) => R.mudarCategoria(categoria.id, { oculta: !!oculta }) })
+
 export const excluirCategoria = (categoria) => ({ aplicar: (R) => R.excluirCategoria(categoria.id) })
 
 // sobe (-1) ou desce (+1) a categoria na ordem do catálogo; regrava a ordem de todas que mudaram

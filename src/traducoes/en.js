@@ -13,7 +13,6 @@ export default {
   'Admin Plataforma': 'Platform Admin',
   'Aguarde...': 'Please wait...',
   'Alternar aparência do app': 'Switch the app appearance',
-  'As categorias aparecem no topo do catálogo, nesta ordem. Categoria sem produto não aparece para o cliente.': 'Categories appear at the top of the catalog, in this order. Categories without products are hidden from customers.',
   'As senhas não são iguais.': 'The passwords do not match.',
   'Atenção: o link antigo para de funcionar. Mande o novo para seus clientes.': 'Heads up: the old link will stop working. Send the new one to your customers.',
   'Até {n} fotos. A primeira é a capa do produto.': 'Up to {n} photos. The first one is the product cover.',
@@ -943,4 +942,13 @@ export default {
   'Trocar ícone de {nome}': 'Change icon of {nome}',
   'Ícone de {nome}': 'Icon of {nome}',
   'Ícone trocado.': 'Icon changed.',
+  // painel da plataforma
+  '"{nome}" voltou a aparecer no catálogo.': '"{nome}" is visible in the catalog again.',
+  '"{nome}" foi ocultada do catálogo.': '"{nome}" was hidden from the catalog.',
+  'As categorias aparecem no topo do catálogo, nesta ordem, mesmo sem produto. Toque no olho para ocultar uma do catálogo.': 'Categories appear at the top of the catalog, in this order, even without products. Tap the eye to hide one from the catalog.',
+  'Oculta no catálogo': 'Hidden in the catalog',
+  'Mostrar "{nome}" no catálogo': 'Show "{nome}" in the catalog',
+  'Ocultar "{nome}" do catálogo': 'Hide "{nome}" from the catalog',
+  'Mostrar no catálogo': 'Show in the catalog',
+  'Ocultar do catálogo': 'Hide from the catalog',
 }

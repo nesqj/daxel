@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { t } from '../i18n.js'
-import { criarCategoria, excluirCategoria, moverCategoria, mudarIconeCategoria, renomearCategoria, usarCategoriasProntas } from '../casos-de-uso/catalogo.js'
+import { criarCategoria, excluirCategoria, moverCategoria, mudarIconeCategoria, mudarVisibilidadeCategoria, renomearCategoria, usarCategoriasProntas } from '../casos-de-uso/catalogo.js'
 import { ICONES_CATEGORIA, MODELOS_CATEGORIAS, iconeDaCategoria } from '../dominio/catalogo.js'
 import IconeCategoria from '../componentes/IconeCategoria.jsx'
 import { confirmar } from '../componentes/avisos-tela.jsx'
-import { IconeDescer, IconeSubir } from '../componentes/icones.jsx'
+import { IconeDescer, IconeOlho, IconeOlhoFechado, IconeSubir } from '../componentes/icones.jsx'
 
 // Categorias do catálogo no jeito do Brixa: criar, renomear (na própria linha), apagar e mudar a ordem em que aparecem para o cliente.
 // No topo, as categorias prontas de loja de celular ou de roupas (com ícones); tocar no ícone de uma categoria troca o desenho.
@@ -50,6 +50,11 @@ export default function Categorias({ dados, executar, semTitulo }) {
     if ((c.icone || null) === icone) return
     await executar(mudarIconeCategoria(c, icone), t('Ícone trocado.'))
   }
+  async function mostrarOuOcultar(c) {
+    setOcupado(true)
+    await executar(mudarVisibilidadeCategoria(c, !c.oculta), c.oculta ? t('"{nome}" voltou a aparecer no catálogo.', { nome: c.nome }) : t('"{nome}" foi ocultada do catálogo.', { nome: c.nome }))
+    setOcupado(false)
+  }
   async function mover(c, direcao) {
     setOcupado(true)
     await executar(moverCategoria(dados, c, direcao))
@@ -60,7 +65,7 @@ export default function Categorias({ dados, executar, semTitulo }) {
     <section className="tela-registro">
       {!semTitulo && <h2>{t('Categorias')}</h2>}
       <div className="cat-pagina">
-        <p className="texto-precos">{t('As categorias aparecem no topo do catálogo, nesta ordem. Categoria sem produto não aparece para o cliente.')}</p>
+        <p className="texto-precos">{t('As categorias aparecem no topo do catálogo, nesta ordem, mesmo sem produto. Toque no olho para ocultar uma do catálogo.')}</p>
         {/* categorias prontas: um toque cria as categorias mais comuns do tipo de loja, já com ícone */}
         <div className="dx-prontas">
           <div className="dx-prontas-txt">
@@ -85,7 +90,7 @@ export default function Categorias({ dados, executar, semTitulo }) {
             {dados.categorias.map((c, i) => {
               const renomeando = editando?.id === c.id
               return (
-                <div key={c.id} className="cat-item">
+                <div key={c.id} className={'cat-item' + (c.oculta ? ' dx-oculta' : '')}>
                   <div className="cat-topo">
                     {renomeando ? (
                       <form className="cat-renomear" onSubmit={(e) => { e.preventDefault(); renomear(c) }}>
@@ -101,9 +106,12 @@ export default function Categorias({ dados, executar, semTitulo }) {
                             aria-label={t('Trocar ícone de {nome}', { nome: c.nome })} aria-expanded={escolhendoIcone === c.id} title={t('Trocar ícone')}>
                             <IconeCategoria id={iconeDaCategoria(c) || 'etiqueta'} />
                           </button>
-                          <span className="cat-texto"><b>{c.nome}</b><small>{t('{n} produto(s)', { n: quantos(c.id) })}</small></span>
+                          <span className="cat-texto"><b>{c.nome}</b><small>{t('{n} produto(s)', { n: quantos(c.id) })}{c.oculta && <> · <span className="dx-oculta-txt">{t('Oculta no catálogo')}</span></>}</small></span>
                         </span>
                         <span className="cat-acoes">
+                          <button className={'icone-btn dx-olho' + (c.oculta ? ' fechado' : '')} disabled={ocupado} onClick={() => mostrarOuOcultar(c)} aria-pressed={!!c.oculta}
+                            aria-label={c.oculta ? t('Mostrar "{nome}" no catálogo', { nome: c.nome }) : t('Ocultar "{nome}" do catálogo', { nome: c.nome })}
+                            title={c.oculta ? t('Mostrar no catálogo') : t('Ocultar do catálogo')}>{c.oculta ? <IconeOlhoFechado /> : <IconeOlho />}</button>
                           <button className="icone-btn" disabled={ocupado || i === 0} onClick={() => mover(c, -1)} aria-label={t('Subir')} title={t('Subir')}><IconeSubir /></button>
                           <button className="icone-btn" disabled={ocupado || i === dados.categorias.length - 1} onClick={() => mover(c, 1)} aria-label={t('Descer')} title={t('Descer')}><IconeDescer /></button>
                           <button className="edit" onClick={() => setEditando({ id: c.id, nome: c.nome })}>{t('Renomear')}</button>

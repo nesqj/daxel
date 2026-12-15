@@ -569,3 +569,7 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 @media (hover: hover) { .dx-icones button:not(.on):hover { border-color: var(--bd-forte) } }
 .dx-icones-auto { font-size: 13px; font-weight: 700; color: var(--mut) }
 @media (prefers-reduced-motion: reduce) { .dx-icones { animation: none } .dx-cat-icone { transition: none } }
+/* categoria oculta: a linha fica apagada e o olho fechado ganha destaque */
+.dx-oculta .cat-texto b, .dx-oculta .dx-cat-icone { opacity: .5 }
+.dx-oculta-txt { color: var(--warn); font-weight: 600 }
+.dx-olho.fechado { color: var(--warn) }

@@ -15,10 +15,10 @@ export async function buscarCatalogo(endereco) {
   return {
     loja: { nome: o.nome, slug: o.slug, descricao: o.descricao, cor: o.cor, whatsapp: o.whatsapp, instagram: o.instagram, idioma: o.idioma, logo: o.logo, banners: o.banners || (o.banner ? [o.banner] : []),
       tema: o.tema || 'auto', formato_foto: o.formato_foto || 'quadrada', vitrine: o.vitrine || 'grade', ...informacoes(o), ...condicoesPreco(o) },
-    categorias: d.categorias.filter((c) => c.loja_id === o.id && produtos.some((p) => p.categoria_id === c.id))
+    categorias: d.categorias.filter((c) => c.loja_id === o.id && !c.oculta)
       .sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome)).map((c) => ({ id: c.id, nome: c.nome, icone: c.icone || null })),
     produtos: produtos.sort((a, b) => (a.ordem || 0) - (b.ordem || 0) || a.nome.localeCompare(b.nome)).map((p) => ({
-      id: p.id, categoria: p.categoria_id, nome: p.nome, descricao: p.descricao,
+      id: p.id, categoria: d.categorias.some((c) => c.id === p.categoria_id && !c.oculta) ? p.categoria_id : null, nome: p.nome, descricao: p.descricao,
       preco: p.mostrar_preco ? (p.promo_centavos ?? p.preco_centavos) : null,
       preco_antigo: p.mostrar_preco && p.promo_centavos != null ? p.preco_centavos : null,
       destaque: !!p.destaque, fotos: p.fotos, variacoes: p.variacoes || [],

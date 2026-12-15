@@ -99,6 +99,8 @@ const EN = {
   'Limpar busca': 'Clear search',
   '{n}% off': '{n}% off',
   'Cores: {cores}': 'Colors: {cores}',
+  'Em breve': 'Coming soon',
+  'Ainda não há produtos em "{categoria}".': 'No products in "{categoria}" yet.',
   'no Pix': 'with Pix',
   '{valor} no Pix': '{valor} with Pix',
   'ou {n}x de {valor}': 'or {n}x of {valor}',
