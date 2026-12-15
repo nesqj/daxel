@@ -880,7 +880,7 @@ function CompradosJuntos({ p, juntos, precoAgora, completo, onFaltaEscolher, onA
 function InfoLoja({ loja, endereco, onFechar }) {
   return (
     <Folha rotulo={t('Informações da loja')} onFechar={onFechar} classe="cat-info">
-      <div className="cat-info-topo"><Logo loja={loja} classe="media" /><span><small>{t('Informações da loja')}</small><h2>{loja.nome}</h2></span></div>
+      <div className="cat-info-topo"><Logo loja={loja} classe="media" /><span><h2>{loja.nome}</h2><small>{t('Informações da loja')}</small></span></div>
       <div className="cat-info-lista">
         {loja.horario && <div className="cat-info-item"><IconeRelogio /><span><b>{t('Horário de atendimento')}</b><p>{loja.horario}</p></span></div>}
         {loja.endereco_loja && (

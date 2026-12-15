@@ -1046,3 +1046,28 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 }
 .cat-menu-loja small { font-size: 14px; font-weight: 400; letter-spacing: -.016em; color: var(--mut) }
 .cat-menu-loja a:active, .cat-menu-loja button:active { opacity: .55 }
+
+/* Informações da loja no padrão Apple: logo e nome no meio, em letra grande; as informações num cartão
+   cinza de cantos arredondados (como as listas do iPhone), com linhas finas que começam depois do ícone;
+   "Ver no mapa" em azul de link; botão em pílula */
+.cat-info { padding-top: 34px }
+.cat-info-topo { flex-direction: column; text-align: center; gap: 12px; padding: 0 56px 24px }
+.cat-info-topo .cat-logo.media { width: 72px; height: 72px }
+.cat-info-topo .cat-logo.media b { font-size: 30px }
+.cat-info-topo span { align-items: center; gap: 4px }
+.cat-info-topo h2 { font-family: var(--fonte-titulo); font-size: 28px; font-weight: 700; letter-spacing: -.016em; line-height: 1.14 }
+.cat-info-topo small { font-size: 15px; letter-spacing: -.012em; color: var(--mut) }
+.cat-info-lista { margin: 0 20px; border: none; border-radius: 18px; background: var(--poco); padding: 0 0 0 18px }
+.cat-info-item { gap: 14px; padding: 15px 18px 15px 0 }
+.cat-info-item + .cat-info-item { border-top: none; box-shadow: 0 -1px 0 var(--bd); margin-left: 36px; padding-left: 0 }
+.cat-info-item + .cat-info-item > svg { margin-left: -36px }
+.cat-info-item > svg { width: 22px; height: 22px; color: var(--loja); stroke-width: 1.6; margin-top: 0 }
+.cat-info-item span { gap: 2px }
+.cat-info-item b { font-size: 17px; font-weight: 600; letter-spacing: -.022em; line-height: 1.3 }
+.cat-info-item p { font-size: 15px; letter-spacing: -.012em; line-height: 1.4; color: var(--txt-2) }
+.cat-info-item a { margin-top: 6px; gap: 1px; color: var(--link, #0066cc); font-weight: 400; font-size: 15px; letter-spacing: -.012em }
+.cat-info-item a svg { width: 14px; height: 14px }
+:root[data-tema=escuro] .cat-info-item a { color: #2997ff }
+@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-info-item a { color: #2997ff } }
+.cat-info > .cat-botao { margin: 20px 20px 0; min-height: 50px; border-radius: 999px; font-size: 17px; font-weight: 400; letter-spacing: -.022em }
+@media (min-width: 768px) { .cat-info-lista, .cat-info > .cat-botao { margin-left: 28px; margin-right: 28px } }
