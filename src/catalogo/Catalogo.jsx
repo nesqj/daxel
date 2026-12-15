@@ -965,7 +965,7 @@ function PaginaProduto({ p, condicao = '', troca, mudarTroca, seminovos, loja, e
                 <p>{loja.pagamento}</p>
               </details>
             )}
-            {['garantia', 'trocas'].map((id) => (
+            {['garantia'].map((id) => (
               <details key={id}>
                 <summary>{t(politicaPorId(id).nome)}<IconeSetaBaixo /></summary>
                 <TextoPolitica texto={textoPolitica(id, loja, { seminovos })} />
