@@ -87,7 +87,7 @@ const EN = {
   'Frequentemente comprados juntos': 'Frequently bought together',
   'Selecionado': 'Selected',
   'Selecionar': 'Select',
-  'Adicionar {n} item(ns) à sacolinha · {total}': 'Add {n} item(s) to bag · {total}',
+  'Adicionar {n} item(ns) à sacolinha': 'Add {n} item(s) to bag',
   'Descrição': 'Description',
   'Compartilhar produto': 'Share product',
   'Você também pode gostar': 'You may also like',

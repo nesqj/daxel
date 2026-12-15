@@ -876,7 +876,7 @@ function CompradosJuntos({ p, juntos, precoAgora, completo, onFaltaEscolher, onA
       </div>
       <button type="button" className={'cat-botao cat-juntos-botao' + (colocou ? ' ok' : '')} onClick={adicionar} disabled={!escolhidos.length}>
         {colocou ? <><IconeCerto /> {t('Adicionado!')}</>
-          : t('Adicionar {n} item(ns) à sacolinha · {total}', { n: escolhidos.length, total: valor(total) })}
+          : <>{t('Adicionar {n} item(ns) à sacolinha', { n: escolhidos.length })}<span className="cat-juntos-total"> · {valor(total)}</span></>}
       </button>
     </section>
   )
