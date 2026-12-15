@@ -1015,3 +1015,6 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 /* sem a faixa de informações: o rodapé vem logo depois dos produtos, com um respiro antes */
 .cat-rodape { margin-top: 56px }
 @media (min-width: 900px) { .cat-rodape { margin-top: 80px } }
+/* "comprados juntos": a foto nunca estica o quadro (foto alta deixava um quadro maior que os outros) */
+.cat-juntos-foto { position: relative; overflow: hidden; padding: 0 }
+.cat-juntos-foto img { position: absolute; inset: 10%; width: 80%; height: 80% }
