@@ -987,3 +987,12 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 @media (prefers-reduced-motion: reduce) { .cat-rodape-col h3 svg { transition: none } .cat-rodape-col.aberta ul { animation: none } }
 /* a faixa de entrega/retirada/atendimento fica com a mesma largura do rodapé (980 px, como na Apple) */
 .cat-fatos { padding-left: max(var(--lado), calc((100% - 980px) / 2)); padding-right: max(var(--lado), calc((100% - 980px) / 2)) }
+/* pílula das bolinhas com as medidas da iPlace: 48 px de altura, bolinhas de 12 px (28 px de toque cada),
+   sombra leve, metade em cima do banner e metade embaixo */
+.cat-banner { margin-bottom: 30px }
+.cat-banner-pontos, .cat-banner .cat-banner-pontos { bottom: -24px }
+.cat-banner-pilula, .cat-banner .cat-banner-pilula { height: 48px; padding: 0 26px; border-radius: 32px; background: #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, .08); backdrop-filter: none; -webkit-backdrop-filter: none }
+.cat-banner-pontos button, .cat-banner .cat-banner-pontos button { width: 28px; height: 28px }
+.cat-banner-pontos i { width: 12px; height: 12px; background: #d9d9d9 }
+.cat-banner-pontos .ativo i { background: #000; transform: none }
+@media (min-width: 768px) { .cat-banner { margin-bottom: 34px } }
