@@ -126,7 +126,7 @@ export default function Assistencia({ loja, endereco, onWhats }) {
       {passo !== 3 && aparelhos.length > 0 && (
         <button type="button" className="cat-at-sec" onClick={outroAparelho}><IconeMais /> {t('Adicionar outro aparelho')}</button>
       )}
-      {passo === 2 && (
+      {(passo === 2 || (passo === 1 && prontos.length > 0)) && (
         <>
           {aviso && <p className="cat-at-aviso" role="alert">{aviso}</p>}
           <button type="button" className="cat-at-botao" onClick={finalizar}>{t('Finalizar pedido')} <IconeSeta /></button>
