@@ -1226,3 +1226,17 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
   .cat-pcard { width: 260px }
 }
 @media (prefers-reduced-motion: reduce) { .cat-novo, .cat-pcard, .cat-prat-seta { transition: none } .cat-novo:hover, .cat-pcard:hover, .cat-novo:active, .cat-pcard:active { transform: none } }
+
+/* sacolinha: formulário de entrega (aparece ao escolher "Receber em casa") */
+.cat-entrega-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; margin-top: 18px }
+.cat-entrega-form > .cat-var-nome, .cat-entrega-form .largo, .cat-entrega-aviso, .cat-entrega-nota { grid-column: 1 / -1 }
+.cat-entrega-form label { display: grid; gap: 5px; min-width: 0 }
+.cat-entrega-form label span { font-size: 13px; font-weight: 600; color: var(--txt) }
+.cat-entrega-form input { width: 100%; min-width: 0; padding: 12px 13px; border: 1px solid var(--bd-forte); border-radius: 12px; background: var(--card); color: var(--txt); font: inherit; font-size: 16px }
+.cat-entrega-form input:focus { outline: none; border-color: var(--loja); box-shadow: 0 0 0 3px color-mix(in srgb, var(--loja) 22%, transparent) }
+.cat-entrega-form label.vazio input { border-color: var(--bad) }
+.cat-entrega-form label.vazio span { color: var(--bad) }
+.cat-entrega-form.falta { animation: cat-treme .32s ease }
+.cat-entrega-aviso { font-size: 13px; color: var(--bad) }
+.cat-entrega-nota { font-size: 12px; color: var(--mut); line-height: 1.4 }
+@media (prefers-reduced-motion: reduce) { .cat-entrega-form.falta { animation: none } }

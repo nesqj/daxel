@@ -957,6 +957,16 @@ function Sacola({ itens, loja, endereco, mudarQtd, esvaziar, onFechar }) {
   const modos = [loja.entrega && 'entrega', loja.retirada && 'retirada'].filter(Boolean)
   const [receber, setReceber] = useState(modos.length === 1 ? modos[0] : '')
   const [falta, setFalta] = useState(0) // conta os toques sem escolher: faz a escolha tremer
+  // dados de quem vai receber em casa: só vão na mensagem do WhatsApp, nada fica guardado
+  const [dados, setDados] = useState({ nome: '', rua: '', numero: '', complemento: '', bairro: '', cidade: '', referencia: '' })
+  const [faltaDados, setFaltaDados] = useState(0)
+  const mudarDado = (campo) => (e) => setDados((d) => ({ ...d, [campo]: e.target.value }))
+  const obrigatorios = ['nome', 'rua', 'numero', 'bairro', 'cidade']
+  const vazios = receber === 'entrega' ? obrigatorios.filter((c) => !dados[c].trim()) : []
+  const enderecoCliente = [
+    [dados.rua.trim(), dados.numero.trim()].filter(Boolean).join(', ') + (dados.complemento.trim() ? ` - ${dados.complemento.trim()}` : ''),
+    dados.bairro.trim(), dados.cidade.trim(),
+  ].filter(Boolean).join(' - ')
   const textoReceber = receber === 'entrega' ? t('Entrega') : receber === 'retirada' ? t('Retirada no local') : ''
   const unitario = (i) => precoComEscolhas(i.p, i.escolhas) // preço de uma unidade, com o acréscimo das opções
   const comPreco = itens.filter((i) => i.p.preco != null)
@@ -969,7 +979,9 @@ function Sacola({ itens, loja, endereco, mudarQtd, esvaziar, onFechar }) {
     comPreco.length ? `*${t('Total')}: ${moeda(total, idioma())}*` + (semPreco ? ` ${t('+ itens sob consulta')}` : '') : '',
     comPreco.length && COND.pix_desconto > 0 ? `${t('No Pix ({n}% de desconto)', { n: COND.pix_desconto })}: *${moeda(precoNoPix(total, COND.pix_desconto), idioma())}*` : '',
     textoReceber && `${t('Receber')}: *${textoReceber}*`,
-    receber === 'entrega' ? `${t('Endereço para entrega')}: ` : '',
+    receber === 'entrega' ? `${t('Nome')}: ${dados.nome.trim()}` : '',
+    receber === 'entrega' ? `${t('Endereço para entrega')}: ${enderecoCliente}` : '',
+    receber === 'entrega' && dados.referencia.trim() ? `${t('Ponto de referência')}: ${dados.referencia.trim()}` : '',
     `${window.location.origin}/${endereco}`,
   ].filter((l) => l !== false).filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n')
 
@@ -1022,13 +1034,35 @@ function Sacola({ itens, loja, endereco, mudarQtd, esvaziar, onFechar }) {
                     <span className="cat-receber-txt">
                       <b>{m === 'entrega' ? t('Receber em casa') : t('Retirar na loja')}</b>
                       <small>{m === 'entrega'
-                        ? [loja.entrega_info, t('Você passa o endereço no WhatsApp.')].filter(Boolean).join(' ')
+                        ? loja.entrega_info || t('Preencha o endereço de entrega.')
                         : loja.endereco_loja || t('Combine o horário pelo WhatsApp.')}</small>
                     </span>
                     <span className="cat-receber-marca" aria-hidden="true" />
                   </button>
                 ))}
               </div>
+              {/* receber em casa: formulário com o nome e o endereço de quem vai receber */}
+              {receber === 'entrega' && (
+                <div key={faltaDados} className={'cat-entrega-form' + (faltaDados && vazios.length ? ' falta' : '')}>
+                  <span className="cat-var-nome">{t('Dados para entrega')}</span>
+                  {[
+                    ['nome', t('Nome completo'), { autoComplete: 'name', maxLength: 80 }, 'largo'],
+                    ['rua', t('Rua'), { autoComplete: 'address-line1', maxLength: 120 }, 'largo'],
+                    ['numero', t('Número'), { inputMode: 'numeric', maxLength: 20 }, ''],
+                    ['complemento', t('Complemento (opcional)'), { autoComplete: 'address-line2', maxLength: 60 }, ''],
+                    ['bairro', t('Bairro'), { maxLength: 80 }, ''],
+                    ['cidade', t('Cidade'), { autoComplete: 'address-level2', maxLength: 80 }, ''],
+                    ['referencia', t('Ponto de referência (opcional)'), { maxLength: 120 }, 'largo'],
+                  ].map(([campo, rotulo, extra, classe]) => (
+                    <label key={campo} className={classe + (faltaDados && vazios.includes(campo) ? ' vazio' : '')}>
+                      <span>{rotulo}</span>
+                      <input value={dados[campo]} onChange={mudarDado(campo)} aria-invalid={faltaDados > 0 && vazios.includes(campo)} {...extra} />
+                    </label>
+                  ))}
+                  {faltaDados > 0 && vazios.length > 0 && <small className="cat-entrega-aviso" role="alert">{t('Preencha os campos marcados.')}</small>}
+                  <small className="cat-entrega-nota">{t('Seus dados vão só na mensagem para a loja; nada fica guardado no site.')}</small>
+                </div>
+              )}
             </div>
           )}
           <div className="cat-total">
@@ -1040,6 +1074,8 @@ function Sacola({ itens, loja, endereco, mudarQtd, esvaziar, onFechar }) {
           <div className="cat-acoes">
             {modos.length > 0 && !receber
               ? <button className="cat-botao cat-sacola-enviar incompleto" onClick={() => setFalta((n) => n + 1)}>{t('Escolha entrega ou retirada')}</button>
+              : vazios.length > 0
+              ? <button className="cat-botao cat-sacola-enviar incompleto" onClick={(e) => { setFaltaDados((n) => n + 1); e.currentTarget.closest('.cat-sacola-fim')?.querySelector('.cat-entrega-form')?.scrollIntoView({ block: 'center', behavior: semMovimento() ? 'auto' : 'smooth' }) }}>{t('Preencha o endereço de entrega')}</button>
               : <a className="cat-botao cat-sacola-enviar" href={linkWhatsapp(loja.whatsapp, mensagem)} onClick={() => contar(endereco, 'pedido')} target="_blank" rel="noopener noreferrer"><IconeWhats /> {t('Enviar pedido pelo WhatsApp')}</a>}
             <button className="cat-sacola-continuar" onClick={fecharFolha}>{t('Continuar comprando')}</button>
             <button className="cat-link" onClick={() => { if (window.confirm(t('Esvaziar a sacolinha?'))) esvaziar() }}>{t('Esvaziar sacolinha')}</button>
