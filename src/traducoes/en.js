@@ -323,6 +323,8 @@ export default {
   'Tamanho': 'Size',
   'Armazenamento': 'Storage',
   'Condição': 'Condition',
+  'Aceito aparelho na troca': 'I accept trade-ins',
+  'Nos aparelhos (iPhone, iPad, Mac, relógio, celular), o cliente escolhe "Com troca" e diz qual aparelho tem. Isso vai junto no pedido do WhatsApp.': 'On devices (iPhone, iPad, Mac, watch, phone), the customer picks "With trade-in" and says which device they have. It goes along with the WhatsApp order.',
   'Na variação "Condição", ponha no preço do produto o valor da condição mais barata e some a diferença nas outras.': 'In the "Condition" option, set the product price to the cheapest condition and add the difference to the others.',
   'Modelo': 'Model',
   // preço por opção

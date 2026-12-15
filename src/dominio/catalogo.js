@@ -263,7 +263,12 @@ export const LIMITES_INFO = { aviso: 140, horario: 300, endereco_loja: 200, entr
 export const informacoes = (l = {}) => ({
   aviso: l.aviso || '', horario: l.horario || '', endereco_loja: l.endereco_loja || '',
   entrega: !!l.entrega, retirada: !!l.retirada, entrega_info: l.entrega_info || '', pagamento: l.pagamento || '',
+  aceita_troca: !!l.aceita_troca,
 })
+// troca de aparelho (como o Buyback da iPlace): aparece só nos aparelhos (pela categoria; sem categoria, pelo nome)
+const APARELHO = /iphone|ipad|mac|imac|apple ?watch|rel[oó]gio|celular|smartphone|notebook|tablet|galaxy|xiaomi|redmi|motorola|\bmoto\b/i
+export const ehAparelho = (p, nomeCategoria = '') => APARELHO.test(nomeCategoria || p?.nome || '')
+export const MAX_TEXTO_TROCA = 100
 // preço no Pix e parcelas no cartão: valem para a loja toda e aparecem junto do preço no catálogo
 export const PIX_DESCONTOS = [0, 3, 5, 7, 8, 10, 12, 15, 20]
 export const PARCELAS = [1, 2, 3, 4, 5, 6, 10, 12, 18, 24]

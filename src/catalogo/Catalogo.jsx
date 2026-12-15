@@ -8,7 +8,7 @@ import { definirIdioma, idioma, t } from './textos.js'
 import { useFolhaMovel } from '../componentes/useFolhaMovel.js'
 import IconeCategoria from '../componentes/IconeCategoria.jsx'
 import Assistencia from './Assistencia.jsx'
-import { aparencia, bannersCompletos, condicoesDaLoja, ehGrupoDeCondicao, soNaCondicao, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, enderecoNoMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
+import { aparencia, bannersCompletos, ehAparelho, MAX_TEXTO_TROCA, condicoesDaLoja, ehGrupoDeCondicao, soNaCondicao, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, enderecoNoMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
 
 const chaveCache = (e) => 'daxel-cat-' + e
 const chaveSacola = (e) => 'daxel-sacola-' + e
@@ -113,6 +113,8 @@ function Vitrine({ cat, endereco }) {
   const [filtrosAbertos, setFiltrosAbertos] = useState(false) // painel do botão Filtrar (ordem e condição)
   const [menuAberto, setMenuAberto] = useState(false) // menu do celular (categorias e contato)
   const [sacola, setSacola] = useState(() => (ler(chaveSacola(endereco)) || []))
+  // troca de aparelho: vale para o pedido todo; null = sem troca, texto = qual aparelho o cliente tem
+  const [troca, setTroca] = useState(null)
   const campoBusca = useRef(null)
   const campoBuscaPc = useRef(null) // busca do topo, no computador
   useEffect(() => gravar(chaveSacola(endereco), sacola), [sacola, endereco])
@@ -426,7 +428,8 @@ function Vitrine({ cat, endereco }) {
       <Rodape loja={loja} endereco={endereco} fatos={fatos} categorias={categorias} onCategoria={escolherCategoria} onInfo={() => abrirLojas()} onAssistencia={abrirAssistencia} />
 
       {produtoAberto && (
-        <DetalheProduto p={produtoAberto} condicao={condicaoAtiva} loja={loja} endereco={endereco} fatos={fatos} categoria={nomeCategoria(produtoAberto.categoria)}
+        <DetalheProduto p={produtoAberto} condicao={condicaoAtiva}
+          troca={loja.aceita_troca && ehAparelho(produtoAberto, nomeCategoria(produtoAberto.categoria)) ? troca : undefined} mudarTroca={setTroca} loja={loja} endereco={endereco} fatos={fatos} categoria={nomeCategoria(produtoAberto.categoria)}
           relacionados={relacionadosDe(produtoAberto, produtos)} juntos={juntosDe(produtoAberto, produtos)} qtdNaSacola={(escolhas) => qtdDe(produtoAberto.id, escolhas)}
           onAdicionarJuntos={(lista) => lista.forEach((x) => mudarQtd(x.id, 1, x.escolhas))}
           onAdicionar={(escolhas) => mudarQtd(produtoAberto.id, 1, escolhas)} onTrocar={trocarProduto} onFechar={fecharProduto}
@@ -439,7 +442,7 @@ function Vitrine({ cat, endereco }) {
           total={inicio ? produtos.length : filtrados.length}
           mudarOrdem={mudarOrdem} mudarCondicao={mudarCondicao} limpar={() => { setOrdem('loja'); setCondicao('') }} onFechar={() => setFiltrosAbertos(false)} />
       )}
-      {sacolaAberta && <Sacola itens={itens} loja={loja} endereco={endereco} mudarQtd={mudarQtd} esvaziar={() => setSacola([])} onFechar={() => setSacolaAberta(false)} />}
+      {sacolaAberta && <Sacola itens={itens} loja={loja} endereco={endereco} troca={loja.aceita_troca ? troca : null} mudarTroca={setTroca} mudarQtd={mudarQtd} esvaziar={() => setSacola([])} onFechar={() => setSacolaAberta(false)} />}
     </>
   )
 }
@@ -822,7 +825,7 @@ function perguntaDaVariacao(g) {
   return 'Escolha uma opção.'
 }
 
-function PaginaProduto({ p, condicao = '', loja, endereco, fatos, categoria, relacionados, juntos = [], qtdNaSacola, onAdicionar, onAdicionarJuntos, onTrocar, onVerSacola }) {
+function PaginaProduto({ p, condicao = '', troca, mudarTroca, loja, endereco, fatos, categoria, relacionados, juntos = [], qtdNaSacola, onAdicionar, onAdicionarJuntos, onTrocar, onVerSacola }) {
   const [foto, setFoto] = useState(0)
   const vs = variacoesDe(p)
   // variação com uma opção só já vem escolhida
@@ -855,7 +858,8 @@ function PaginaProduto({ p, condicao = '', loja, endereco, fatos, categoria, rel
   const trilho = useRef(null)
   const link = `${window.location.origin}/${endereco}?p=${p.id}`
   const escolhido = completo && vs.length ? `\n${textoEscolhas(p, escolhas)}` : ''
-  const mensagem = `${t('Olá, {loja}! Tenho interesse neste produto:', { loja: loja.nome })}\n*${p.nome}*${p.preco != null ? ` (${valor(precoAgora)})` : ''}${escolhido}\n${link}`
+  const comTroca = troca != null ? `\n${t('Aparelho na troca')}: ${troca.trim() || t('vou informar')}` : ''
+  const mensagem = `${t('Olá, {loja}! Tenho interesse neste produto:', { loja: loja.nome })}\n*${p.nome}*${p.preco != null ? ` (${valor(precoAgora)})` : ''}${escolhido}${comTroca}\n${link}`
   const rolar = () => {
     const el = trilho.current
     if (el) setFoto(Math.round(el.scrollLeft / el.clientWidth))
@@ -876,13 +880,18 @@ function PaginaProduto({ p, condicao = '', loja, endereco, fatos, categoria, rel
             <div className="cat-trilho" ref={trilho} onScroll={rolar}>
               {p.fotos.map((f, i) => <img key={f} src={urlFoto(f)} alt={t('Foto {n} de {total}', { n: i + 1, total: p.fotos.length })} loading={i ? 'lazy' : 'eager'} decoding="async" />)}
             </div>
-            {p.fotos.length > 1 && (
-              <div className="cat-pontos">
-                {p.fotos.map((f, i) => <button key={f} className={i === foto ? 'on' : ''} onClick={() => irPara(i)} aria-label={t('Foto {n} de {total}', { n: i + 1, total: p.fotos.length })} />)}
-              </div>
-            )}
           </div>
         ) : <div className="cat-galeria vazia"><IconeSemFoto /></div>}
+        {/* como na iPlace: setas e bolinhas embaixo da foto, e as miniaturas logo abaixo */}
+        {p.fotos.length > 1 && (
+          <div className="cat-fotos-nav">
+            <button type="button" className="cat-fotos-seta" onClick={() => irPara(Math.max(0, foto - 1))} disabled={foto === 0} aria-label={t('Foto anterior')}><IconeSeta /></button>
+            <div className="cat-pontos">
+              {p.fotos.map((f, i) => <button key={f} className={i === foto ? 'on' : ''} onClick={() => irPara(i)} aria-label={t('Foto {n} de {total}', { n: i + 1, total: p.fotos.length })} />)}
+            </div>
+            <button type="button" className="cat-fotos-seta" onClick={() => irPara(Math.min(p.fotos.length - 1, foto + 1))} disabled={foto === p.fotos.length - 1} aria-label={t('Próxima foto')}><IconeSeta /></button>
+          </div>
+        )}
         {p.fotos.length > 1 && (
           <div className="cat-miniaturas">
             {p.fotos.map((f, i) => (
@@ -918,6 +927,9 @@ function PaginaProduto({ p, condicao = '', loja, endereco, fatos, categoria, rel
             </div>
           )
         })}
+
+        {/* troca de aparelho (como o Buyback da iPlace): o cliente diz qual aparelho tem e a loja avalia pelo WhatsApp */}
+        {troca !== undefined && <Troca troca={troca} mudar={mudarTroca} />}
 
         <div className="cat-acoes">
           {loja.whatsapp
@@ -981,6 +993,27 @@ function PaginaProduto({ p, condicao = '', loja, endereco, fatos, categoria, rel
           </button>}
       </div>
 
+    </div>
+  )
+}
+
+function Troca({ troca, mudar }) {
+  const com = troca != null
+  return (
+    <div className="cat-var cat-troca">
+      <h3 className="cat-troca-titulo"><IconeTroca /> {t('Troca')}</h3>
+      <p className="cat-troca-texto">{t('Troque seu aparelho atual e economize no novo.')}</p>
+      <div className="cat-var-ops caixas cat-troca-ops" role="radiogroup" aria-label={t('Troca')}>
+        <button type="button" role="radio" aria-checked={!com} className={!com ? 'on' : ''} onClick={() => mudar(null)}><span>{t('Sem troca')}</span></button>
+        <button type="button" role="radio" aria-checked={com} className={com ? 'on' : ''} onClick={() => mudar(troca ?? '')}><span>{t('Com troca')}</span></button>
+      </div>
+      {com && (
+        <label className="cat-troca-campo">
+          <span>{t('Qual aparelho você tem?')}</span>
+          <input value={troca} onChange={(e) => mudar(e.target.value.slice(0, MAX_TEXTO_TROCA))} placeholder={t('Ex: iPhone 12, 128 GB, bateria 85%')} maxLength={MAX_TEXTO_TROCA} />
+          <small>{t('A loja avalia seu aparelho pelo WhatsApp e desconta o valor do novo.')}</small>
+        </label>
+      )}
     </div>
   )
 }
@@ -1078,7 +1111,7 @@ function PaginaLojas({ loja, endereco }) {
   )
 }
 
-function Sacola({ itens, loja, endereco, mudarQtd, esvaziar, onFechar }) {
+function Sacola({ itens, loja, endereco, troca, mudarTroca, mudarQtd, esvaziar, onFechar }) {
   // como receber: com as duas opções o cliente escolhe; com uma só, ela já vale
   const modos = [loja.entrega && 'entrega', loja.retirada && 'retirada'].filter(Boolean)
   const [receber, setReceber] = useState(modos.length === 1 ? modos[0] : '')
@@ -1104,6 +1137,7 @@ function Sacola({ itens, loja, endereco, mudarQtd, esvaziar, onFechar }) {
     t('Olá, {loja}! Quero fazer um pedido pelo catálogo:', { loja: loja.nome }), '', ...linhas, '',
     comPreco.length ? `*${t('Total')}: ${moeda(total, idioma())}*` + (semPreco ? ` ${t('+ itens sob consulta')}` : '') : '',
     comPreco.length && COND.pix_desconto > 0 ? `${t('No Pix ({n}% de desconto)', { n: COND.pix_desconto })}: *${moeda(precoNoPix(total, COND.pix_desconto), idioma())}*` : '',
+    troca != null ? `${t('Aparelho na troca')}: *${troca.trim() || t('vou informar')}*` : '',
     textoReceber && `${t('Receber')}: *${textoReceber}*`,
     receber === 'entrega' ? `${t('Nome')}: ${dados.nome.trim()}` : '',
     receber === 'entrega' ? `${t('Endereço para entrega')}: ${enderecoCliente}` : '',
@@ -1206,6 +1240,13 @@ function Sacola({ itens, loja, endereco, mudarQtd, esvaziar, onFechar }) {
               )}
             </div>
           )}
+          {troca != null && (
+            <div className="cat-sacola-troca">
+              <IconeTroca />
+              <span><b>{t('Aparelho na troca')}</b><small>{troca.trim() || t('Você informa pelo WhatsApp.')}</small></span>
+              <button type="button" onClick={() => mudarTroca(null)}>{t('Tirar')}</button>
+            </div>
+          )}
           <div className="cat-total">
             <span>{t('Total')}</span>
             <b>{moeda(total, idioma())}</b>
@@ -1237,6 +1278,7 @@ const IconeLocal = () => <Svg><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14
 const IconeTelefone = () => <Svg><path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a1.5 1.5 0 0 1-1.5 1.5A16.5 16.5 0 0 1 3.5 5.5 1.5 1.5 0 0 1 5 4z" /></Svg>
 const IconeInstagram = () => <Svg><rect x="4" y="4" width="16" height="16" rx="4.5" /><circle cx="12" cy="12" r="3.6" /><circle cx="16.8" cy="7.2" r=".6" fill="currentColor" /></Svg>
 const IconeRelogio = () => <Svg><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Svg>
+const IconeTroca = () => <Svg size={18}><path d="M4 9a8 8 0 0 1 14.3-3.3L20 8" /><path d="M20 3v5h-5" /><path d="M20 15a8 8 0 0 1-14.3 3.3L4 16" /><path d="M4 21v-5h5" /></Svg>
 const IconeCaixa = () => <Svg><path d="M3 7l9-4 9 4v10l-9 4-9-4z" /><path d="M3 7l9 4 9-4M12 11v10" /></Svg>
 const IconeCaminhao = () => <Svg><path d="M2 6h11v10H2zM13 9h4.5L21 12.5V16h-8" /><circle cx="6" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></Svg>
 const IconeCartao = () => <Svg><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h4" /></Svg>

@@ -21,7 +21,7 @@ const ABAS = [
 const CAMPOS_DA_ABA = {
   identidade: ['nome', 'descricao'],
   visual: ['cor', 'tema', 'formato_foto', 'vitrine', 'aviso'],
-  vendas: ['whatsapp', 'instagram', 'entrega', 'entrega_info', 'retirada', 'pagamento', 'horario', 'endereco_loja', 'pix_desconto', 'parcelas'],
+  vendas: ['whatsapp', 'instagram', 'entrega', 'entrega_info', 'retirada', 'pagamento', 'horario', 'endereco_loja', 'pix_desconto', 'parcelas', 'aceita_troca'],
   link: ['slug', 'idioma'],
 }
 
@@ -432,6 +432,11 @@ export default function Loja({ dados, executar, aoSalvar }) {
                 </label>
                 <label>{t('Formas de pagamento')}
                   <input maxLength={LIMITES_INFO.pagamento} placeholder={t('Ex: Pix, cartão e dinheiro')} {...campo('pagamento')} />
+                </label>
+                <label className="chave dx-ajuste">
+                  <input type="checkbox" checked={form.aceita_troca} onChange={(e) => setForm({ ...form, aceita_troca: e.target.checked })} />
+                  <span className="trilho" />
+                  <span className="chave-texto">{t('Aceito aparelho na troca')}<small>{t('Nos aparelhos (iPhone, iPad, Mac, relógio, celular), o cliente escolhe "Com troca" e diz qual aparelho tem. Isso vai junto no pedido do WhatsApp.')}</small></span>
                 </label>
               </Bloco>
               <Bloco titulo={t('Atendimento')} area="fatos">
