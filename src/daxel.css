@@ -83,17 +83,12 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .dx-form-folha .dx-salvar { margin-top: 14px; min-height: 50px; font-size: 15px; font-weight: 600 }
 .dx-form-folha .dv-rodape { margin-top: 8px }
 
-/* ---------- Minha loja (padrão das páginas de Configurações do Brixa) */
-.tela-registro form.pf.dx-pf-loja { padding: 0; margin: 0 auto; background: none; border: none }
 .dx-logo-grande { width: 96px; height: 96px; border-radius: 24px; display: grid; place-items: center; overflow: hidden; font-size: 36px; border: 1px solid var(--bd) }
 .dx-logo-grande img { width: 100%; height: 100%; object-fit: cover; background: #fff }
-.dx-pf-loja .mc-foto { border-radius: 24px }
-.dx-pf-loja .pf-topo .link.pequeno { margin-top: 2px }
+
 .dx-pf-botoes { display: flex; gap: 8px; flex-wrap: wrap }
 .dx-pf-botoes button { flex: 1 1 140px; display: inline-flex; align-items: center; justify-content: center; gap: 6px }
 .dx-pf-campo { display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 500 }
-.dx-pf-loja textarea { width: 100% }
-.dx-desfazer { align-self: center }
 
 /* categorias: botões de subir/descer menores, ao lado de Renomear/Excluir */
 .cat-pagina .cat-acoes { align-items: center }
@@ -141,7 +136,6 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 @media (prefers-reduced-motion: reduce) { .dx-opcao:active, .dx-cor:active { transform: none } }
 
 /* ---------- prévia do catálogo: um celular desenhado */
-.dx-previa-dica { text-align: center; margin-top: -6px }
 .pv-celular {
   --pv-bg: #0b0b0c; --pv-card: #141416; --pv-campo: #1a1a1d; --pv-bd: #242428; --pv-bd-forte: #34343a; --pv-txt: #f4f4f5; --pv-mut: #9b9ba3;
   align-self: center; width: 240px; height: 460px; border-radius: 36px; padding: 8px; background: #050505; box-shadow: 0 0 0 1px var(--bd-forte), 0 16px 40px #0006;
@@ -372,26 +366,7 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .dx-ajuste input:checked + .trilho::after { left: 20px !important }
 @media (prefers-reduced-motion: reduce) { .pf-grupo label.chave.dx-ajuste:active { transform: none } }
 
-/* Minha loja: partes que abrem e fecham (fechadas mostram só título e resumo) */
-.dx-grupo { padding: 0; gap: 0; overflow: hidden }
-.dx-grupo-topo {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
-  padding: 16px 18px; background: none; border: none; border-radius: 0; color: var(--txt); text-align: left; min-height: 0
-}
-.dx-grupo-topo:hover { background: var(--hover); filter: none }
-.dx-grupo-topo:active { background: var(--campo) }
-.dx-grupo-topo:focus-visible { outline: 2px solid var(--marca); outline-offset: -2px }
-.dx-grupo-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0 }
-.dx-grupo-txt b { font-size: 15px; font-weight: 600; letter-spacing: -.01em }
-.dx-grupo-txt small { display: flex; align-items: center; gap: 6px; color: var(--mut); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.dx-grupo-cor { flex: none; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1px var(--bd-forte) }
-.dx-grupo-seta { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--campo); color: var(--mut); transition: transform .2s ease-out }
-.dx-grupo-seta svg { width: 16px; height: 16px }
-.dx-grupo.aberto .dx-grupo-seta { transform: rotate(180deg) }
-.dx-grupo-corpo { display: flex; flex-direction: column; gap: 14px; padding: 2px 18px 18px; animation: dx-grupo-abre .22s ease-out }
-@keyframes dx-grupo-abre { from { opacity: 0; transform: translateY(-6px) } to { opacity: 1; transform: none } }
-@media (prefers-reduced-motion: reduce) { .dx-grupo-corpo { animation: none } .dx-grupo-seta { transition: none } }
-.dx-grupo-txt small span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+
 @media (min-width: 0px) { .pc-baixo.dx-pc-baixo { grid-template-columns: minmax(0, 1fr) } }
 
 /* logo em "Aparência do catálogo": caixa baixa, com a logo inteira (sem cortar) */
@@ -474,3 +449,110 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .pv-cab-nome { flex: 0 1 auto }
 .pv-cab-logo { height: 18px; width: auto; max-width: 70px; object-fit: contain; border-radius: 3px; flex: none }
 .pv-cab-nome + .pv-ic, .pv-cab-logo + .pv-ic { margin-left: auto }
+
+/* ---------- Minha loja: topo com a logo, abas, prévia fixa ao lado (computador) e barra de salvar */
+.tela-registro form.dx-loja-grade {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start;
+  max-width: 640px; margin: 0 auto; padding: 0; background: none; border: none; border-radius: 0
+}
+.dx-loja-campos { display: flex; flex-direction: column; gap: 14px; min-width: 0 }
+.dx-loja textarea { width: 100% }
+.dx-loja-previa { display: none; flex-direction: column; align-items: center; gap: 10px; text-align: center }
+.dx-loja-previa .pf-dica { max-width: 240px }
+.dx-loja-previa .link { display: inline-flex; align-items: center; gap: 6px }
+.dx-loja-previa .link svg { width: 15px; height: 15px }
+@media (min-width: 1100px) {
+  .tela-registro form.dx-loja-grade { grid-template-columns: minmax(0, 620px) 260px; max-width: 912px }
+  .dx-loja-previa { display: flex; position: sticky; top: 24px }
+  .dx-ver-previa { display: none !important }
+  .dx-loja-barra:not(.mudou) { display: none }
+}
+
+/* topo: logo pequena com o lápis, nome e o link com o botão de copiar */
+.dx-loja-cabeca { display: flex; align-items: center; gap: 14px; margin-bottom: 2px }
+.tela-registro .dx-loja-logo { margin: 0; border-radius: 18px; flex: none; min-height: 0 }
+.dx-loja-logo .dx-logo-grande { width: 64px; height: 64px; border-radius: 18px; font-size: 26px }
+.dx-loja-logo .mc-lapis { width: 26px; height: 26px; right: -6px; bottom: -4px }
+.dx-loja-logo .mc-lapis svg { width: 14px; height: 14px }
+.dx-loja-logo:active .dx-logo-grande { transform: scale(.96) }
+.dx-loja-logo .dx-logo-grande { transition: transform .12s ease-out }
+.dx-loja-ident { display: flex; flex-direction: column; gap: 1px; min-width: 0 }
+.dx-loja-ident > b { font-size: 19px; font-weight: 700; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.dx-loja-link { display: flex; align-items: center; gap: 2px; min-width: 0; font-size: 13px }
+.dx-loja-link a { color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none }
+@media (hover: hover) { .dx-loja-link a:hover { color: var(--txt); text-decoration: underline } }
+.tela-registro .dx-loja-link .icone-btn { width: 32px; height: 32px; min-height: 32px; flex: none; display: grid; place-items: center }
+.dx-loja-link .icone-btn svg { width: 16px; height: 16px }
+
+/* abas: a pílula clara desliza para a aba escolhida */
+.dx-abas { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding: 4px; border-radius: 14px; background: var(--campo); border: 1px solid var(--bd) }
+.dx-abas-pilula {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); border-radius: 10px;
+  background: var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, .18), 0 0 0 1px var(--bd);
+  transform: translateX(calc(var(--i) * 100%)); transition: transform .38s cubic-bezier(.32, .72, 0, 1)
+}
+.tela-registro .dx-abas button[role=tab] {
+  position: relative; z-index: 1; background: none; border: none; min-height: 38px; padding: 0 4px; border-radius: 10px;
+  font-size: 14px; font-weight: 500; color: var(--mut); display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  white-space: nowrap; transition: color .2s; cursor: pointer
+}
+.tela-registro .dx-abas button[role=tab].on { color: var(--txt); font-weight: 600 }
+.dx-abas button[role=tab]:focus-visible { outline: 2px solid var(--marca); outline-offset: -2px }
+@media (hover: hover) { .tela-registro .dx-abas button[role=tab]:not(.on):hover { color: var(--txt) } }
+.dx-aba-marca { width: 6px; height: 6px; border-radius: 50%; background: var(--marca); flex: none }
+.dx-aba-marca.erro { background: var(--bad) }
+
+/* conteúdo da aba: cartões com título pequeno */
+.dx-aba-painel { display: flex; flex-direction: column; gap: 14px; animation: dx-aba-entra .28s cubic-bezier(.32, .72, 0, 1) }
+@keyframes dx-aba-entra { from { opacity: 0; transform: translateY(6px) } }
+.dx-bloco { transition: border-color .2s }
+.dx-bloco-titulo { margin: 0; font-size: 15px; font-weight: 600; color: var(--txt); letter-spacing: -.01em }
+.dx-bloco .dx-pf-campo + .dx-pf-campo { margin-top: 6px }
+@media (min-width: 1100px) { .dx-bloco:has(:focus-visible), .dx-bloco:hover { border-color: var(--bd-forte) } }
+
+/* barra de baixo: "Ver prévia" (celular) e, com alteração, Desfazer e Salvar; vidro por cima do conteúdo */
+.dx-loja-barra { position: sticky; bottom: 16px; z-index: 6; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px }
+.dx-loja-barra.mudou {
+  padding: 8px 8px 8px 16px; border-radius: 18px; border: 1px solid var(--bd-forte);
+  background: color-mix(in srgb, var(--card) 82%, transparent); box-shadow: 0 10px 30px rgba(0, 0, 0, .28);
+  backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+  animation: dx-barra-entra .34s cubic-bezier(.32, .72, 0, 1)
+}
+@keyframes dx-barra-entra { from { opacity: 0; transform: translateY(14px) scale(.98) } }
+.dx-barra-txt { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--txt); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.dx-barra-txt i { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); flex: none }
+.tela-registro .dx-barra-desfazer { color: var(--mut); padding: 0 12px; min-height: 42px; font-weight: 500; text-decoration: none }
+.tela-registro .dx-barra-salvar { min-height: 42px; padding: 0 22px; border-radius: 12px; background: var(--marca); border: 1px solid var(--marca); color: var(--marca-txt); font-weight: 600; font-size: 15px }
+.dx-barra-salvar:active { transform: scale(.97) }
+.tela-registro .dx-ver-previa { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; min-height: 44px; padding: 0 18px; font-weight: 600 }
+.dx-loja-barra:not(.mudou) .dx-ver-previa {
+  background: color-mix(in srgb, var(--card) 82%, transparent); border: 1px solid var(--bd-forte); box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+  backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%)
+}
+.dx-loja-barra.mudou .dx-ver-previa { padding: 0 14px; border-radius: 12px }
+@media (max-width: 1099px) {
+  .dx-loja-barra.mudou { padding: 8px }
+  .dx-loja-barra.mudou .dx-barra-txt { display: none }
+  .tela-registro .dx-loja-barra.mudou .dx-barra-salvar { flex: 1 }
+}
+@media (max-width: 767px) { .dx-loja-barra { bottom: calc(84px + env(safe-area-inset-bottom)) } }
+
+/* celular: a prévia abre por cima */
+.dx-previa-folha .pv-celular { margin: 4px auto 18px; flex: none }
+.tela-registro .dx-previa-abrir, .dx-previa-abrir { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px }
+
+/* prévia: a parte que o campo em uso muda ganha um contorno na cor do painel */
+.pv-anuncio, .pv-cab-logo, .pv-cab-nome, .pv-banner, .pv-fatos, .pv-grade, .pv-sacola { outline: 2px solid transparent; outline-offset: 2px; transition: outline-color .2s ease-out, outline-offset .2s ease-out }
+.pv-brilha { outline-color: var(--marca) !important; outline-offset: 1px; border-radius: 5px }
+.pv-anuncio.pv-brilha, .pv-banner.pv-brilha { outline-offset: -2px; border-radius: 0 }
+.pv-celular { transition: box-shadow .25s ease-out }
+.pv-celular.pv-brilha { outline: none; border-radius: 36px; box-shadow: 0 0 0 1px var(--bd-forte), 0 0 0 4px var(--marca), 0 16px 40px #0006 }
+.pv-exemplo { opacity: .6 }
+.pv-banner.pv-exemplo { display: grid; place-items: center; font-size: 8px; font-weight: 600; color: var(--pv-mut) }
+@media (prefers-reduced-motion: reduce) {
+  .dx-abas-pilula, .pv-celular, .pv-anuncio, .pv-cab-logo, .pv-cab-nome, .pv-banner, .pv-fatos, .pv-grade, .pv-sacola { transition: none }
+  .dx-aba-painel, .dx-loja-barra.mudou { animation: none }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .dx-loja-barra.mudou, .dx-loja-barra:not(.mudou) .dx-ver-previa { background: var(--card); backdrop-filter: none; -webkit-backdrop-filter: none }
+}

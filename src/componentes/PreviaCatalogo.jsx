@@ -18,7 +18,7 @@ function useModoClaro() {
 }
 
 // fatos: o que a loja informa (entrega, retirada, pagamento, horário), como na faixa de informações do catálogo
-export default function PreviaCatalogo({ nome, cor: corEscolhida, logo, tema, formato, vitrine, produtos, categorias, idioma, aviso, fatos = [], banner = '', totalBanners = 0 }) {
+export default function PreviaCatalogo({ nome, cor: corEscolhida, logo, tema, formato, vitrine, produtos, categorias, idioma, aviso, fatos = [], banner = '', totalBanners = 0, destaque = null }) {
   const claroAqui = useModoClaro()
   const claro = tema === 'claro' || (tema === 'auto' && claroAqui)
   // cor automática: branca no tema escuro, preta no claro (as mesmas do catálogo)
@@ -28,23 +28,28 @@ export default function PreviaCatalogo({ nome, cor: corEscolhida, logo, tema, fo
   const lista = (primeira ? produtos.filter((p) => p.categoria_id === primeira.id) : produtos).slice(0, 4)
   const letra = textoSobre(cor)
   // preço como o cliente vê (em promoção, o da promoção)
+  // destaque: a parte que o campo em uso no painel muda ganha um contorno (e aparece de exemplo, se estiver vazia)
+  const brilho = (area) => (destaque === area ? ' pv-brilha' : '')
   const preco = (p) => (p.mostrar_preco && p.preco_centavos != null ? moeda(p.promo_centavos ?? p.preco_centavos, idioma) : t('Consulte'))
 
   return (
-    <div className={'pv-celular' + (claro ? ' pv-claro' : '')} style={{ '--pv-cor': cor, '--pv-letra': letra }} aria-hidden="true">
+    <div className={'pv-celular' + (claro ? ' pv-claro' : '') + brilho('tema')} style={{ '--pv-cor': cor, '--pv-letra': letra }} aria-hidden="true">
       <div className="pv-tela">
-        {aviso && <div className="pv-anuncio">{aviso}</div>}
+        {aviso ? <div className={'pv-anuncio' + brilho('aviso')}>{aviso}</div>
+          : destaque === 'aviso' && <div className="pv-anuncio pv-exemplo pv-brilha">{t('Seu aviso aparece aqui')}</div>}
         <div className="pv-cab">
           <span className="pv-ic menu" />
           {/* com logo, só a logo; sem logo, o nome (como no catálogo) */}
-          {logo ? <img className="pv-cab-logo" src={logo} alt="" /> : <b className="pv-cab-nome">{nome || t('Nome da loja')}</b>}
+          {logo ? <img className={'pv-cab-logo' + brilho('logo')} src={logo} alt="" /> : <b className={'pv-cab-nome' + brilho('logo')}>{nome || t('Nome da loja')}</b>}
           <span className="pv-ic" /><span className="pv-ic sacola"><i /></span>
         </div>
         <div className="pv-rola">
-          {banner && <span className="pv-banner"><img src={banner} alt="" />{totalBanners > 1 && <span className="pv-pontos">{Array.from({ length: totalBanners }, (_, i) => <i key={i} />)}</span>}</span>}
-          {fatos.length > 0 && <div className="pv-fatos">{fatos.slice(0, 4).map((f) => <span key={f}>{f}</span>)}</div>}
+          {banner ? <span className={'pv-banner' + brilho('banner')}><img src={banner} alt="" />{totalBanners > 1 && <span className="pv-pontos">{Array.from({ length: totalBanners }, (_, i) => <i key={i} />)}</span>}</span>
+            : destaque === 'banner' && <span className="pv-banner pv-exemplo pv-brilha">{t('Seu banner aparece aqui')}</span>}
+          {fatos.length > 0 ? <div className={'pv-fatos' + brilho('fatos')}>{fatos.slice(0, 4).map((f) => <span key={f}>{f}</span>)}</div>
+            : destaque === 'fatos' && <div className="pv-fatos pv-exemplo pv-brilha"><span>{t('Entrega')}</span><span>{t('Pagamento')}</span></div>}
           {primeira && <b className="pv-grupo">{primeira.nome}<i className="pv-traco" /></b>}
-          <div className={'pv-grade pv-' + vitrine + ' pv-' + formato + (primeira ? '' : ' pv-sem-titulo')}>
+          <div className={'pv-grade pv-' + vitrine + ' pv-' + formato + (primeira ? '' : ' pv-sem-titulo') + brilho('produtos')}>
             {lista.length === 0 && <small className="pv-vazio">{t('Seus produtos aparecem aqui.')}</small>}
             {lista.map((p) => (
               <div key={p.id} className="pv-card">
@@ -58,7 +63,7 @@ export default function PreviaCatalogo({ nome, cor: corEscolhida, logo, tema, fo
             ))}
           </div>
         </div>
-        {lista.length > 0 && <div className="pv-sacola"><span>{t('Ver sacolinha')}</span><span>{lista[0].mostrar_preco && lista[0].preco_centavos != null ? preco(lista[0]) : '1'}</span></div>}
+        {lista.length > 0 && <div className={'pv-sacola' + brilho('sacola') + brilho('cor')}><span>{t('Ver sacolinha')}</span><span>{lista[0].mostrar_preco && lista[0].preco_centavos != null ? preco(lista[0]) : '1'}</span></div>}
       </div>
     </div>
   )
