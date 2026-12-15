@@ -116,16 +116,7 @@ export function resumoDoCatalogo({ loja, categorias, produtos }) {
   ]
   const completo = Math.round((passos.filter((p) => p.ok).length / passos.length) * 100)
   // alterados por último primeiro
-  const recentes = [...produtos].sort((a, b) => String(b.atualizado_em || '').localeCompare(String(a.atualizado_em || '')))
-  return { semFoto, semCategoria, semPreco, semDescricao, porCategoria, passos, completo, recentes }
-}
-
-// "hoje", "ontem" ou dias atrás (número), a partir de uma data salva
-export function diasDesde(quando, agora = Date.now()) {
-  if (!quando) return null
-  const d = new Date(quando), h = new Date(agora)
-  const meia = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
-  return Math.round((meia(h) - meia(d)) / 86400000)
+  return { semFoto, semCategoria, semPreco, semDescricao, porCategoria, passos, completo }
 }
 
 // ---------- variações do produto (ex.: Cor: Azul, Preto / Tamanho: P, M, G)

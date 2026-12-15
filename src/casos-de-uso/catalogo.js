@@ -117,10 +117,6 @@ export function moverProduto(dados, produto, direcao) {
   return { aplicar: async (R) => { for (const { p, ordem } of mudaram) await R.salvarProduto(null, p.id, { ordem }) } }
 }
 
-export const mudarCategoriaDoProduto = (produto, categoria) => ({
-  aplicar: (R) => R.salvarProduto(null, produto.id, { categoria_id: categoria || null }),
-})
-
 // ---------- categorias
 
 function conferirNomeCategoria(dados, nome, menos) {

@@ -1,7 +1,7 @@
 // Telas que aparecem antes da loja abrir (sem o menu): login, carregando, erro, loja suspensa e loja bloqueada por falta de pagamento.
 import { lazy, Suspense } from 'react'
 import { aviso } from '../componentes/avisos-tela.jsx'
-import { supabaseConfigurado } from '../infra/supabase.js'
+import { supabaseConfigurado } from '../casos-de-uso/conta.js'
 import Login from '../telas/Login.jsx'
 import { t } from '../i18n.js'
 import { logoDoSistema, marcaAtual, nomeDoSistema } from '../marca.js'

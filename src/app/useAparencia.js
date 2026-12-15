@@ -2,8 +2,8 @@
 // O tema e o idioma ficam guardados também no navegador, para a tela de login já abrir do jeito certo.
 import { useEffect, useState } from 'react'
 import { definirIdioma } from '../i18n.js'
-import { marcaPlataforma } from '../infra/banco.js'
-import { supabaseConfigurado } from '../infra/supabase.js'
+import { marcaPlataforma } from '../casos-de-uso/plataforma.js'
+import { supabaseConfigurado } from '../casos-de-uso/conta.js'
 import { definirMarca } from '../marca.js'
 import { corTextoSobre, hexValido } from '../formato.js'
 

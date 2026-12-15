@@ -1,5 +1,3 @@
-/* ---------- Telas do Daxel (painel do lojista). O resto do visual vem de index.css (herdado do Brixa). */
-
 /* link do catálogo */
 .dx-link { background: var(--card); border: 1px solid var(--bd); border-radius: var(--raio-cartao); padding: 18px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 6px }
 .dx-link > small { color: var(--mut) }
@@ -9,58 +7,9 @@
 a.botao-sec { padding: 9px 16px; border-radius: var(--raio); border: 1px solid var(--bd-forte); color: var(--txt); text-decoration: none; font-size: 14px; font-weight: 500 }
 a.botao-sec:hover { background: var(--hover) }
 
-/* início */
-.dx-ola { margin-bottom: 2px }
-.dx-inicio > p { margin-top: 0 }
-.dx-passos { display: flex; flex-direction: column; gap: 2px }
-.dx-passos > b { margin-bottom: 8px }
-.dx-passo { display: flex; align-items: center; gap: 10px; text-align: left; background: none; border: none; color: var(--txt); padding: 9px 4px; border-radius: var(--raio) }
-.dx-passo:hover:not(:disabled) { background: var(--hover); filter: none }
-.dx-passo.feito { color: var(--mut); text-decoration: line-through; opacity: 1 !important; cursor: default }
-.dx-passo-marca { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--bd-forte); display: grid; place-items: center; flex: 0 0 auto }
-.dx-passo.feito .dx-passo-marca { background: var(--ok); border-color: var(--ok); color: #fff }
-.dx-passo-marca svg { width: 13px; height: 13px }
-.dx-inicio-acoes { justify-content: flex-start }
-
-/* vazio */
-.dx-vazio { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 36px 16px; color: var(--mut) }
-.dx-vazio b { color: var(--txt); font-size: 16px }
-.dx-vazio p { margin: 0 0 8px }
-.dx-vazio-icone { width: 56px; height: 56px; border-radius: 50%; background: var(--campo); display: grid; place-items: center }
-.dx-vazio-icone svg { width: 26px; height: 26px }
-
-/* lista de produtos */
-.dx-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none }
-.dx-chips button { flex: 0 0 auto; white-space: nowrap }
-.dx-produtos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px }
-.dx-produto { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--bd); border-radius: 14px; padding: 8px 12px 8px 8px }
-.dx-produto-abrir { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; background: none; border: none; padding: 0; color: var(--txt); text-align: left }
-.dx-produto-abrir:hover { filter: none }
-.dx-foto { width: 64px; height: 64px; flex: 0 0 auto; border-radius: 10px; overflow: hidden; background: var(--campo); display: grid; place-items: center; color: var(--mut) }
-.dx-foto img { width: 100%; height: 100%; object-fit: cover }
-.dx-produto-txt { min-width: 0; display: flex; flex-direction: column; gap: 1px }
-.dx-produto-txt b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.dx-produto-txt small { color: var(--txt) }
-.dx-produto-txt small.dx-prod-cat { color: var(--mut) }
-.dx-disp { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-size: 12px }
-
-/* formulário do produto (folha) */
-.notif-folha.dx-folha { max-width: 560px; width: 100% }
-@media (min-width: 768px) { .notif-folha.dx-folha { max-height: 90vh } }
 form.dx-form { display: flex; flex-direction: column; align-items: stretch; gap: 14px; background: none; border: none; padding: 4px 18px 22px; margin: 0 }
 form.dx-form label { flex: none; color: var(--txt); font-weight: 500 }
 form.dx-form input, form.dx-form select, form.dx-form textarea { font-size: 16px; padding: 11px 12px; border-radius: var(--raio) }
-.dx-folha-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px }
-.dx-folha-topo h2 { margin: 0; font-size: 22px }
-.dx-linha { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
-@media (max-width: 420px) { .dx-linha { grid-template-columns: 1fr } }
-.dx-dica { color: var(--mut); margin-top: -6px }
-.dx-chave-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--campo); border-radius: 12px; padding: 12px 14px }
-.dx-chave-linha span { display: flex; flex-direction: column; gap: 2px }
-.dx-chave-linha small { color: var(--mut) }
-.dx-form-botoes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: 4px }
-.dx-form-botoes button[type=submit] { flex: 1 1 200px; min-height: 48px; font-size: 15px; font-weight: 600 }
-.dx-form-botoes button.del { min-height: 48px }
 
 .dx-fotos { display: flex; flex-wrap: wrap; gap: 8px }
 .dx-foto-item, .dx-foto-add { position: relative; flex: 0 0 96px; width: 96px; height: 96px; margin: 0; border-radius: 12px; overflow: hidden; background: var(--campo) }
@@ -77,30 +26,13 @@ label.dx-foto-add:hover { border-color: var(--pri); color: var(--pri) !important
 .icone-btn.perigo { color: var(--bad) }
 .icone-btn:disabled { opacity: .3 }
 
-/* minha loja */
-.dx-logo-linha { display: flex; align-items: center; gap: 16px }
-.dx-logo { width: 88px; height: 88px; flex: 0 0 auto; border-radius: 22px; overflow: hidden; display: grid; place-items: center; border: 1px solid var(--bd) }
-.dx-logo img { width: 100%; height: 100%; object-fit: cover; background: #fff }
-.dx-logo b { font-size: 36px }
-.dx-logo-botoes { display: flex; flex-direction: column; gap: 4px }
-.dx-logo-botoes small { color: var(--mut) }
-.dx-logo-botoes > span { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px }
 .dx-endereco { display: flex; align-items: stretch; border: 1px solid var(--bd-forte); border-radius: var(--raio); background: var(--campo); overflow: hidden }
 .dx-endereco > span { display: flex; align-items: center; padding: 0 0 0 12px; color: var(--mut); font-weight: 400; white-space: nowrap; font-size: 14px }
 .dx-endereco input { flex: 1; min-width: 60px; border: none !important; box-shadow: none !important; padding-left: 0 !important; background: transparent }
-.dx-rotulo { display: block; font-weight: 500; margin-bottom: 8px }
+
 .dx-cores { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
 .dx-cor { width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 3px solid var(--card); box-shadow: 0 0 0 1px var(--bd-forte); min-height: 0 }
 .dx-cor.escolhida { box-shadow: 0 0 0 2px var(--txt) }
-
-/* barra de baixo no celular: o "+" do meio cria produto */
-@media (max-width: 767px) {
-  .notif-folha.dx-folha { max-height: 94vh }
-  .dx-produtos { grid-template-columns: 1fr }
-  .mc-idioma { justify-content: space-between }
-}
-.mc-idioma { flex: none; display: flex; flex-direction: row !important; align-items: center; gap: 12px; cursor: default }
-.mc-idioma select { width: auto; padding: 6px 10px }
 
 /* ---------- Início (dashboard) */
 .dx-mut { color: var(--mut) }
@@ -116,8 +48,7 @@ label.dx-foto-add:hover { border-color: var(--pri); color: var(--pri) !important
 .dx-barras-trilho { height: 12px; border-radius: 999px; background: var(--campo); overflow: hidden }
 .dx-barras-trilho i { display: block; height: 100%; min-width: 4px; border-radius: inherit; background: linear-gradient(90deg, var(--marca), color-mix(in srgb, var(--marca) 60%, #fff)) }
 .dx-barras-linha b { text-align: right; font-variant-numeric: tabular-nums }
-.dx-iv-foto { overflow: hidden }
-.dx-iv-foto img { width: 100%; height: 100%; object-fit: cover }
+
 .dx-consulte { color: var(--mut); font-weight: 400 }
 .dx-link-dica { font-size: 13px; line-height: 1.5; margin: 8px 0 12px }
 .pc-baixo .dx-link-url { display: block; margin-top: 4px }
@@ -163,14 +94,7 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .dx-pf-campo { display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 500 }
 .dx-pf-loja textarea { width: 100% }
 .dx-desfazer { align-self: center }
-/* lista de lojas do Admin Plataforma */
-.dx-cats { display: flex; flex-direction: column; gap: 8px }
-.dx-cat { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--bd); border-radius: 14px; padding: 10px 12px 10px 16px }
-.dx-cat-txt { flex: 1; min-width: 0; display: flex; flex-direction: column }
-.dx-cat-txt b { font-weight: 600; overflow-wrap: anywhere }
-.dx-cat-txt small { color: var(--mut); overflow-wrap: anywhere }
-.dx-cat-txt a { color: var(--link) }
-.dx-cat-acoes { display: flex; gap: 2px; flex: 0 0 auto }
+
 /* categorias: botões de subir/descer menores, ao lado de Renomear/Excluir */
 .cat-pagina .cat-acoes { align-items: center }
 .cat-pagina .cat-acoes .icone-btn { width: 32px; height: 32px }
@@ -180,7 +104,6 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .tela-registro form.cat-nova input { flex: 1 1 auto; min-width: 0; width: auto }
 @media (max-width: 767px) { .tela-registro form.cat-renomear { flex-wrap: wrap } .tela-registro form.cat-renomear input { flex: 1 1 100% } .tela-registro form.cat-renomear > button { flex: 1 1 0 } }
 
-/* ---------- Minha loja: aparência do catálogo */
 /* cor automática: metade branca, metade preta (com uma borda fina para aparecer em qualquer tema) */
 .dx-cor-auto { background: linear-gradient(135deg, #ffffff 50%, #111111 50%); box-shadow: inset 0 0 0 1px var(--bd-forte) }
 /* outra cor: círculo de arco-íris com "+"; o seletor do aparelho fica invisível por cima */
@@ -229,26 +152,14 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .pv-anuncio { flex: none; padding: 14px 10px 4px; background: var(--pv-cor); color: var(--pv-letra); font-size: 7px; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background .25s }
 .pv-cab { flex: none; display: flex; align-items: center; gap: 5px; padding: 7px 10px; }
 .pv-tela > .pv-cab:first-child { padding-top: 16px }
-.pv-logo { flex: none; overflow: hidden; display: grid; place-items: center; background: var(--pv-cor); color: var(--pv-letra); transition: background .25s; border: 1px solid var(--pv-bd) }
-.pv-logo img { width: 100%; height: 100%; object-fit: cover; background: #fff }
-.pv-logo.p { width: 16px; height: 16px; border-radius: 5px }
-.pv-logo.p b { font-size: 8px }
-.pv-logo.g { width: 38px; height: 38px; border-radius: 11px }
-.pv-logo.g b { font-size: 16px }
+
 .pv-cab-nome { flex: 1; min-width: 0; font-size: 9px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .pv-ic { flex: none; width: 9px; height: 9px; border-radius: 50%; border: 1.3px solid var(--pv-txt); opacity: .85 }
 .pv-ic.sacola { border-radius: 2px 2px 3px 3px; position: relative }
 .pv-ic.sacola i { position: absolute; top: -5px; right: -6px; width: 8px; height: 8px; border-radius: 50%; background: var(--pv-cor); transition: background .25s }
-.pv-abas { flex: none; display: flex; gap: 9px; padding: 0 10px; border-bottom: 1px solid var(--pv-bd); font-size: 7px; color: var(--pv-mut); white-space: nowrap; overflow: hidden }
-.pv-abas span { padding: 2px 0 5px }
-.pv-abas span.on { color: var(--pv-txt); font-weight: 600; box-shadow: inset 0 -1.5px 0 var(--pv-txt) }
+
 .pv-rola { flex: 1; min-height: 0; overflow: hidden; padding: 10px 10px 0 }
-/* apresentação da loja e faixa de informações */
-.pv-hero { display: flex; gap: 8px; align-items: flex-start }
-.pv-hero-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px }
-.pv-nome { font-size: 11px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.pv-desc { font-size: 7px; color: var(--pv-mut); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35 }
-.pv-botao { align-self: flex-start; margin-top: 3px; font-size: 6.5px; font-weight: 600; padding: 3px 7px; border-radius: 4px; background: var(--pv-cor); color: var(--pv-letra); transition: background .25s }
+
 .pv-fatos { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 8px; border-radius: 6px; overflow: hidden; border: 1px solid var(--pv-bd); background: var(--pv-bd) }
 .pv-fatos span { background: var(--pv-campo); height: 13px; display: flex; align-items: center; padding: 0 5px; font-size: 6px; font-weight: 600; white-space: nowrap; overflow: hidden }
 .pv-grupo { display: block; font-size: 9px; font-weight: 700; letter-spacing: -.015em; margin: 11px 0 6px }
@@ -256,19 +167,14 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .pv-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 6px; min-height: 0 }
 .pv-card { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0 }
 .pv-foto { display: block; aspect-ratio: 1; border-radius: 7px; overflow: hidden; background: var(--pv-campo); transition: aspect-ratio .25s }
-.pv-retrato .pv-foto { aspect-ratio: 4 / 5 }
-.pv-paisagem .pv-foto { aspect-ratio: 4 / 3 }
+
 .pv-foto img { width: 100%; height: 100%; object-fit: cover; display: block }
 .pv-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding-right: 14px }
 .pv-txt b { font-size: 7.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .pv-txt small { font-size: 6.5px; color: var(--pv-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .pv-txt i { font-style: normal; font-size: 8px; font-weight: 700 }
 .pv-mais { position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--pv-bd-forte); display: grid; place-items: center; font-size: 9px; line-height: 1; color: var(--pv-txt) }
-.pv-lista { grid-template-columns: 1fr; gap: 0 }
-.pv-lista .pv-card { flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--pv-bd) }
-.pv-lista .pv-foto { width: 38px; flex: 0 0 38px }
-.pv-lista .pv-txt { flex: 1; padding-right: 0 }
-.pv-lista .pv-mais { right: 2px; bottom: 8px; background: var(--pv-card) }
+
 .pv-vazio { grid-column: 1 / -1; font-size: 9px; color: var(--pv-mut); text-align: center; padding: 16px 0 }
 /* barra da sacolinha no pé */
 .pv-sacola { position: absolute; left: 8px; right: 8px; bottom: 8px; height: 22px; border-radius: 7px; background: var(--pv-cor); color: var(--pv-letra); display: flex; align-items: center; justify-content: space-between; padding: 0 8px; font-size: 7px; font-weight: 650; box-shadow: 0 4px 12px #0005; transition: background .25s }
@@ -279,10 +185,9 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .pv-cab-nome { text-align: center; font-weight: 700 }
 .pv-ic.menu { border-radius: 0; border-width: 1.3px 0; height: 7px; margin-right: 6px }
 .pv-ic.sacola i { background: var(--pv-txt) }
-.pv-hero { flex-direction: column; align-items: center; text-align: center; gap: 3px; padding-top: 4px }
-.pv-logo.g { border-radius: 50%; width: 32px; height: 32px; margin-bottom: 3px }
+
 .pv-traco { display: block; width: 12px; height: 1.5px; margin: 3px auto 1px; background: var(--pv-cor) }
-.pv-botao { align-self: center; border-radius: 99px; padding: 3px 9px }
+
 .pv-fatos { background: none; border: none; border-top: 1px solid var(--pv-bd); border-bottom: 1px solid var(--pv-bd); border-radius: 0; gap: 0 }
 .pv-fatos span { background: none; justify-content: center }
 .pv-grupo { text-align: center; font-weight: 600; margin: 12px 0 7px }
@@ -291,10 +196,9 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .pv-txt b { font-weight: 400 }
 .pv-txt i { font-weight: 500 }
 .pv-mais { right: 4px; bottom: 4px; width: 11px; height: 11px; border: none; background: var(--pv-bg); box-shadow: 0 1px 2px #0003 }
-.pv-lista .pv-card { flex-direction: row-reverse }
-.pv-lista .pv-foto { width: 40px; flex: 0 0 40px }
+
 .pv-sacola { background: var(--pv-txt); color: var(--pv-bg); border-radius: 99px }
-@media (prefers-reduced-motion: reduce) { .pv-tela, .pv-logo, .pv-botao, .pv-foto, .pv-anuncio, .pv-sacola, .pv-ic.sacola i { transition: none } }
+@media (prefers-reduced-motion: reduce) { .pv-tela, .pv-foto, .pv-anuncio, .pv-sacola, .pv-ic.sacola i { transition: none } }
 
 /* ---------- variações do produto (Editar produto) */
 .dx-var-dica { margin-top: -4px }
@@ -489,17 +393,7 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 @media (prefers-reduced-motion: reduce) { .dx-grupo-corpo { animation: none } .dx-grupo-seta { transition: none } }
 .dx-grupo-txt small span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 @media (min-width: 0px) { .pc-baixo.dx-pc-baixo { grid-template-columns: minmax(0, 1fr) } }
-/* Minha loja: banner (foto de capa do catálogo) */
-.dx-banner {
-  display: grid; place-items: center; width: 100%; aspect-ratio: 9 / 4; padding: 0; overflow: hidden; border-radius: 12px;
-  border: 1.5px dashed var(--bd-forte); background: var(--campo, transparent); color: var(--mut); transition: border-color .15s, transform .1s ease-out
-}
-.dx-banner span { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500 }
-.dx-banner.tem { border-style: solid; border-color: var(--bd) }
-.dx-banner img { width: 100%; height: 100%; object-fit: cover; display: block }
-.dx-banner:active { transform: scale(.99) }
-@media (hover: hover) { .dx-banner:hover { border-color: var(--mut) } }
-.dx-banner-acoes { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 2px }
+
 /* logo em "Aparência do catálogo": caixa baixa, com a logo inteira (sem cortar) */
 .dx-logo-campo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap }
 .dx-logo-caixa {
@@ -535,7 +429,6 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 @media (hover: hover) and (pointer: fine) { .dx-banners:has(.dx-banner-mini + .dx-banner-mini) .dx-banner-mini-foto { cursor: grab } }
 .dx-banner-mini.arrastando .dx-banner-mini-foto { cursor: grabbing; border-color: var(--mut); box-shadow: 0 12px 28px rgba(0, 0, 0, .45) }
 .dx-banner-mini.arrastando .dx-banner-mini-acoes { visibility: hidden }
-/* número do banner (ordem em que passam no catálogo) */
 /* fica embaixo da foto, à esquerda dos botões, para não cobrir a logo e o título do banner */
 .dx-banner-num {
   margin-right: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; display: grid; place-items: center;
@@ -571,7 +464,7 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .pv-pontos { position: absolute; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center; gap: 4px }
 .pv-pontos i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, .55) }
 .pv-pontos i:first-child { background: #fff }
-@media (prefers-reduced-motion: reduce) { .dx-banner:active { transform: none } }
+
 /* prévia: banner de ponta a ponta e logo no cabeçalho */
 .pv-banner { display: block; margin: -10px -10px 0; aspect-ratio: 9 / 4; background: var(--pv-campo); overflow: hidden }
 .pv-banner img { width: 100%; height: 100%; object-fit: cover; display: block }
