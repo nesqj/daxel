@@ -818,7 +818,7 @@ a { color: inherit }
   .cat-menu-pc { display: block; padding: 0 }
   .cat-menu-pc-in {
     max-width: calc(var(--largura) + var(--lado) * 2); margin: 0 auto; padding: 0 var(--lado); display: flex; align-items: center; gap: 40px;
-    height: 48px; overflow-x: auto; scrollbar-width: none
+    height: 48px; overflow-x: auto; scrollbar-width: none; justify-content: safe center
   }
   .cat-menu-pc-in::-webkit-scrollbar { display: none }
   .cat-menu-pc button { font-size: 15px; font-weight: 500; letter-spacing: -.005em; text-transform: none; padding: 12px 0 }
