@@ -21,7 +21,7 @@ export async function buscarCatalogo(endereco) {
       id: p.id, categoria: d.categorias.some((c) => c.id === p.categoria_id && !c.oculta) ? p.categoria_id : null, nome: p.nome, descricao: p.descricao,
       preco: p.mostrar_preco ? (p.promo_centavos ?? p.preco_centavos) : null,
       preco_antigo: p.mostrar_preco && p.promo_centavos != null ? p.preco_centavos : null,
-      destaque: !!p.destaque, fotos: p.fotos, variacoes: p.variacoes || [],
+      destaque: !!p.destaque, fotos: p.fotos, variacoes: p.variacoes || [], sku: p.sku || null,
     })),
   }
 }

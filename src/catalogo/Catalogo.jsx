@@ -8,6 +8,7 @@ import { definirIdioma, idioma, t } from './textos.js'
 import { useFolhaMovel } from '../componentes/useFolhaMovel.js'
 import IconeCategoria from '../componentes/IconeCategoria.jsx'
 import Assistencia from './Assistencia.jsx'
+import { skuDaVariacao } from '../dominio/sku.js'
 import { POLITICAS, politicaPorId, textoPolitica, blocosPolitica } from '../dominio/politicas.js'
 import { aparencia, bannersCompletos, ehAparelho, MAX_TEXTO_TROCA, condicoesDaLoja, ehGrupoDeCondicao, soNaCondicao, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, enderecoNoMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
 
@@ -816,6 +817,37 @@ function BlocoPreco({ p, precoAgora, faltaPreco, compacto }) {
   )
 }
 
+// "Veja todas as formas de pagamento" (como na iPlace): Pix com o desconto, cada parcela do cartão e o que mais a loja aceita
+function FormasDePagamento({ preco, pagamento, aPartir }) {
+  const pix = COND.pix_desconto > 0 ? precoNoPix(preco, COND.pix_desconto) : null
+  const vezes = Array.from({ length: COND.parcelas > 1 ? COND.parcelas : 0 }, (_, k) => k + 1)
+  return (
+    <div className="cat-formas">
+      {aPartir && <p className="cat-formas-nota">{t('Valores do modelo mais em conta. Escolha as opções para ver o preço exato.')}</p>}
+      {pix != null && (
+        <div className="cat-formas-grupo">
+          <h4>{t('Pix')}</h4>
+          <p><b>{valor(pix)}</b> <span className="cat-formas-verde">{t('{n}% de desconto', { n: COND.pix_desconto })}</span></p>
+        </div>
+      )}
+      {vezes.length > 0 && (
+        <div className="cat-formas-grupo">
+          <h4>{t('Cartão de crédito')}</h4>
+          <ul>
+            {vezes.map((n) => <li key={n}><span>{n}x</span><span>{valor(valorDaParcela(preco, n))}</span><span>{t('Total {valor}', { valor: valor(n === 1 ? preco : valorDaParcela(preco, n) * n) })}</span></li>)}
+          </ul>
+        </div>
+      )}
+      {pagamento && (
+        <div className="cat-formas-grupo">
+          <h4>{t('Formas de pagamento da loja')}</h4>
+          <p>{pagamento}</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
 // pergunta curta ao lado do nome da variação, como na Apple ("Armazenamento. Quanto espaço você precisa?")
 function perguntaDaVariacao(g) {
   if (ehGrupoDeCor(g)) return 'Escolha sua cor favorita.'
@@ -835,6 +867,7 @@ function PaginaProduto({ p, condicao = '', troca, mudarTroca, seminovos, loja, e
   const [escolhas, setEscolhas] = useState(() => vs.map((g) => (g.opcoes.length === 1 ? g.opcoes[0]
     : condicao && ehGrupoDeCondicao(g) ? g.opcoes.find((o) => o.toLowerCase() === condicao.toLowerCase()) || null : null)))
   const [falta, setFalta] = useState(-1) // variação que o cliente esqueceu de escolher (fica destacada)
+  const [verFormas, setVerFormas] = useState(false) // "Veja todas as formas de pagamento" aberto
   const [colocou, setColocou] = useState(false) // confirmação rápida no botão
   const completo = escolhas.every(Boolean)
   const naSacola = completo ? qtdNaSacola(escolhas) : 0
@@ -860,8 +893,10 @@ function PaginaProduto({ p, condicao = '', troca, mudarTroca, seminovos, loja, e
   const trilho = useRef(null)
   const link = `${window.location.origin}/${endereco}?p=${p.id}`
   const escolhido = completo && vs.length ? `\n${textoEscolhas(p, escolhas)}` : ''
+  // SKU: o do produto e, com tudo escolhido, o da variação (ex.: 100015-128GB-PRETO)
+  const sku = skuDaVariacao(p, completo ? escolhas : [])
   const comTroca = troca != null ? `\n${t('Buyback')}: ${troca.trim() || t('vou informar')}` : ''
-  const mensagem = `${t('Olá, {loja}! Tenho interesse neste produto:', { loja: loja.nome })}\n*${p.nome}*${p.preco != null ? ` (${valor(precoAgora)})` : ''}${escolhido}${comTroca}\n${link}`
+  const mensagem = `${t('Olá, {loja}! Tenho interesse neste produto:', { loja: loja.nome })}\n*${p.nome}*${p.preco != null ? ` (${valor(precoAgora)})` : ''}${escolhido}${sku ? `\nSKU: ${sku}` : ''}${comTroca}\n${link}`
   const rolar = () => {
     const el = trilho.current
     if (el) setFoto(Math.round(el.scrollLeft / el.clientWidth))
@@ -908,7 +943,14 @@ function PaginaProduto({ p, condicao = '', troca, mudarTroca, seminovos, loja, e
       <div className="cat-pd-info">
         {categoria && <small className="cat-pd-cat">{categoria}</small>}
         <h2>{p.nome}</h2>
+        {sku && <p className="cat-pd-sku">SKU: <span>{sku}</span></p>}
         <div className={'cat-pd-preco' + (mudaPreco ? ' muda' : '')} key={precoAgora}><BlocoPreco p={p} precoAgora={precoAgora} faltaPreco={faltaPreco} /></div>
+        {p.preco != null && (COND.pix_desconto > 0 || COND.parcelas > 1 || loja.pagamento) && <>
+          <button type="button" className="cat-pd-formas" aria-expanded={verFormas} onClick={() => setVerFormas((v) => !v)}>
+            {verFormas ? t('Ocultar as formas de pagamento') : t('Veja todas as formas de pagamento')} <IconeSeta />
+          </button>
+          {verFormas && <FormasDePagamento preco={precoAgora} pagamento={loja.pagamento} aPartir={faltaPreco} />}
+        </>}
 
         {vs.map((g, i) => {
           const deCor = ehGrupoDeCor(g)
@@ -1198,7 +1240,8 @@ function Sacola({ itens, loja, endereco, troca, mudarTroca, mudarQtd, esvaziar, 
   const total = comPreco.reduce((s, i) => s + unitario(i) * i.qtd, 0)
   const semPreco = itens.length > comPreco.length
   const qtd = itens.reduce((s, i) => s + i.qtd, 0)
-  const linhas = itens.map((i) => `• ${i.qtd}x ${i.p.nome}` + (i.escolhas.length ? ` [${textoEscolhas(i.p, i.escolhas)}]` : '') + (i.p.preco != null ? ` (${t('{preco} cada', { preco: valor(unitario(i)) })})` : ` (${t('Consulte')})`))
+  const linhas = itens.map((i) => `• ${i.qtd}x ${i.p.nome}` + (i.escolhas.length ? ` [${textoEscolhas(i.p, i.escolhas)}]` : '') + (i.p.preco != null ? ` (${t('{preco} cada', { preco: valor(unitario(i)) })})` : ` (${t('Consulte')})`)
+    + (i.p.sku ? `\n   SKU: ${skuDaVariacao(i.p, i.escolhas)}` : ''))
   const mensagem = [
     t('Olá, {loja}! Quero fazer um pedido pelo catálogo:', { loja: loja.nome }), '', ...linhas, '',
     comPreco.length ? `*${t('Total')}: ${moeda(total, idioma())}*` + (semPreco ? ` ${t('+ itens sob consulta')}` : '') : '',

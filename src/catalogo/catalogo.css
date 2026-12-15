@@ -1452,3 +1452,33 @@ button.cat-banner-meio:active { transform: scale(.995) }
 .cat-pd-sanfona .cat-politica-texto h3 { margin: 14px 0 4px; font-size: 14px }
 .cat-pd-sanfona .cat-politica-texto h3:first-child { margin-top: 0 }
 .cat-pd-sanfona .cat-politica-texto p { margin: 0 0 8px; font-size: 14px; line-height: 1.5 }
+
+/* página do produto no jeito da iPlace: SKU embaixo do nome, preço grande, desconto em verde, parcelas em negrito e
+   "Veja todas as formas de pagamento" em azul (abre a lista com Pix, cada parcela e o que mais a loja aceita) */
+.cat-pd-sku { margin: 6px 0 0; font-size: 13px; color: var(--mut) }
+.cat-pd-sku span { color: var(--txt-2); font-variant-numeric: tabular-nums }
+.cat-pd-info .cat-pd-preco { margin-top: 18px }
+.cat-pd-info .cat-bp { gap: 4px }
+.cat-pd-info .cat-bp-antigo { font-size: 16px }
+.cat-pd-info .cat-bp-linha small { font-size: 13px }
+.cat-pd-info .cat-bp-valor { font-size: 32px; font-weight: 700; letter-spacing: -.02em }
+.cat-pd-info .cat-bp-economia { font-size: 15px; font-weight: 500 }
+.cat-pd-info .cat-bp-parcelas { font-size: 17px; font-weight: 700; color: var(--txt) }
+.cat-pd-formas { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: #0066cc; cursor: pointer }
+.cat-pd-formas svg { width: 12px; height: 12px; stroke-width: 2.2; transition: transform .2s }
+.cat-pd-formas[aria-expanded=true] svg { transform: rotate(90deg) }
+@media (hover: hover) { .cat-pd-formas:hover { text-decoration: underline; text-underline-offset: 2px } }
+:root[data-tema=escuro] .cat-pd-formas { color: #2997ff }
+@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-pd-formas { color: #2997ff } }
+.cat-formas { margin-top: 10px; padding: 16px 18px; border-radius: 14px; background: var(--poco); display: grid; gap: 14px; animation: cat-sanfona .3s ease }
+.cat-formas-nota { margin: 0; font-size: 13px; color: var(--mut) }
+.cat-formas-grupo h4 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--txt) }
+.cat-formas-grupo p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--txt-2) }
+.cat-formas-grupo p b { font-size: 16px; color: var(--txt) }
+.cat-formas-verde { color: var(--economia); font-weight: 500 }
+.cat-formas-grupo ul { margin: 0; padding: 0; list-style: none; display: grid; font-size: 14px; font-variant-numeric: tabular-nums }
+.cat-formas-grupo li { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; padding: 6px 0; border-top: 1px solid var(--bd); color: var(--txt) }
+.cat-formas-grupo li:first-child { border-top: 0 }
+.cat-formas-grupo li span:last-child { color: var(--mut); font-size: 13px }
+@media (min-width: 768px) { .cat-pd-info .cat-bp-valor { font-size: 36px } }
+@media (prefers-reduced-motion: reduce) { .cat-formas { animation: none } }

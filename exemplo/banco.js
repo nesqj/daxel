@@ -1,5 +1,6 @@
 // Modo de exemplo: as mesmas funções de src/infra/banco.js, gravando no navegador.
 import { LOJA_EXEMPLO, esperar, fotoDoArmazem, gravar, ler } from './armazem.js'
+import { proximoSku } from '../src/dominio/sku.js'
 import * as Cob from './cobranca.js'
 
 let eu = null // quem está logado (definido em entrar)
@@ -125,8 +126,9 @@ export async function salvarProduto(lojaId, pid, campos) {
   if (pid && !soOrdem) { const p0 = d.produtos.find((p) => p.id === pid); if (p0) auditar(d, lojaId, 'produto.alterado', campos.nome || p0.nome) }
   if (!pid) Cob.conferirLimite(d, lojaId)
   if (!pid) auditar(d, lojaId, 'produto.criado', campos.nome)
+  delete campos.sku // o SKU é dado pelo sistema e não muda
   if (pid) d.produtos = d.produtos.map((p) => (p.id === pid ? { ...p, ...campos, atualizado_em: soOrdem ? p.atualizado_em : new Date().toISOString() } : p))
-  else d.produtos.push({ id: 'p-' + id(), loja_id: lojaId, descricao: '', preco_centavos: null, mostrar_preco: true, fotos: [], variacoes: [], categoria_id: null, ordem: 0, destaque: false, promo_centavos: null, ...campos, atualizado_em: new Date().toISOString() })
+  else d.produtos.push({ id: 'p-' + id(), loja_id: lojaId, descricao: '', preco_centavos: null, mostrar_preco: true, fotos: [], variacoes: [], categoria_id: null, ordem: 0, destaque: false, promo_centavos: null, ...campos, sku: proximoSku(d.produtos.filter((p) => p.loja_id === lojaId).map((p) => p.sku)), atualizado_em: new Date().toISOString() })
   gravar(d)
 }
 export async function excluirProduto(pid) {

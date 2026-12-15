@@ -1,5 +1,6 @@
 // Regras do catálogo, sem tela e sem banco: preço, endereço da loja, WhatsApp, busca e mensagens.
 // Usado pelo painel do lojista e pela página pública do catálogo.
+import { combinaSku } from './sku.js'
 
 // texto sem acento e em minúsculas, para buscar e comparar ("Pão" acha "pao")
 export const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
@@ -126,7 +127,7 @@ export function filtrarProdutos(produtos, { busca = '', categoria = null } = {})
   const b = norm(busca)
   return produtos.filter((p) =>
     (!categoria || (categoria === 'sem' ? !p.categoria : p.categoria === categoria))
-    && (!b || norm(p.nome).includes(b) || norm(p.descricao).includes(b)))
+    && (!b || norm(p.nome).includes(b) || norm(p.descricao).includes(b) || combinaSku(p, busca)))
 }
 
 // ---------- resumo do catálogo (Início)

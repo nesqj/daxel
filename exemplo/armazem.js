@@ -1,5 +1,6 @@
 // Modo de exemplo: os "dados do banco" ficam guardados neste navegador (localStorage).
 // Começa com uma loja fictícia, com produtos e fotos desenhadas (nenhum dado real).
+import { proximoSku } from '../src/dominio/sku.js'
 const CHAVE = 'exemplo-banco-v2'
 
 function foto(texto, c1, c2) {
@@ -57,8 +58,8 @@ function inicial() {
 }
 
 export function ler() {
-  try { const d = JSON.parse(localStorage.getItem(CHAVE)); if (d) return d } catch { /* recomeça */ }
-  const d = inicial()
+  try { const d = JSON.parse(localStorage.getItem(CHAVE)); if (d) return darSkus(d) } catch { /* recomeça */ }
+  const d = darSkus(inicial())
   gravar(d)
   return d
 }
@@ -77,9 +78,17 @@ function numerosDeExemplo(produtos) {
   return linhas
 }
 
+// SKU dos produtos (como o gatilho do banco): quem não tem ganha o próximo número da loja, na ordem do catálogo
+export function darSkus(d) {
+  for (const p of [...(d.produtos || [])].sort((a, b) => (a.ordem || 0) - (b.ordem || 0) || String(a.nome).localeCompare(b.nome))) {
+    if (!p.sku) p.sku = proximoSku(d.produtos.filter((x) => x.loja_id === p.loja_id).map((x) => x.sku))
+  }
+  return d
+}
 export function gravar(d) {
   try { localStorage.setItem(CHAVE, JSON.stringify(d)) } catch { throw new Error('Sem espaço no navegador para guardar mais fotos no modo de exemplo.') }
 }
 export const LOJA_EXEMPLO = LOJA
 export const esperar = () => new Promise((r) => setTimeout(r, 120))
 export const fotoDoArmazem = (d, caminho) => (caminho ? d.arquivos[caminho] || d.arquivos[caminho.replace(/-p(\.[a-z]+)$/i, '$1')] || '' : '')
+

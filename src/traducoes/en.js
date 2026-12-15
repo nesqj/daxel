@@ -251,7 +251,7 @@ export default {
   'Use pelo menos {n} caracteres.': 'Use at least {n} characters.',
   // Produtos (no jeito do Brixa)
   'A–Z': 'A–Z',
-  'Buscar produto ou categoria...': 'Search product or category...',
+  'Buscar produto, categoria ou SKU...': 'Search product, category or SKU...',
   'Editar': 'Edit',
   'Mais recentes': 'Most recent',
   'Nada encontrado.': 'Nothing found.',

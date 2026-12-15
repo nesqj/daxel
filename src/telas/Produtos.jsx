@@ -72,7 +72,7 @@ export default function Produtos({ dados, executar, irPara, novo, semTitulo }) {
         : t('Os produtos que aparecem no seu catálogo. Em "Editar" você muda as fotos, o preço, a categoria ou a descrição. Produto que acabou de vez: exclua.')}</p>
 
       <div className="cb-busca">
-        <input className="busca" type="search" placeholder={t('Buscar produto ou categoria...')} value={busca} onChange={(e) => setBusca(e.target.value)} />
+        <input className="busca" type="search" placeholder={t('Buscar produto, categoria ou SKU...')} value={busca} onChange={(e) => setBusca(e.target.value)} />
         <div className="an-pilulas">
           {pilula('todos', 'Todos')}
           {(situacao === 'semfoto' || produtos.some((p) => !p.fotos.length)) && pilula('semfoto', 'Sem foto')}
@@ -104,7 +104,7 @@ export default function Produtos({ dados, executar, irPara, novo, semTitulo }) {
                 <span className="cb-avatar dx-cb-foto">{foto(p)}</span>
                 <span className="cb-quem">
                   <b className="quebra-linhas">{p.nome}</b>
-                  <small>{nomeCat(p)}{p.fotos.length ? ' · ' + t('{n} foto(s)', { n: p.fotos.length }) : ' · ' + t('sem foto')}{p.variacoes?.length ? ' · ' + p.variacoes.map((g) => g.nome).join(', ') : ''}{marcas(p)}</small>
+                  <small>{p.sku ? 'SKU ' + p.sku + ' · ' : ''}{nomeCat(p)}{p.fotos.length ? ' · ' + t('{n} foto(s)', { n: p.fotos.length }) : ' · ' + t('sem foto')}{p.variacoes?.length ? ' · ' + p.variacoes.map((g) => g.nome).join(', ') : ''}{marcas(p)}</small>
                 </span>
                 <span className="cb-valor">
                   <b>{preco(p) ?? <small className="dx-consulte">{t('Consulte')}</small>}</b>
@@ -127,7 +127,7 @@ export default function Produtos({ dados, executar, irPara, novo, semTitulo }) {
                   <td>
                     <span className="dx-td-produto">
                       <span className="cb-avatar dx-cb-foto">{foto(p)}</span>
-                      <span>{p.nome}<small className="sub-linha">{p.fotos.length ? t('{n} foto(s)', { n: p.fotos.length }) : t('sem foto')}{p.variacoes?.length ? ' · ' + p.variacoes.map((g) => g.nome).join(', ') : ''}{marcas(p)}</small></span>
+                      <span>{p.nome}<small className="sub-linha">{p.sku ? 'SKU ' + p.sku + ' · ' : ''}{p.fotos.length ? t('{n} foto(s)', { n: p.fotos.length }) : t('sem foto')}{p.variacoes?.length ? ' · ' + p.variacoes.map((g) => g.nome).join(', ') : ''}{marcas(p)}</small></span>
                     </span>
                   </td>
                   <td>{nomeCat(p)}</td>

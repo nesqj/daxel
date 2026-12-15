@@ -80,7 +80,7 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
 
   const nomeCategoria = dados.categorias.find((c) => c.id === form.categoria)?.nome
   const sub = produto
-    ? nomeCategoria || t('Sem categoria')
+    ? (nomeCategoria || t('Sem categoria')) + (produto.sku ? ' · SKU ' + produto.sku : '')
     : t('Fotos, preço e descrição aparecem no seu catálogo.')
 
   // folha de detalhes no padrão do Brixa: X redondo, nome grande, seções com título pequeno e Excluir discreto no rodapé
