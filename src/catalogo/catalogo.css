@@ -747,3 +747,9 @@ a { color: inherit }
 .cat-atalho.desenho:focus-visible { outline: 2px solid var(--loja); outline-offset: 2px; border-radius: 10px }
 @media (min-width: 960px) { .cat-atalho.desenho { width: 108px } .cat-atalho-desenho { height: 54px } .cat-atalho-desenho svg { width: 44px; height: 44px } }
 @media (prefers-reduced-motion: reduce) { .cat-atalho-desenho { transition: none } }
+/* tema claro: fotos em fundo cinza-claro, como nas lojas da Apple. O branco da foto (fundo de estúdio) se mistura ao cinza,
+   então a foto não aparece como um quadrado branco dentro do cartão. No escuro, nada muda. */
+:root[data-tema=claro] { --poco: #f5f5f7; --mistura-foto: multiply }
+@media (prefers-color-scheme: light) { :root:not([data-tema=escuro]):not([data-tema=claro]) { --poco: #f5f5f7; --mistura-foto: multiply } }
+.cat-foto img, .cat-trilho img, .cat-item-foto img, .cat-atalho-foto img, .cat-miniaturas img { mix-blend-mode: var(--mistura-foto, normal) }
+.cat-trilho, .cat-item-foto, .cat-atalho-foto, .cat-miniaturas button { isolation: isolate }
