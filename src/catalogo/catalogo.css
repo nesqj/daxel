@@ -991,32 +991,39 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 .cat-lojas { padding-top: 28px; padding-bottom: 8px }
 .cat-lojas-titulo { margin: 0 0 22px; font-family: var(--fonte-titulo); font-size: 40px; font-weight: 600; letter-spacing: -.009em; line-height: 1.1 }
 .cat-lojas-corpo { display: grid; gap: 20px }
-.cat-loja-cartao { display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 1px solid var(--bd); border-radius: 18px; background: var(--bg) }
+.cat-loja-cartao { display: flex; flex-direction: column; gap: 16px; padding: 24px; border: 1px solid var(--bd); border-radius: 18px; background: var(--bg) }
 .cat-loja-cartao h2 { margin: 0; font-family: var(--fonte-titulo); font-size: 21px; font-weight: 600; letter-spacing: .011em; line-height: 1.19; overflow-wrap: anywhere }
-.cat-loja-cartao dl { margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.45; letter-spacing: -.012em }
-.cat-loja-cartao dl div { display: block }
-.cat-loja-cartao dt { display: inline; font-weight: 600; color: var(--txt) }
-.cat-loja-cartao dd { display: inline; margin: 0 0 0 4px; color: var(--txt-2); white-space: pre-line; overflow-wrap: anywhere }
-.cat-loja-cartao dd a { color: #0066cc; text-decoration: none }
-.cat-loja-cartao dd a:hover { text-decoration: underline; text-underline-offset: 2px }
-:root[data-tema=escuro] .cat-loja-cartao dd a { color: #2997ff }
-@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-loja-cartao dd a { color: #2997ff } }
+.cat-loja-linhas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column }
+.cat-loja-linhas li { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--bd) }
+.cat-loja-linhas li:first-child { border-top: 0; padding-top: 4px }
+.cat-loja-ic { flex: none; width: 22px; color: var(--mut); padding-top: 1px }
+.cat-loja-ic svg { width: 22px; height: 22px; stroke-width: 1.5 }
+.cat-loja-linhas div { min-width: 0 }
+.cat-loja-linhas b { display: block; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--mut); margin-bottom: 2px }
+.cat-loja-linhas p { margin: 0; font-size: 15px; line-height: 1.45; letter-spacing: -.012em; color: var(--txt); white-space: pre-line; overflow-wrap: anywhere }
+.cat-loja-linhas a { color: #0066cc; text-decoration: none }
+.cat-loja-linhas a:hover { text-decoration: underline; text-underline-offset: 2px }
+:root[data-tema=escuro] .cat-loja-linhas a { color: #2997ff }
+@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-loja-linhas a { color: #2997ff } }
+.cat-loja-botoes { display: grid; gap: 10px; margin-top: 4px }
 .cat-loja-botao {
-  display: flex; align-items: center; justify-content: center; min-height: 46px; margin-top: 6px; padding: 0 20px;
+  display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px;
   border: 1px solid #0071e3; border-radius: 999px; color: #0071e3; font-size: 15px; text-decoration: none; transition: background .2s var(--suave), color .2s var(--suave)
 }
 :root[data-tema=escuro] .cat-loja-botao { border-color: #2997ff; color: #2997ff }
 @media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-loja-botao { border-color: #2997ff; color: #2997ff } }
 @media (hover: hover) { .cat-loja-botao:hover { background: #0071e3; border-color: #0071e3; color: #fff } }
 .cat-loja-botao:active { opacity: .7 }
+.cat-loja-botao.cheio { background: #0071e3; border-color: #0071e3; color: #fff; font-weight: 600 }
+@media (hover: hover) { .cat-loja-botao.cheio:hover { background: #0077ed; border-color: #0077ed } }
 .cat-lojas-mapa { border-radius: 18px; overflow: hidden; background: var(--poco); height: 340px }
 .cat-lojas-mapa iframe { display: block; width: 100%; height: 100%; border: 0 }
 @media (min-width: 900px) {
   .cat-lojas { padding-top: 48px }
   .cat-lojas-titulo { font-size: 48px; margin-bottom: 30px }
-  .cat-lojas-corpo { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 24px; align-items: start }
+  .cat-lojas-corpo { grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); gap: 24px; align-items: stretch }
   .cat-lojas-corpo.sem-mapa { grid-template-columns: minmax(0, 480px) }
-  .cat-lojas-mapa { height: 560px }
+  .cat-lojas-mapa { height: auto; min-height: 480px }
 }
 
 /* ---------- sacolinha no padrão Apple/iPlace: título grande com o total ("Sua sacolinha totaliza R$ …"),

@@ -8,7 +8,7 @@ import { definirIdioma, idioma, t } from './textos.js'
 import { useFolhaMovel } from '../componentes/useFolhaMovel.js'
 import IconeCategoria from '../componentes/IconeCategoria.jsx'
 import Assistencia from './Assistencia.jsx'
-import { aparencia, bannersCompletos, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
+import { aparencia, bannersCompletos, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, enderecoNoMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
 
 const chaveCache = (e) => 'daxel-cat-' + e
 const chaveSacola = (e) => 'daxel-sacola-' + e
@@ -840,25 +840,38 @@ function CompradosJuntos({ p, juntos, precoAgora, completo, onFaltaEscolher, onA
 function PaginaLojas({ loja, endereco }) {
   const whats = loja.whatsapp && linkWhatsapp(loja.whatsapp)
   const receber = [loja.entrega && (loja.entrega_info || t('Fazemos entrega.')), loja.retirada && t('Você também pode retirar o pedido.')].filter(Boolean).join(' ')
+  const noMapa = enderecoNoMapa(loja.endereco_loja, loja.whatsapp)
+  const rota = noMapa && `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(noMapa)}`
+  // cada informação numa linha, com ícone, título pequeno e o texto embaixo (como o cartão de loja da Apple)
+  const linhas = [
+    loja.endereco_loja && { id: 'end', icone: <IconeLocal />, titulo: t('Endereço'), texto: <a href={linkMapa(noMapa)} target="_blank" rel="noopener noreferrer">{loja.endereco_loja}</a> },
+    loja.horario && { id: 'hora', icone: <IconeRelogio />, titulo: t('Horário'), texto: loja.horario },
+    whats && { id: 'tel', icone: <IconeTelefone />, titulo: t('Telefone'), texto: <a href={whats} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer">{mostrarWhatsapp(loja.whatsapp)}</a> },
+    loja.instagram && { id: 'insta', icone: <IconeInstagram />, titulo: 'Instagram', texto: <a href={`https://instagram.com/${loja.instagram}`} target="_blank" rel="noopener noreferrer">@{loja.instagram}</a> },
+    receber && { id: 'receber', icone: <IconeCaminhao />, titulo: loja.entrega && loja.retirada ? t('Entrega e retirada') : loja.entrega ? t('Entrega') : t('Retirada no local'), texto: receber },
+    loja.pagamento && { id: 'pag', icone: <IconeCartao />, titulo: t('Pagamento'), texto: loja.pagamento },
+  ].filter(Boolean)
   return (
     <main className="cat-conteudo cat-lojas">
       <h1 className="cat-lojas-titulo">{t('Lojas')}</h1>
       <div className={'cat-lojas-corpo' + (loja.endereco_loja ? '' : ' sem-mapa')}>
         <article className="cat-loja-cartao">
           <h2>{loja.nome}</h2>
-          <dl>
-            {loja.endereco_loja && <div><dt>{t('Endereço')}:</dt><dd><a href={linkMapa(loja.endereco_loja)} target="_blank" rel="noopener noreferrer">{loja.endereco_loja}</a></dd></div>}
-            {whats && <div><dt>{t('Telefone')}:</dt><dd><a href={whats} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer">{mostrarWhatsapp(loja.whatsapp)}</a></dd></div>}
-            {loja.instagram && <div><dt>Instagram:</dt><dd><a href={`https://instagram.com/${loja.instagram}`} target="_blank" rel="noopener noreferrer">@{loja.instagram}</a></dd></div>}
-            {loja.horario && <div><dt>{t('Horário')}:</dt><dd>{loja.horario}</dd></div>}
-            {receber && <div><dt>{loja.entrega && loja.retirada ? t('Entrega e retirada') : loja.entrega ? t('Entrega') : t('Retirada no local')}:</dt><dd>{receber}</dd></div>}
-            {loja.pagamento && <div><dt>{t('Pagamento')}:</dt><dd>{loja.pagamento}</dd></div>}
-          </dl>
-          {whats && <a className="cat-loja-botao" href={whats} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer">{t('Falar no WhatsApp')}</a>}
+          <ul className="cat-loja-linhas">
+            {linhas.map((l) => (
+              <li key={l.id}><span className="cat-loja-ic" aria-hidden="true">{l.icone}</span><div><b>{l.titulo}</b><p>{l.texto}</p></div></li>
+            ))}
+          </ul>
+          {(rota || whats) && (
+            <div className="cat-loja-botoes">
+              {rota && <a className="cat-loja-botao cheio" href={rota} target="_blank" rel="noopener noreferrer">{t('Como chegar')}</a>}
+              {whats && <a className="cat-loja-botao" href={whats} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer">{t('Falar no WhatsApp')}</a>}
+            </div>
+          )}
         </article>
         {loja.endereco_loja && (
           <div className="cat-lojas-mapa">
-            <iframe title={t('Mapa da loja')} src={`https://www.google.com/maps?q=${encodeURIComponent(loja.endereco_loja)}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+            <iframe title={t('Mapa da loja')} src={`https://www.google.com/maps?q=${encodeURIComponent(noMapa)}&z=16&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
           </div>
         )}
       </div>
@@ -965,6 +978,9 @@ const Svg = ({ children, size = 20 }) => (
 )
 const IconeLoja = () => <Svg size={18}><path d="M4 9.5V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9.5" /><path d="M3 9.5L5 4h14l2 5.5a2.5 2.5 0 0 1-4.5 1.3 2.6 2.6 0 0 1-4.5 0 2.6 2.6 0 0 1-4.5 0A2.5 2.5 0 0 1 3 9.5z" /><path d="M10 20v-5h4v5" /></Svg>
 const IconeInfo = () => <Svg size={20}><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></Svg>
+const IconeLocal = () => <Svg><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></Svg>
+const IconeTelefone = () => <Svg><path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a1.5 1.5 0 0 1-1.5 1.5A16.5 16.5 0 0 1 3.5 5.5 1.5 1.5 0 0 1 5 4z" /></Svg>
+const IconeInstagram = () => <Svg><rect x="4" y="4" width="16" height="16" rx="4.5" /><circle cx="12" cy="12" r="3.6" /><circle cx="16.8" cy="7.2" r=".6" fill="currentColor" /></Svg>
 const IconeRelogio = () => <Svg><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Svg>
 const IconeCaixa = () => <Svg><path d="M3 7l9-4 9 4v10l-9 4-9-4z" /><path d="M3 7l9 4 9-4M12 11v10" /></Svg>
 const IconeCaminhao = () => <Svg><path d="M2 6h11v10H2zM13 9h4.5L21 12.5V16h-8" /><circle cx="6" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></Svg>

@@ -405,8 +405,8 @@ export default function Loja({ dados, executar, aoSalvar }) {
                   <textarea rows={2} maxLength={LIMITES_INFO.horario} placeholder={t('Ex: Seg a Sex: 9h às 18h. Sábado: 9h às 13h')} {...campo('horario')} />
                 </label>
                 <label>{t('Endereço')}
-                  <input maxLength={LIMITES_INFO.endereco_loja} placeholder={t('Ex: Rua das Flores, 123 - Centro')} {...campo('endereco_loja')} />
-                  <small className="pf-dica">{t('Se você só vende online, deixe vazio.')}</small>
+                  <input maxLength={LIMITES_INFO.endereco_loja} placeholder={t('Ex: Rua das Flores, 123 - Centro, Fortaleza - CE')} {...campo('endereco_loja')} />
+                  <small className="pf-dica">{t('Coloque a cidade e o estado para o mapa achar a loja. Se você só vende online, deixe vazio.')}</small>
                 </label>
               </Bloco>
             </>}

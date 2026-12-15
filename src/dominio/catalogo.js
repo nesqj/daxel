@@ -243,6 +243,21 @@ export const temInformacoes = (l = {}) => !!(l.horario || l.endereco_loja || l.e
 // link do mapa para o endereço (abre no Google Maps do cliente)
 export const linkMapa = (endereco) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(endereco)}`
 
+// endereço para o mapa: quando a loja escreveu só a rua (sem cidade nem estado), o mapa não acha e mostra o mundo todo;
+// então completa com o estado do DDD do WhatsApp (ex.: 85 → CE) e "Brasil"
+const UF_DO_DDD = { 1: 'SP', 21: 'RJ', 22: 'RJ', 24: 'RJ', 27: 'ES', 28: 'ES', 3: 'MG', 41: 'PR', 42: 'PR', 43: 'PR', 44: 'PR', 45: 'PR', 46: 'PR',
+  47: 'SC', 48: 'SC', 49: 'SC', 51: 'RS', 53: 'RS', 54: 'RS', 55: 'RS', 61: 'DF', 62: 'GO', 64: 'GO', 63: 'TO', 65: 'MT', 66: 'MT', 67: 'MS',
+  68: 'AC', 69: 'RO', 71: 'BA', 73: 'BA', 74: 'BA', 75: 'BA', 77: 'BA', 79: 'SE', 81: 'PE', 87: 'PE', 82: 'AL', 83: 'PB', 84: 'RN', 85: 'CE', 88: 'CE',
+  86: 'PI', 89: 'PI', 91: 'PA', 93: 'PA', 94: 'PA', 92: 'AM', 97: 'AM', 95: 'RR', 96: 'AP', 98: 'MA', 99: 'MA' }
+const UFS = /\b(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\b|brasil|brazil/i
+export function enderecoNoMapa(endereco, whatsapp) {
+  const e = String(endereco || '').trim()
+  if (!e || UFS.test(e)) return e
+  const ddd = String(whatsapp || '').match(/^55(\d{2})/)?.[1]
+  const uf = ddd && (UF_DO_DDD[ddd] || UF_DO_DDD[ddd[0]])
+  return uf ? `${e}, ${uf}, Brasil` : `${e}, Brasil`
+}
+
 // ---------- estatísticas
 // dados: { hoje: 'AAAA-MM-DD', dias: [{ dia, tipo, total }], produtos: [{ id, total }] } (vem do banco, já somado)
 // devolve os totais do período, os do período anterior (para comparar), as visitas dia a dia e os produtos mais vistos
