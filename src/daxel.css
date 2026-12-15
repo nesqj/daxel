@@ -549,3 +549,23 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 }
 /* dois campos lado a lado (Pix e parcelas) */
 .dx-dois { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+
+/* ---------- Categorias: categorias prontas (celular / roupas) e escolha do ícone */
+.dx-prontas {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 18px; margin-bottom: 14px;
+  background: var(--card); border: 1px solid var(--bd); border-radius: var(--raio-cartao)
+}
+.dx-prontas-txt { display: flex; flex-direction: column; gap: 4px; flex: 1 1 260px; min-width: 0 }
+.dx-prontas-txt b { font-size: 15px }
+.dx-prontas-txt small { color: var(--mut); font-size: 13px; line-height: 1.45 }
+.dx-prontas-botoes { display: flex; flex-wrap: wrap; gap: 8px }
+.dx-prontas-botoes button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: var(--raio); font-weight: 600 }
+.tela-registro .dx-cat-icone, .dx-cat-icone { border: none; padding: 0; cursor: pointer; color: var(--txt); min-height: 0; transition: box-shadow .15s, transform .12s ease-out }
+.dx-cat-icone:active { transform: scale(.94) }
+.dx-cat-icone.on { box-shadow: 0 0 0 2px var(--marca) }
+.dx-icones { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; padding: 2px 12px 14px; animation: dx-aba-entra .22s cubic-bezier(.32, .72, 0, 1) }
+.dx-icones button { height: 46px; min-height: 0; padding: 0; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--bd); background: var(--campo); color: var(--txt); cursor: pointer }
+.dx-icones button.on { border-color: var(--marca); box-shadow: 0 0 0 1px var(--marca) }
+@media (hover: hover) { .dx-icones button:not(.on):hover { border-color: var(--bd-forte) } }
+.dx-icones-auto { font-size: 13px; font-weight: 700; color: var(--mut) }
+@media (prefers-reduced-motion: reduce) { .dx-icones { animation: none } .dx-cat-icone { transition: none } }

@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { buscarCatalogo, configurado, registrar, urlFoto } from './dados.js'
 import { definirIdioma, idioma, t } from './textos.js'
 import { useFolhaMovel } from '../componentes/useFolhaMovel.js'
-import { aparencia, bannersDe, condicoesPreco, precoNoPix, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
+import IconeCategoria from '../componentes/IconeCategoria.jsx'
+import { aparencia, bannersDe, iconeDaCategoria, condicoesPreco, precoNoPix, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
 
 const chaveCache = (e) => 'daxel-cat-' + e
 const chaveSacola = (e) => 'daxel-sacola-' + e
@@ -224,7 +225,9 @@ function Vitrine({ cat, endereco }) {
   const banners = bannersDe(loja).map((c) => urlFoto(c)).filter(Boolean)
   const produtoAberto = aberto && porId.get(aberto)
   // foto de cada categoria: a do primeiro produto dela que tem foto
-  const capas = categorias.map((c) => ({ ...c, foto: produtos.find((p) => p.categoria === c.id && p.fotos[0])?.fotos[0] })).filter((c) => produtos.some((p) => p.categoria === c.id))
+  const capas = categorias.map((c) => ({ ...c, foto: produtos.find((p) => p.categoria === c.id && p.fotos[0])?.fotos[0], desenho: iconeDaCategoria(c) })).filter((c) => produtos.some((p) => p.categoria === c.id))
+  // com ícones (escolhidos ou pelo nome), a faixa mostra só desenhos de linha, como nas lojas da Apple; sem nenhum, mostra as fotos
+  const comIcones = capas.some((c) => c.desenho)
   // menu grande do computador: abre ao passar o mouse (ou tocar) em Produtos e fecha ao sair dele
   const [mega, setMega] = useState(false)
   const saida = useRef(null)
@@ -312,9 +315,11 @@ function Vitrine({ cat, endereco }) {
         {capas.length > 1 && (
           <nav className="cat-atalhos" aria-label={t('Categorias')}>
             {capas.map((c) => (
-              <button key={c.id} className={'cat-atalho' + (catEscolhida?.id === c.id && !busca.trim() ? ' on' : '')} aria-current={catEscolhida?.id === c.id && !busca.trim() ? 'page' : undefined}
+              <button key={c.id} className={'cat-atalho' + (comIcones ? ' desenho' : '') + (catEscolhida?.id === c.id && !busca.trim() ? ' on' : '')} aria-current={catEscolhida?.id === c.id && !busca.trim() ? 'page' : undefined}
                 onClick={() => { fecharBusca(); escolherCategoria(catEscolhida?.id === c.id ? null : c.id) }}>
-                <span className="cat-atalho-foto">{c.foto ? <img src={miniatura(c.foto)} alt="" loading="lazy" decoding="async" /> : <IconeSemFoto />}</span>
+                {comIcones
+                  ? <span className="cat-atalho-desenho"><IconeCategoria id={c.desenho || 'etiqueta'} tamanho={38} /></span>
+                  : <span className="cat-atalho-foto">{c.foto ? <img src={miniatura(c.foto)} alt="" loading="lazy" decoding="async" /> : <IconeSemFoto />}</span>}
                 <span className="cat-atalho-nome">{c.nome}</span>
               </button>
             ))}
@@ -880,13 +885,13 @@ const IconeArroba = () => <Svg size={18}><circle cx="12" cy="12" r="3.5" /><path
 const IconeSeta = () => <Svg size={14}><path d="M9 6l6 6-6 6" /></Svg>
 const IconeX = () => <Svg><path d="M6 6l12 12M18 6L6 18" /></Svg>
 const IconeFiltro = () => <Svg size={18}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></Svg>
-const IconeSacola = () => <Svg><path d="M5 8h14l-1.2 12H6.2z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></Svg>
+const IconeSacola = () => <Svg><path d="M5.5 8.5h13v10.2a2.3 2.3 0 0 1-2.3 2.3H7.8a2.3 2.3 0 0 1-2.3-2.3z" /><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" /></Svg>
 const IconeLixo = () => <Svg size={16}><path d="M4 7h16" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></Svg>
 const IconeSemFoto = () => <Svg size={28}><rect x="3" y="5" width="18" height="15" rx="2" /><circle cx="9" cy="10.5" r="1.8" /><path d="M21 16l-5-5-8 9" /></Svg>
 const IconeInsta = () => <Svg><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r=".6" fill="currentColor" /></Svg>
-const IconeLupa = () => <Svg><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></Svg>
+const IconeLupa = () => <Svg><circle cx="10.8" cy="10.8" r="6.3" /><path d="M19.5 19.5l-4.2-4.2" /></Svg>
 const IconeMenu = () => <Svg size={22}><path d="M4 7h16M4 12h16M4 17h16" /></Svg>
-const IconeSacolaMais = () => <Svg size={19}><path d="M5 8h14l-1.2 12H6.2z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /><path d="M12 11.5v5M9.5 14h5" /></Svg>
+const IconeSacolaMais = () => <Svg size={19}><path d="M5.5 8.5h13v10.2a2.3 2.3 0 0 1-2.3 2.3H7.8a2.3 2.3 0 0 1-2.3-2.3z" /><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" /><path d="M12 12v5M9.5 14.5h5" /></Svg>
 const IconeCerto = () => <Svg size={18}><path d="M5 12.5l4.5 4.5L19 7.5" /></Svg>
 const IconeCompartilhar = () => <Svg size={18}><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></Svg>
 const IconeWhats = () => (

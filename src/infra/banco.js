@@ -85,7 +85,7 @@ export const salvarPerfil = (userId, campos) =>
 export async function carregarLoja(lojaId) {
   const [loja, categorias, produtos] = await Promise.all([
     pedido(supabase.from('lojas').select('id, nome, slug, descricao, cor, whatsapp, instagram, idioma, logo, banners, tema, formato_foto, vitrine, aviso, horario, endereco_loja, entrega, retirada, entrega_info, pagamento, pix_desconto, parcelas, suspensa').eq('id', lojaId).single(), 'loja'),
-    pedido(supabase.from('categorias').select('id, nome, ordem').eq('loja_id', lojaId).order('ordem').order('nome'), 'categorias'),
+    pedido(supabase.from('categorias').select('id, nome, ordem, icone').eq('loja_id', lojaId).order('ordem').order('nome'), 'categorias'),
     pedido(supabase.from('produtos').select('id, categoria_id, nome, descricao, preco_centavos, mostrar_preco, promo_centavos, destaque, ordem, fotos, variacoes, atualizado_em').eq('loja_id', lojaId).order('ordem').order('nome'), 'produtos'),
   ])
   return { loja, categorias, produtos }
@@ -95,8 +95,8 @@ export const salvarLoja = (lojaId, campos) =>
   pedido(supabase.from('lojas').update(campos).eq('id', lojaId), 'salvar loja')
 
 // ---------- categorias
-export const criarCategoria = (lojaId, nome, ordem) =>
-  pedido(supabase.from('categorias').insert({ loja_id: lojaId, nome, ordem }), 'criar categoria')
+export const criarCategoria = (lojaId, nome, ordem, icone = null) =>
+  pedido(supabase.from('categorias').insert({ loja_id: lojaId, nome, ordem, icone }), 'criar categoria')
 export const mudarCategoria = (id, campos) =>
   pedido(supabase.from('categorias').update(campos).eq('id', id), 'mudar categoria')
 export const excluirCategoria = (id) =>

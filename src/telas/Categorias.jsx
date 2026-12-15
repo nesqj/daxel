@@ -1,14 +1,18 @@
 import { useState } from 'react'
 import { t } from '../i18n.js'
-import { criarCategoria, excluirCategoria, moverCategoria, renomearCategoria } from '../casos-de-uso/catalogo.js'
+import { criarCategoria, excluirCategoria, moverCategoria, mudarIconeCategoria, renomearCategoria, usarCategoriasProntas } from '../casos-de-uso/catalogo.js'
+import { ICONES_CATEGORIA, MODELOS_CATEGORIAS, iconeDaCategoria } from '../dominio/catalogo.js'
+import IconeCategoria from '../componentes/IconeCategoria.jsx'
 import { confirmar } from '../componentes/avisos-tela.jsx'
-import { IconeDescer, IconeEtiqueta, IconeSubir } from '../componentes/icones.jsx'
+import { IconeDescer, IconeSubir } from '../componentes/icones.jsx'
 
 // Categorias do catálogo no jeito do Brixa: criar, renomear (na própria linha), apagar e mudar a ordem em que aparecem para o cliente.
+// No topo, as categorias prontas de loja de celular ou de roupas (com ícones); tocar no ícone de uma categoria troca o desenho.
 export default function Categorias({ dados, executar, semTitulo }) {
   const [nome, setNome] = useState('')
   const [editando, setEditando] = useState(null) // { id, nome } enquanto renomeia
   const [ocupado, setOcupado] = useState(false)
+  const [escolhendoIcone, setEscolhendoIcone] = useState(null) // id da categoria com a lista de ícones aberta
   const quantos = (id) => dados.produtos.filter((p) => p.categoria_id === id).length
 
   async function criar(e) {
@@ -29,6 +33,23 @@ export default function Categorias({ dados, executar, semTitulo }) {
       : t('Excluir a categoria "{nome}"?', { nome: c.nome })
     if (await confirmar(texto, { botao: t('Excluir') })) executar(excluirCategoria(c), t('Categoria excluída.'))
   }
+  async function usarProntas(tipo) {
+    const caso = usarCategoriasProntas(dados, tipo)
+    const nomes = MODELOS_CATEGORIAS[tipo].map((m) => t(m.nome)).filter((n) => !dados.categorias.some((c) => c.nome.trim().toLowerCase() === n.toLowerCase()))
+    if (!nomes.length) {
+      setOcupado(true); await executar(caso, t('Essas categorias já estão na sua loja.')); setOcupado(false)
+      return
+    }
+    if (!(await confirmar(t('Criar {n} categorias: {nomes}?', { n: nomes.length, nomes: nomes.join(', ') }), { botao: t('Criar') }))) return
+    setOcupado(true)
+    await executar(caso, t('Categorias criadas.'))
+    setOcupado(false)
+  }
+  async function trocarIcone(c, icone) {
+    setEscolhendoIcone(null)
+    if ((c.icone || null) === icone) return
+    await executar(mudarIconeCategoria(c, icone), t('Ícone trocado.'))
+  }
   async function mover(c, direcao) {
     setOcupado(true)
     await executar(moverCategoria(dados, c, direcao))
@@ -40,6 +61,18 @@ export default function Categorias({ dados, executar, semTitulo }) {
       {!semTitulo && <h2>{t('Categorias')}</h2>}
       <div className="cat-pagina">
         <p className="texto-precos">{t('As categorias aparecem no topo do catálogo, nesta ordem. Categoria sem produto não aparece para o cliente.')}</p>
+        {/* categorias prontas: um toque cria as categorias mais comuns do tipo de loja, já com ícone */}
+        <div className="dx-prontas">
+          <div className="dx-prontas-txt">
+            <b>{t('Categorias prontas')}</b>
+            <small>{t('Escolha o tipo da sua loja e as categorias mais comuns são criadas, já com ícone. Depois é só renomear ou excluir o que não usar.')}</small>
+          </div>
+          <div className="dx-prontas-botoes">
+            <button type="button" className="sec" disabled={ocupado} onClick={() => usarProntas('celular')}><IconeCategoria id="celular" tamanho={20} /> {t('Loja de celular')}</button>
+            <button type="button" className="sec" disabled={ocupado} onClick={() => usarProntas('roupas')}><IconeCategoria id="camiseta" tamanho={20} /> {t('Loja de roupas')}</button>
+          </div>
+        </div>
+
         <form className="cat-nova" onSubmit={criar}>
           <input required maxLength={40} placeholder={t('Nome da nova categoria (ex: Camisetas)')} value={nome} onChange={(e) => setNome(e.target.value)} />
           <button type="submit" disabled={ocupado || !nome.trim()}>+ {t('Criar categoria')}</button>
@@ -64,7 +97,10 @@ export default function Categorias({ dados, executar, semTitulo }) {
                     ) : (
                       <>
                         <span className="cat-nome">
-                          <span className="cat-icone"><IconeEtiqueta /></span>
+                          <button type="button" className={'cat-icone dx-cat-icone' + (escolhendoIcone === c.id ? ' on' : '')} onClick={() => setEscolhendoIcone(escolhendoIcone === c.id ? null : c.id)}
+                            aria-label={t('Trocar ícone de {nome}', { nome: c.nome })} aria-expanded={escolhendoIcone === c.id} title={t('Trocar ícone')}>
+                            <IconeCategoria id={iconeDaCategoria(c) || 'etiqueta'} />
+                          </button>
                           <span className="cat-texto"><b>{c.nome}</b><small>{t('{n} produto(s)', { n: quantos(c.id) })}</small></span>
                         </span>
                         <span className="cat-acoes">
@@ -76,6 +112,18 @@ export default function Categorias({ dados, executar, semTitulo }) {
                       </>
                     )}
                   </div>
+                  {escolhendoIcone === c.id && (
+                    <div className="dx-icones" role="radiogroup" aria-label={t('Ícone de {nome}', { nome: c.nome })}>
+                      <button type="button" role="radio" aria-checked={!c.icone} className={!c.icone ? 'on' : ''} onClick={() => trocarIcone(c, null)} title={t('Automático (pelo nome)')}>
+                        <span className="dx-icones-auto">A</span>
+                      </button>
+                      {ICONES_CATEGORIA.map((id) => (
+                        <button key={id} type="button" role="radio" aria-checked={c.icone === id} className={c.icone === id ? 'on' : ''} onClick={() => trocarIcone(c, id)} aria-label={id}>
+                          <IconeCategoria id={id} />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )
             })}

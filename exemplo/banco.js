@@ -100,7 +100,7 @@ export async function salvarLoja(lojaId, campos) {
   gravar(d)
 }
 
-export async function criarCategoria(lojaId, nome, ordem) { await esperar(); const d = ler(); d.categorias.push({ id: 'cat-' + id(), loja_id: lojaId, nome, ordem }); auditar(d, lojaId, 'categoria.criada', nome); gravar(d) }
+export async function criarCategoria(lojaId, nome, ordem, icone = null) { await esperar(); const d = ler(); d.categorias.push({ id: 'cat-' + id(), loja_id: lojaId, nome, ordem, icone }); auditar(d, lojaId, 'categoria.criada', nome); gravar(d) }
 export async function mudarCategoria(cid, campos) {
   const d = ler(); const c0 = d.categorias.find((c) => c.id === cid)
   d.categorias = d.categorias.map((c) => (c.id === cid ? { ...c, ...campos } : c))

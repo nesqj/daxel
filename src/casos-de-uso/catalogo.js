@@ -3,7 +3,7 @@
 // As telas nunca falam com o banco direto: sempre passam por aqui.
 import { t } from '../i18n.js'
 import {
-  aparencia, informacoes, condicoesPreco, LIMITES_INFO, porOrdem, MAX_FOTOS, MAX_BANNERS, bannersDe, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, limparVariacoes, corValida, enderecoValido, fotoPequena, instagramValido, lerInstagram, lerPreco, lerWhatsapp, whatsappValido,
+  aparencia, informacoes, condicoesPreco, iconeValido, MODELOS_CATEGORIAS, LIMITES_INFO, porOrdem, MAX_FOTOS, MAX_BANNERS, bannersDe, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, limparVariacoes, corValida, enderecoValido, fotoPequena, instagramValido, lerInstagram, lerPreco, lerWhatsapp, whatsappValido,
 } from '../dominio/catalogo.js'
 
 const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2))
@@ -127,17 +127,37 @@ function conferirNomeCategoria(dados, nome, menos) {
   return null
 }
 
-export function criarCategoria(dados, nome) {
+export function criarCategoria(dados, nome, icone = null) {
   const erro = conferirNomeCategoria(dados, nome)
   if (erro) return { erro }
   const ordem = dados.categorias.reduce((m, c) => Math.max(m, c.ordem), 0) + 1
-  return { aplicar: (R) => R.criarCategoria(dados.loja.id, nome.trim(), ordem) }
+  return { aplicar: (R) => R.criarCategoria(dados.loja.id, nome.trim(), ordem, iconeValido(icone) ? icone : null) }
 }
 
 export function renomearCategoria(dados, categoria, nome) {
   const erro = conferirNomeCategoria(dados, nome, categoria.id)
   if (erro) return { erro }
   return { aplicar: (R) => R.mudarCategoria(categoria.id, { nome: nome.trim() }) }
+}
+
+// ícone da categoria na faixa do catálogo (null = escolher pelo nome)
+export const mudarIconeCategoria = (categoria, icone) => ({ aplicar: (R) => R.mudarCategoria(categoria.id, { icone: iconeValido(icone) ? icone : null }) })
+
+// categorias prontas (loja de celular ou de roupas): cria as que faltam, no fim da lista; as que já existem com o mesmo nome ganham o ícone
+export function usarCategoriasProntas(dados, tipo) {
+  const modelo = MODELOS_CATEGORIAS[tipo]
+  if (!modelo) return { erro: null }
+  const igual = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase()
+  const novas = modelo.filter((m) => !dados.categorias.some((c) => igual(c.nome, t(m.nome))))
+  const semIcone = dados.categorias.filter((c) => !c.icone).map((c) => ({ c, m: modelo.find((m) => igual(c.nome, t(m.nome))) })).filter((x) => x.m)
+  let ordem = dados.categorias.reduce((m, c) => Math.max(m, c.ordem), 0)
+  return {
+    novas: novas.length,
+    aplicar: async (R) => {
+      for (const m of novas) await R.criarCategoria(dados.loja.id, t(m.nome), ++ordem, m.icone)
+      for (const { c, m } of semIcone) await R.mudarCategoria(c.id, { icone: m.icone })
+    },
+  }
 }
 
 export const excluirCategoria = (categoria) => ({ aplicar: (R) => R.excluirCategoria(categoria.id) })

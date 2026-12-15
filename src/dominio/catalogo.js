@@ -256,3 +256,33 @@ export function resumirEstatisticas(dados, produtos, dias) {
 }
 // variação em % contra o período anterior (null quando não dá para comparar)
 export const variacao = (agora, antes) => (antes > 0 ? Math.round(((agora - antes) / antes) * 100) : null)
+
+// ---------- ícones das categorias e categorias prontas por tipo de loja
+export const ICONES_CATEGORIA = ['celular', 'android', 'tablet', 'notebook', 'relogio', 'fone', 'carregador',
+  'camiseta', 'camisa', 'calca', 'short', 'vestido', 'saia', 'jaqueta', 'tenis', 'bolsa', 'bone', 'oculos', 'etiqueta']
+export const iconeValido = (id) => ICONES_CATEGORIA.includes(id)
+export const MODELOS_CATEGORIAS = {
+  celular: [
+    { nome: 'iPhone', icone: 'celular' }, { nome: 'iPad', icone: 'tablet' }, { nome: 'Mac', icone: 'notebook' }, { nome: 'Apple Watch', icone: 'relogio' },
+    { nome: 'AirPods', icone: 'fone' }, { nome: 'Xiaomi', icone: 'android' }, { nome: 'Acessórios', icone: 'carregador' },
+  ],
+  roupas: [
+    { nome: 'Camisetas', icone: 'camiseta' }, { nome: 'Camisas', icone: 'camisa' }, { nome: 'Calças', icone: 'calca' }, { nome: 'Shorts e bermudas', icone: 'short' },
+    { nome: 'Vestidos', icone: 'vestido' }, { nome: 'Saias', icone: 'saia' }, { nome: 'Jaquetas e casacos', icone: 'jaqueta' }, { nome: 'Calçados', icone: 'tenis' },
+    { nome: 'Bolsas', icone: 'bolsa' }, { nome: 'Acessórios', icone: 'bone' },
+  ],
+}
+// categoria sem ícone escolhido: tenta adivinhar pelo nome ("iPhones" → celular, "Calças jeans" → calça). "Acessórios" fica sem (serve para os dois tipos).
+const PELO_NOME = [
+  [/^(iphone|celular|smartphone)/, 'celular'], [/^(xiaomi|redmi|poco|samsung|galaxy|motorola|moto|android|realme)/, 'android'], [/^(ipad|tablet)/, 'tablet'],
+  [/^(mac|macbook|notebook|laptop|computador)/, 'notebook'], [/(watch|relogio|smartwatch)/, 'relogio'], [/^(airpods?|fones?|headphone|earbud)/, 'fone'],
+  [/^(carregador|cabo|capinha|capa|pelicula)/, 'carregador'],
+  [/^(camiseta|blusa|t-?shirt|regata|cropped)/, 'camiseta'], [/^(camisa|polo)/, 'camisa'], [/^(calca|jeans|legging)/, 'calca'], [/^(short|bermuda)/, 'short'],
+  [/^(vestido|macacao)/, 'vestido'], [/^saia/, 'saia'], [/^(jaqueta|casaco|moletom|blazer|agasalho)/, 'jaqueta'],
+  [/^(calcado|tenis|sapato|sandalia|chinelo|bota)/, 'tenis'], [/^(bolsa|mochila|carteira)/, 'bolsa'], [/^(bone|chapeu|touca)/, 'bone'], [/^oculos/, 'oculos'],
+]
+export function iconeDaCategoria(c) {
+  if (iconeValido(c?.icone)) return c.icone
+  const n = (c?.nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+  return PELO_NOME.find(([r]) => r.test(n))?.[1] || null
+}

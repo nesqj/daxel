@@ -16,7 +16,7 @@ export async function buscarCatalogo(endereco) {
     loja: { nome: o.nome, slug: o.slug, descricao: o.descricao, cor: o.cor, whatsapp: o.whatsapp, instagram: o.instagram, idioma: o.idioma, logo: o.logo, banners: o.banners || (o.banner ? [o.banner] : []),
       tema: o.tema || 'auto', formato_foto: o.formato_foto || 'quadrada', vitrine: o.vitrine || 'grade', ...informacoes(o), ...condicoesPreco(o) },
     categorias: d.categorias.filter((c) => c.loja_id === o.id && produtos.some((p) => p.categoria_id === c.id))
-      .sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome)).map((c) => ({ id: c.id, nome: c.nome })),
+      .sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome)).map((c) => ({ id: c.id, nome: c.nome, icone: c.icone || null })),
     produtos: produtos.sort((a, b) => (a.ordem || 0) - (b.ordem || 0) || a.nome.localeCompare(b.nome)).map((p) => ({
       id: p.id, categoria: p.categoria_id, nome: p.nome, descricao: p.descricao,
       preco: p.mostrar_preco ? (p.promo_centavos ?? p.preco_centavos) : null,

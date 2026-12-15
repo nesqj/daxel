@@ -124,7 +124,7 @@ a { color: inherit }
   position: relative; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: none; background: none; color: var(--txt);
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: opacity .15s, transform .1s ease-out; text-decoration: none
 }
-.cat-icone svg { width: 22px; height: 22px; stroke-width: 1.6 }
+.cat-icone svg { width: 22px; height: 22px; stroke-width: 1.25 }
 .cat-icone:active { transform: scale(.9) }
 @media (hover: hover) { .cat-icone:hover { opacity: .6 } }
 .cat-icone .cat-qtd { position: absolute; top: 4px; right: 2px }
@@ -740,3 +740,10 @@ a { color: inherit }
 .cat-pd-condicoes { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 0; font-size: 14px; color: var(--mut) }
 .cat-pd-condicoes b { color: var(--txt); font-weight: 600 }
 .cat-total-pix { color: var(--txt) }
+/* faixa de categorias com desenhos de linha (ícones): sem caixa; na escolhida, o desenho e o nome ficam mais fortes */
+.cat-atalho-desenho { height: 46px; display: grid; place-items: end center; padding-bottom: 2px; transition: transform .12s ease-out }
+.cat-atalho.desenho { width: 84px; gap: 6px; padding-bottom: 4px }
+.cat-atalho.desenho:active .cat-atalho-desenho { transform: scale(.92) }
+.cat-atalho.desenho:focus-visible { outline: 2px solid var(--loja); outline-offset: 2px; border-radius: 10px }
+@media (min-width: 960px) { .cat-atalho.desenho { width: 108px } .cat-atalho-desenho { height: 54px } .cat-atalho-desenho svg { width: 44px; height: 44px } }
+@media (prefers-reduced-motion: reduce) { .cat-atalho-desenho { transition: none } }
