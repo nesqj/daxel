@@ -242,20 +242,6 @@ function Vitrine({ cat, endereco }) {
   const capas = categorias.map((c) => ({ ...c, foto: produtos.find((p) => p.categoria === c.id && p.fotos[0])?.fotos[0], desenho: iconeDaCategoria(c) }))
   // com ícones (escolhidos ou pelo nome), a faixa mostra só desenhos de linha, como nas lojas da Apple; sem nenhum, mostra as fotos
   const comIcones = capas.some((c) => c.desenho)
-  // menu grande do computador: abre ao passar o mouse (ou tocar) em Produtos e fecha ao sair dele
-  const [mega, setMega] = useState(false)
-  const saida = useRef(null)
-  const abrirMega = () => { clearTimeout(saida.current); setMega(true) }
-  const fecharMega = () => { clearTimeout(saida.current); setMega(false) }
-  const sairDoMenu = () => { clearTimeout(saida.current); saida.current = setTimeout(() => setMega(false), 180) }
-  const ficarNoMenu = () => clearTimeout(saida.current)
-  useEffect(() => {
-    if (!mega) return
-    const tecla = (e) => { if (e.key === 'Escape') setMega(false) }
-    window.addEventListener('keydown', tecla)
-    return () => window.removeEventListener('keydown', tecla)
-  }, [mega])
-  const colunas = categorias.map((c) => ({ ...c, lista: produtos.filter((p) => p.categoria === c.id) }))
   const nomeCategoria = (id) => categorias.find((c) => c.id === id)?.nome
 
   const cartao = (p) => (
@@ -271,12 +257,12 @@ function Vitrine({ cat, endereco }) {
       {/* cabeçalho fixo, no jeito das lojas grandes:
           celular: menu e marca à esquerda, busca e sacolinha à direita;
           computador: marca à esquerda, campo de busca no meio, informações e sacolinha à direita e, embaixo, as categorias */}
-      <div className="cat-fixo" onMouseLeave={sairDoMenu} onMouseEnter={ficarNoMenu}>
+      <div className="cat-fixo">
         <header className="cat-cab">
           <div className="cat-cab-in">
             <div className="cat-cab-esq">
               <button className="cat-icone cat-so-celular" onClick={() => setMenuAberto(true)} aria-label={t('Menu')} aria-expanded={menuAberto}><IconeMenu /></button>
-              <button className="cat-marca" onClick={() => { fecharMega(); fecharBusca(); escolherCategoria(null) }} aria-label={loja.nome}>
+              <button className="cat-marca" onClick={() => { fecharBusca(); escolherCategoria(null) }} aria-label={loja.nome}>
                 {/* com logo, aparece só a logo; sem logo, o nome (o nome continua no aria-label para quem usa leitor de tela) */}
                 {loja.logo && urlFoto(loja.logo)
                   ? <img className="cat-marca-logo" src={urlFoto(loja.logo)} alt="" />
@@ -287,13 +273,13 @@ function Vitrine({ cat, endereco }) {
               <label className="cat-procura cat-cab-busca">
                 <IconeLupa />
                 <input ref={campoBuscaPc} type="search" enterKeyHint="search" placeholder={t('Busca')} value={busca} aria-label={t('Buscar produtos...')}
-                  onChange={(e) => mudarBusca(e.target.value)} onFocus={fecharMega}
+                  onChange={(e) => mudarBusca(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Escape') { fecharBusca(); e.currentTarget.blur() } }} />
                 {busca && <button type="button" className="cat-procura-limpar" onClick={() => { fecharBusca(); campoBuscaPc.current?.focus() }} aria-label={t('Limpar busca')}><IconeX /></button>}
               </label>
             )}
             <div className="cat-cab-acoes">
-              {temInformacoes(loja) && <button className="cat-cab-info" onClick={() => { fecharMega(); abrirLojas() }}><IconeLoja /> {t('Informações da loja')}</button>}
+              {temInformacoes(loja) && <button className="cat-cab-info" onClick={() => { abrirLojas() }}><IconeLoja /> {t('Informações da loja')}</button>}
               <button className="cat-icone cat-so-celular" onClick={abrirBusca} aria-label={t('Buscar produtos...')}><IconeLupa /></button>
               <button className="cat-icone cat-icone-sacola" onClick={() => setSacolaAberta(true)} aria-label={t('Sua sacolinha') + (qtdNaSacola ? ` (${qtdNaSacola})` : '')}>
                 <IconeSacola />{qtdNaSacola > 0 && <span key={qtdNaSacola} className="cat-qtd">{qtdNaSacola}</span>}
@@ -301,39 +287,19 @@ function Vitrine({ cat, endereco }) {
             </div>
           </div>
           {/* computador: as categorias numa linha embaixo; "Todos os produtos" abre o menu grande com os produtos de cada uma */}
-          {(colunas.length > 0 || produtos.length > 0) && (
+          {(categorias.length > 0 || loja.whatsapp) && (
             <nav className="cat-menu-pc" aria-label={t('Categorias')}>
               <div className="cat-menu-pc-in">
-                {colunas.map((c) => (
+                {categorias.map((c) => (
                   <button key={c.id} className={catEscolhida?.id === c.id && !busca.trim() ? 'on' : ''} aria-current={catEscolhida?.id === c.id && !busca.trim() ? 'page' : undefined}
-                    onClick={() => { fecharMega(); fecharBusca(); escolherCategoria(c.id) }} onMouseEnter={fecharMega}>{c.nome}</button>
+                    onClick={() => { fecharBusca(); escolherCategoria(c.id) }}>{c.nome}</button>
                 ))}
-                {colunas.length > 0 && <i className="cat-menu-pc-traco" aria-hidden="true" />}
-                <button className={mega || (todos && !busca.trim()) ? 'on' : ''} aria-expanded={colunas.length ? mega : undefined} aria-controls={colunas.length ? 'cat-mega' : undefined}
-                  onClick={() => { fecharMega(); fecharBusca(); escolherCategoria('todos') }} onMouseEnter={colunas.length ? abrirMega : undefined} onFocus={colunas.length ? abrirMega : undefined}>{t('Todos os produtos')}</button>
                 {loja.whatsapp && <button className={paginaAssistencia && !busca.trim() ? 'on' : ''} aria-current={paginaAssistencia && !busca.trim() ? 'page' : undefined}
-                  onClick={() => { fecharMega(); fecharBusca(); abrirAssistencia() }} onMouseEnter={fecharMega}>{t('Assistência Técnica')}</button>}
+                  onClick={() => { fecharBusca(); abrirAssistencia() }}>{t('Assistência Técnica')}</button>}
               </div>
             </nav>
           )}
         </header>
-        {/* menu grande (computador): uma coluna por categoria, com os produtos dela */}
-        {mega && (
-          <div id="cat-mega" className="cat-mega" onKeyDown={(e) => { if (e.key === 'Escape') fecharMega() }}>
-            <div className="cat-mega-in">
-              {colunas.map((c) => (
-                <div key={c.id} className="cat-mega-col">
-                  <button className="cat-mega-titulo" onClick={() => { fecharMega(); escolherCategoria(c.id) }}>{c.nome}</button>
-                  <ul>
-                    <li><button onClick={() => { fecharMega(); escolherCategoria(c.id) }}>{t('Ver tudo')} ({c.lista.length})</button></li>
-                    {c.lista.slice(0, 6).map((p) => <li key={p.id}><button onClick={() => { fecharMega(); abrirProduto(p.id) }}>{p.nome}</button></li>)}
-                  </ul>
-                </div>
-              ))}
-            </div>
-            <div className="cat-mega-fim"><button className="cat-botao pequeno sec" onClick={() => { fecharMega(); escolherCategoria('todos') }}>{t('Ver todos os produtos')}</button></div>
-          </div>
-        )}
       </div>
 
       {/* página inicial: banner (foto de capa escolhida pela loja) */}

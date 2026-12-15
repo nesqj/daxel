@@ -489,32 +489,6 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
 }
 @media (prefers-contrast: more) and (prefers-color-scheme: light) { :root:not([data-tema=escuro]) { --bd: #8f959e; --bd-forte: #6b7079; --mut: #3d434c } }
 @media (prefers-contrast: more) { :root[data-tema=claro] { --bd: #8f959e; --bd-forte: #6b7079; --mut: #3d434c } }
-
-/* menu grande do computador: painel branco embaixo do cabeçalho, uma coluna por categoria */
-.cat-mega {
-  position: absolute; left: 0; right: 0; top: 100%; z-index: 9; background: var(--bg); border-top: 1px solid var(--bd); border-bottom: 1px solid var(--bd);
-  box-shadow: 0 18px 30px -20px #00000040; animation: cat-mega .22s cubic-bezier(.32, .72, 0, 1)
-}
-@keyframes cat-mega { from { opacity: 0; transform: translateY(-6px) } }
-.cat-mega-in {
-  width: 100%; max-width: calc(var(--largura) + var(--lado) * 2); margin: 0 auto; padding: 34px var(--lado) 40px;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 30px 40px; max-height: 70vh; overflow-y: auto
-}
-.cat-mega-col { min-width: 0 }
-.cat-mega-titulo {
-  display: block; max-width: 100%; padding: 0; margin-bottom: 14px; background: none; border: none; text-align: left; color: var(--txt);
-  font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap
-}
-.cat-mega ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px }
-.cat-mega li button {
-  max-width: 100%; padding: 0; background: none; border: none; text-align: left; color: var(--mut); font-size: 13.5px; line-height: 1.4;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .15s
-}
-@media (hover: hover) {
-  .cat-mega li button:hover, .cat-mega-titulo:hover { color: var(--txt); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px }
-}
-@media (max-width: 999px) { .cat-mega { display: none } }
-@media (prefers-reduced-motion: reduce) { .cat-mega { animation: cat-esmaece .15s ease } }
 /* ---------- topo da página de categoria e de busca */
 .cat-pagina-topo { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 34px 0 0; animation: cat-esmaece .25s ease }
 .cat-pagina-topo h2 { font-size: 30px; font-weight: 650; letter-spacing: -.025em; line-height: 1.1; overflow-wrap: anywhere; max-width: 720px }
@@ -546,7 +520,6 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
 .cat-menu-titulo { position: absolute; left: 60px; right: 60px; text-align: center; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .cat-menu-voltar svg { width: 22px; height: 22px }
 .cat-menu-todos { width: 100%; margin-top: 30px; font-weight: 600; letter-spacing: .04em }
-.cat-mega-fim { max-width: calc(var(--largura) + var(--lado) * 2); margin: -14px auto 0; padding: 0 var(--lado) 30px }
 
 /* ---------- vitrine no estilo das lojas da Apple: atalhos das categorias, busca com Filtrar e cartões com foto arredondada */
 .cat-atalhos {
@@ -724,7 +697,6 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
   .cat-menu-pc-in::-webkit-scrollbar { display: none }
   .cat-menu-pc button { font-size: 15px; font-weight: 500; letter-spacing: -.005em; text-transform: none; padding: 12px 0 }
   .cat-menu-pc button::after { bottom: 4px; height: 2px; border-radius: 1px }
-  .cat-menu-pc-traco { flex: none; width: 1px; height: 18px; background: var(--bd-forte) }
 }
 @media (min-width: 1000px) and (hover: hover) { .cat-cab-info:hover { background: var(--campo) } }
 @media (prefers-reduced-motion: reduce) { .cat-cab-info { transition: none } }
