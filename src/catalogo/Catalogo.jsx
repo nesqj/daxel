@@ -1010,7 +1010,6 @@ const IconeLocal = () => <Svg><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 
 const IconeCaixa = () => <Svg><path d="M3 7l9-4 9 4v10l-9 4-9-4z" /><path d="M3 7l9 4 9-4M12 11v10" /></Svg>
 const IconeCaminhao = () => <Svg><path d="M2 6h11v10H2zM13 9h4.5L21 12.5V16h-8" /><circle cx="6" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></Svg>
 const IconeCartao = () => <Svg><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h4" /></Svg>
-const IconeVoltar = () => <Svg size={18}><path d="M15 18l-6-6 6-6" /></Svg>
 const IconeCelular = () => <Svg size={18}><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M11 18h2" /></Svg>
 const IconeArroba = () => <Svg size={18}><circle cx="12" cy="12" r="3.5" /><path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.3 6.7" /></Svg>
 const IconeSetaBaixo = () => <Svg size={14}><path d="M6 9l6 6 6-6" /></Svg>
@@ -1084,13 +1083,6 @@ function Banners({ banners, nome, onAbrir }) {
             : <div key={b.foto} className="cat-banner-item" aria-hidden={escondido}>{foto}</div>
         })}
       </div>
-      {/* setas dos lados (só no computador; no celular o dedo arrasta): a do fim volta para o primeiro */}
-      {n > 1 && (
-        <>
-          <button type="button" className="cat-banner-seta anterior" aria-label={t('Banner anterior')} onClick={() => { mexeu(); irPara((atual - 1 + n) % n) }}><IconeVoltar /></button>
-          <button type="button" className="cat-banner-seta proxima" aria-label={t('Próximo banner')} onClick={() => { mexeu(); irPara((atual + 1) % n) }}><IconeVoltar /></button>
-        </>
-      )}
       {n > 1 && (
         <div className="cat-banner-pontos">
           <div className="cat-banner-pilula">

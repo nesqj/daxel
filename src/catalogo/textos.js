@@ -67,8 +67,6 @@ const EN = {
   'Ver todos os produtos': 'See all products',
   'carrossel': 'carousel',
   'Banner {n} de {total}': 'Banner {n} of {total}',
-  'Banner anterior': 'Previous banner',
-  'Próximo banner': 'Next banner',
   'Resultados para "{busca}"': 'Results for "{busca}"',
   '{n} item(ns)': '{n} item(s)',
   'Destaque': 'Featured',
