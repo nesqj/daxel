@@ -304,23 +304,6 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
 .cat-vazio-icone { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--campo); color: var(--mut); margin-bottom: 6px }
 
 /* ---------- rodapé em colunas */
-.cat-rodape { margin-top: 30px; border-top: 1px solid var(--bd); padding-bottom: 96px }
-.cat-rodape-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 20px; padding-top: 44px; padding-bottom: 40px }
-.cat-rodape-loja { grid-column: 1 / -1 }
-.cat-rodape-col h3 { font-size: 14px; font-weight: 600; color: var(--txt); margin-bottom: 16px; overflow-wrap: anywhere }
-.cat-rodape-loja p { margin: 0; color: var(--txt-2); font-size: 13px; line-height: 1.85; white-space: pre-line; max-width: 380px }
-.cat-rodape-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px }
-.cat-rodape-col li { font-size: 13px; color: var(--txt-2); line-height: 1.5 }
-.cat-rodape-col li span { display: flex; flex-direction: column; min-width: 0 }
-.cat-rodape-col li small { color: var(--mut); font-size: 12.5px; overflow-wrap: anywhere }
-.cat-rodape-col a, .cat-rodape-col li button { color: var(--txt-2); text-decoration: none; overflow-wrap: anywhere; background: none; border: none; padding: 0; text-align: left; font-size: 13px }
-.cat-rodape-col a:hover, .cat-rodape-col li button:hover { color: var(--txt); text-decoration: underline; text-underline-offset: 3px }
-.cat-rodape-redes { display: flex; gap: 4px; margin: 14px 0 0 -11px }
-.cat-rodape-redes .cat-icone svg { width: 20px; height: 20px }
-.cat-rodape-fim { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 20px; padding-bottom: 20px; border-top: 1px solid var(--bd); color: var(--mut); font-size: 12px }
-.cat-feito { color: var(--mut); text-decoration: none; font-size: 12px }
-.cat-feito b { color: var(--txt-2) }
-.cat-feito:hover b { color: var(--txt) }
 
 /* ---------- barra da sacolinha (no pé da tela, celular) */
 .cat-barra-sacola {
@@ -545,9 +528,6 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
   .cat-secao { margin-top: 64px }
   .cat-secao-topo { margin-bottom: 34px }
   .cat-secao-topo h2 { font-size: 24px }
-  .cat-rodape { padding-bottom: 40px }
-  .cat-rodape-in { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 40px; padding-top: 56px; padding-bottom: 48px }
-  .cat-rodape-loja { grid-column: auto }
   .cat-barra-sacola { left: auto; right: var(--lado); width: 360px; bottom: 24px }
 }
 @media (min-width: 1000px) {
@@ -926,13 +906,6 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 .cat-fatos { background: var(--rodape); width: 100%; max-width: none; padding-left: max(var(--lado), calc((100% - var(--largura)) / 2)); padding-right: max(var(--lado), calc((100% - var(--largura)) / 2)); border-top: none }
 .cat-fatos b { font-size: 14px; letter-spacing: -.016em }
 .cat-fatos small { font-size: 12px; color: var(--rodape-txt); letter-spacing: -.01em }
-.cat-rodape { background: var(--rodape); border-top: none }
-.cat-fatos + .cat-rodape .cat-rodape-in { border-top: 1px solid var(--bd) }
-.cat-rodape-col h3 { font-family: var(--fonte); font-size: 12px; font-weight: 600; letter-spacing: -.01em; color: var(--txt) }
-.cat-rodape-loja p, .cat-rodape-col li, .cat-rodape-col a, .cat-rodape-col li button { font-size: 12px; letter-spacing: -.01em; color: var(--rodape-txt); line-height: 1.33337 }
-.cat-rodape-col ul { gap: 8px }
-.cat-rodape-col li small { font-size: 12px }
-.cat-rodape-fim { font-size: 12px; color: var(--rodape-txt); border-top-color: var(--bd) }
 
 /* ---------- movimentos */
 /* ao rolar, cada seção, cartão e informação aparece subindo de leve (só onde o navegador sabe fazer) */
@@ -964,3 +937,53 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
   .cat-banner { aspect-ratio: auto; height: 407px; max-height: none; margin-bottom: 22px }
   .cat-banner-pontos { bottom: -17px }
 }
+
+/* ---------- rodapé no padrão Apple: cinza-claro, letras de 12 px, nota no alto, colunas de links,
+   "outras formas de comprar" e o copyright no pé. No celular as colunas viram uma lista que abre ao tocar. */
+.cat-rodape { background: var(--rodape); color: var(--rodape-txt); font-size: 12px; line-height: 1.33337; letter-spacing: -.01em; padding-bottom: calc(96px + env(safe-area-inset-bottom)) }
+.cat-rodape-in { max-width: calc(980px + var(--lado) * 2); padding-top: 17px; padding-bottom: 21px }
+.cat-fatos + .cat-rodape .cat-rodape-in { border-top: 1px solid var(--bd) }
+.cat-rodape a, .cat-rodape li button { color: var(--rodape-txt); text-decoration: none; background: none; border: none; padding: 0; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer }
+.cat-rodape-nota { margin: 0; padding: 17px 0 11px; border-bottom: 1px solid var(--bd); white-space: pre-line; overflow-wrap: anywhere }
+/* colunas */
+.cat-rodape-colunas { display: flex; flex-direction: column; padding-top: 8px }
+.cat-rodape-col h3 { margin: 0; font-family: var(--fonte); font-size: 12px; font-weight: 400; line-height: 1.33337 }
+.cat-rodape-col h3 button {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 0; background: none; border: none;
+  color: var(--txt); font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent
+}
+.cat-rodape-col h3 svg { width: 14px; height: 14px; color: var(--rodape-txt); transition: transform .3s var(--suave) }
+.cat-rodape-col + .cat-rodape-col { border-top: 1px solid var(--bd) }
+.cat-rodape-col:last-child { border-bottom: 1px solid var(--bd) }
+.cat-rodape-col ul { list-style: none; margin: 0; padding: 0 0 12px 14px; display: none; flex-direction: column; gap: 10px }
+.cat-rodape-col.aberta ul { display: flex; animation: cat-esmaece .3s var(--suave) }
+.cat-rodape-col.aberta h3 svg { transform: rotate(180deg) }
+.cat-rodape-col li { overflow-wrap: anywhere }
+@media (hover: hover) { .cat-rodape a:hover, .cat-rodape li button:hover { color: var(--txt); text-decoration: underline; text-underline-offset: 2px } }
+/* outras formas de comprar e pé */
+.cat-rodape-comprar { margin: 0; padding-top: 16px; overflow-wrap: anywhere }
+.cat-rodape-comprar a { color: var(--loja); text-decoration: underline; text-underline-offset: 2px }
+.cat-rodape-fim { display: flex; flex-direction: column; gap: 8px; max-width: none; margin: 0; padding: 16px 0 0; border: none; color: var(--rodape-txt) }
+.cat-rodape-fim p { margin: 0 }
+.cat-rodape-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; row-gap: 6px }
+.cat-rodape-links li { display: flex; align-items: center }
+.cat-rodape-links li + li::before { content: ''; width: 1px; height: 12px; margin: 0 9px; background: var(--bd-forte) }
+.cat-rodape-links a, .cat-rodape-links button { color: var(--txt-2) !important }
+.cat-feito { color: var(--rodape-txt) !important; font-size: 12px }
+.cat-feito b { color: var(--txt); font-weight: 600 }
+/* computador: colunas lado a lado, sempre abertas, título em negrito e sem setinha */
+@media (min-width: 834px) {
+  .cat-rodape { padding-bottom: 0 }
+  .cat-rodape-colunas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 30px; padding-top: 20px }
+  .cat-rodape-col, .cat-rodape-col + .cat-rodape-col, .cat-rodape-col:last-child { border: none }
+  .cat-rodape-col h3 button { padding: 0; margin-bottom: 10px; font-weight: 600; cursor: default; pointer-events: none }
+  .cat-rodape-col h3 svg { display: none }
+  .cat-rodape-col ul, .cat-rodape-col.aberta ul { display: flex; padding: 0; gap: 10px; animation: none }
+  .cat-rodape-comprar { margin-top: 34px; padding-top: 0 }
+  .cat-rodape-fim { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px 30px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--bd) }
+  .cat-rodape-fim .cat-rodape-links { grid-column: 1 / 2; grid-row: 2 }
+  .cat-rodape-fim .cat-feito { grid-column: 3; grid-row: 1 }
+}
+@media (prefers-reduced-motion: reduce) { .cat-rodape-col h3 svg { transition: none } .cat-rodape-col.aberta ul { animation: none } }
+/* a faixa de entrega/retirada/atendimento fica com a mesma largura do rodapé (980 px, como na Apple) */
+.cat-fatos { padding-left: max(var(--lado), calc((100% - 980px) / 2)); padding-right: max(var(--lado), calc((100% - 980px) / 2)) }

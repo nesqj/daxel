@@ -508,54 +508,69 @@ function Cartao({ p, naSacola, podeComprar, onAbrir, onAdicionar }) {
 }
 
 // rodapé em colunas: a loja, navegar pelas categorias, como comprar e contato
+// Rodapé no jeito do rodapé da Apple: a descrição da loja em letras pequenas no alto, as colunas de links
+// (no celular viram uma lista que abre ao tocar, com a setinha), outras formas de comprar e, no pé, o copyright
 function Rodape({ loja, endereco, fatos, categorias, onCategoria, onInfo }) {
   const ano = new Date().getFullYear()
-  const ir = (id) => { onCategoria(id) }
+  const whats = loja.whatsapp && linkWhatsapp(loja.whatsapp)
+  const insta = loja.instagram && `https://instagram.com/${loja.instagram}`
   return (
     <footer className="cat-rodape">
       <div className="cat-rodape-in">
-        <div className="cat-rodape-col cat-rodape-loja">
-          <h3>{loja.nome}</h3>
-          {loja.descricao && <p>{loja.descricao}</p>}
-        </div>
-        {categorias.length > 0 && (
-          <div className="cat-rodape-col">
-            <h3>{t('Categorias')}</h3>
-            <ul>
-              <li><button onClick={() => ir(null)}>{t('Início')}</button></li>
-              {categorias.map((c) => <li key={c.id}><button onClick={() => ir(c.id)}>{c.nome}</button></li>)}
-            </ul>
-          </div>
-        )}
-        {fatos.length > 0 && (
-          <div className="cat-rodape-col">
-            <h3>{t('Como comprar')}</h3>
-            <ul>
-              {fatos.map((f) => <li key={f.id}><span>{f.titulo}{f.texto && <small>{f.texto}</small>}</span></li>)}
+        {loja.descricao && <p className="cat-rodape-nota">{loja.descricao}</p>}
+        <nav className="cat-rodape-colunas" aria-label={t('Mapa do catálogo')}>
+          {categorias.length > 0 && (
+            <ColunaRodape titulo={t('Categorias')}>
+              <li><button onClick={() => onCategoria(null)}>{t('Início')}</button></li>
+              {categorias.map((c) => <li key={c.id}><button onClick={() => onCategoria(c.id)}>{c.nome}</button></li>)}
+              <li><button onClick={() => onCategoria('todos')}>{t('Todos os produtos')}</button></li>
+            </ColunaRodape>
+          )}
+          {fatos.length > 0 && (
+            <ColunaRodape titulo={t('Como comprar')}>
+              {fatos.map((f) => <li key={f.id}><button onClick={onInfo}>{f.titulo}</button></li>)}
               <li><button onClick={onInfo}>{t('Ver todas as informações')}</button></li>
-            </ul>
-          </div>
+            </ColunaRodape>
+          )}
+          {(whats || insta || loja.endereco_loja) && (
+            <ColunaRodape titulo={t('Contato')}>
+              {whats && <li><a href={whats} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}
+              {insta && <li><a href={insta} target="_blank" rel="noopener noreferrer">Instagram</a></li>}
+              {loja.endereco_loja && <li><a href={linkMapa(loja.endereco_loja)} target="_blank" rel="noopener noreferrer">{t('Como chegar')}</a></li>}
+            </ColunaRodape>
+          )}
+        </nav>
+        {(whats || loja.endereco_loja) && (
+          <p className="cat-rodape-comprar">
+            {t('Outras formas de comprar:')}{' '}
+            {whats && <><a href={whats} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer">{t('fale com a loja no WhatsApp')}</a>{loja.endereco_loja ? ' ' + t('ou visite a loja em') + ' ' : '.'}</>}
+            {!whats && loja.endereco_loja && t('visite a loja em') + ' '}
+            {loja.endereco_loja && <a href={linkMapa(loja.endereco_loja)} target="_blank" rel="noopener noreferrer">{loja.endereco_loja}</a>}
+            {loja.endereco_loja && '.'}
+          </p>
         )}
-        {(loja.whatsapp || loja.instagram || loja.endereco_loja) && (
-          <div className="cat-rodape-col">
-            <h3>{t('Contato')}</h3>
-            <ul>
-              {loja.whatsapp && <li><a href={linkWhatsapp(loja.whatsapp)} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}
-              {loja.instagram && <li><a href={`https://instagram.com/${loja.instagram}`} target="_blank" rel="noopener noreferrer">@{loja.instagram}</a></li>}
-              {loja.endereco_loja && <li><a href={linkMapa(loja.endereco_loja)} target="_blank" rel="noopener noreferrer">{loja.endereco_loja}</a></li>}
-            </ul>
-            <div className="cat-rodape-redes">
-              {loja.whatsapp && <a className="cat-icone" href={linkWhatsapp(loja.whatsapp)} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><IconeWhats /></a>}
-              {loja.instagram && <a className="cat-icone" href={`https://instagram.com/${loja.instagram}`} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><IconeInsta /></a>}
-            </div>
-          </div>
-        )}
-      </div>
-      <div className="cat-rodape-fim">
-        <span>© {ano} {loja.nome}</span>
-        <a className="cat-feito" href="/">{t('Catálogo feito com')} <b>Daxel</b></a>
+        <div className="cat-rodape-fim">
+          <p>{t('Copyright © {ano} {loja}. Todos os direitos reservados.', { ano, loja: loja.nome })}</p>
+          <ul className="cat-rodape-links">
+            <li><button onClick={onInfo}>{t('Informações da loja')}</button></li>
+            {whats && <li><a href={whats} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}
+            {insta && <li><a href={insta} target="_blank" rel="noopener noreferrer">@{loja.instagram}</a></li>}
+          </ul>
+          <a className="cat-feito" href="/">{t('Catálogo feito com')} <b>Daxel</b></a>
+        </div>
       </div>
     </footer>
+  )
+}
+
+// coluna do rodapé: no computador fica sempre aberta; no celular, o título abre e fecha a lista (como na Apple)
+function ColunaRodape({ titulo, children }) {
+  const [aberta, setAberta] = useState(false)
+  return (
+    <div className={'cat-rodape-col' + (aberta ? ' aberta' : '')}>
+      <h3><button type="button" aria-expanded={aberta} onClick={() => setAberta((a) => !a)}>{titulo}<IconeSetaBaixo /></button></h3>
+      <ul>{children}</ul>
+    </div>
   )
 }
 
@@ -943,6 +958,7 @@ const IconeCartao = () => <Svg><rect x="3" y="5.5" width="18" height="13" rx="2"
 const IconeVoltar = () => <Svg size={18}><path d="M15 18l-6-6 6-6" /></Svg>
 const IconeCelular = () => <Svg size={18}><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M11 18h2" /></Svg>
 const IconeArroba = () => <Svg size={18}><circle cx="12" cy="12" r="3.5" /><path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.3 6.7" /></Svg>
+const IconeSetaBaixo = () => <Svg size={14}><path d="M6 9l6 6 6-6" /></Svg>
 const IconeSeta = () => <Svg size={14}><path d="M9 6l6 6-6 6" /></Svg>
 const IconeX = () => <Svg><path d="M6 6l12 12M18 6L6 18" /></Svg>
 const IconeFiltro = () => <Svg size={18}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></Svg>
