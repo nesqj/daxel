@@ -1033,3 +1033,12 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
   .cat-juntos-lista { gap: 24px }
   .cat-juntos-item, .cat-juntos-item + .cat-juntos-item { padding: 0; border: none }
 }
+
+/* "Você também pode gostar": mesmo jeito dos cartões de produto da página inicial (padrão Apple):
+   foto num quadro de cantos arredondados, nome em negrito, preço embaixo */
+.cat-rel { flex-basis: 156px; gap: 10px }
+.cat-rel .cat-foto { border-radius: 16px; transition: transform .4s var(--suave) }
+.cat-rel .cat-nome { font-family: var(--fonte-titulo); font-size: 15px; font-weight: 600; letter-spacing: -.016em; line-height: 1.25 }
+.cat-rel .cat-preco { margin-top: -6px; font-size: 14px; font-weight: 400; color: var(--txt-2); letter-spacing: -.01em }
+.cat-rel .cat-preco:has(.cat-antigo) { color: var(--oferta) }
+@media (min-width: 900px) { .cat-rel { flex-basis: calc((100% - 60px) / 5); min-width: 150px } }
