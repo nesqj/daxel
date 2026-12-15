@@ -61,7 +61,6 @@ const EN = {
   'Pagamento': 'Payment',
   'Atendimento': 'Opening hours',
   'Categorias': 'Categories',
-  'Início': 'Home',
   'Volte em breve para ver as novidades.': 'Come back soon to see what is new.',
   'Tente outra palavra ou veja todas as categorias.': 'Try another word or browse all categories.',
   'Ver todos os produtos': 'See all products',

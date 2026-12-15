@@ -525,7 +525,6 @@ function Rodape({ loja, endereco, fatos, categorias, onCategoria, onInfo }) {
         <nav className="cat-rodape-colunas" aria-label={t('Mapa do catálogo')}>
           {categorias.length > 0 && (
             <ColunaRodape titulo={t('Categorias')}>
-              <li><button onClick={() => onCategoria(null)}>{t('Início')}</button></li>
               {categorias.map((c) => <li key={c.id}><button onClick={() => onCategoria(c.id)}>{c.nome}</button></li>)}
               <li><button onClick={() => onCategoria('todos')}>{t('Todos os produtos')}</button></li>
             </ColunaRodape>
