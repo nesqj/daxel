@@ -1031,3 +1031,11 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 .cat-juntos { padding: 0 20px }
 .cat-juntos + .cat-pd-rel { margin-top: 44px }
 @media (min-width: 900px) { .cat-juntos { grid-column: 1 / -1; padding: 0 24px } }
+/* no celular a pílula é menor, como na iPlace: 25 px de altura, bolinhas de 8 px a cada 22 px, no meio da borda */
+@media (max-width: 767px) {
+  .cat-banner { margin-bottom: 20px }
+  .cat-banner-pontos, .cat-banner .cat-banner-pontos { bottom: -12.5px }
+  .cat-banner-pilula, .cat-banner .cat-banner-pilula { height: 25px; padding: 0 26px }
+  .cat-banner-pontos button, .cat-banner .cat-banner-pontos button { width: 22px; height: 25px }
+  .cat-banner-pontos i { width: 8px; height: 8px }
+}
