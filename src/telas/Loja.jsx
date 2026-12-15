@@ -105,7 +105,6 @@ export default function Loja({ dados, executar, aoSalvar }) {
           <input ref={refArquivo} type="file" accept="image/*" hidden onChange={escolherLogo} />
           <b className="mc-nome">{form.nome.trim() || t('Sua loja')}</b>
           <small className="mc-email">{linkDoCatalogo(l.slug).replace(/^https?:\/\//, '')}</small>
-          {logoNaTela && <button type="button" className="link pequeno bad" onClick={() => { setLogo(null); setPrevia('') }}>{t('Tirar logo')}</button>}
         </div>
 
         <Grupo id="link" titulo={t('Link do catálogo')} resumo={'/' + form.slug + (enderecoOk ? '' : ' · ' + t('precisa de ajuste'))} {...grupo}>
