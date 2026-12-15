@@ -350,7 +350,7 @@ function Vitrine({ cat, endereco }) {
           </nav>
         )}
         {produtos.length > 0 && (
-          <div className="cat-ferramentas">
+          <div className={'cat-ferramentas' + (inicio ? ' no-inicio' : '')}>
             <label className="cat-procura cat-so-celular">
               <IconeLupa />
               <input ref={campoBusca} type="search" enterKeyHint="search" placeholder={t('Buscar')} value={busca} onChange={(e) => setBusca(e.target.value)} aria-label={t('Buscar produtos...')}

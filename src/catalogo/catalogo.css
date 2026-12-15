@@ -1098,3 +1098,12 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 .cat-sacola .cat-link:hover { color: var(--bad); text-decoration: underline }
 :root[data-tema=escuro] :is(.cat-sacola-continuar, .cat-item-remover) { color: #2997ff }
 @media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) :is(.cat-sacola-continuar, .cat-item-remover) { color: #2997ff } }
+/* computador: a busca já fica no topo, então na página inicial não sobra um "Filtrar" sozinho no meio
+   (como na Apple, a vitrine vai direto aos produtos); nas categorias e em "Todos", o Filtrar fica
+   discreto no canto direito, alinhado com a grade de produtos */
+@media (min-width: 1000px) {
+  .cat-ferramentas.no-inicio { display: none }
+  .cat-ferramentas { justify-content: flex-end; max-width: none; margin: 18px 0 0 }
+  .cat-ferramentas + .cat-secao, .cat-ferramentas + .cat-vazio { margin-top: 0 }
+}
+@media (min-width: 1000px) { .cat-ferramentas.no-inicio + .cat-secao { margin-top: 48px } }
