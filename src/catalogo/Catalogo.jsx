@@ -108,7 +108,6 @@ function Vitrine({ cat, endereco }) {
   const [categoria, setCategoria] = useState(() => new URLSearchParams(window.location.search).get('c'))
   const [aberto, setAberto] = useState(() => new URLSearchParams(window.location.search).get('p'))
   const [sacolaAberta, setSacolaAberta] = useState(false)
-  const [infoAberta, setInfoAberta] = useState(false) // "Informações da loja"
   const [ordem, setOrdem] = useState('loja') // ordem dos produtos na página de categoria e na busca
   const [menuAberto, setMenuAberto] = useState(false) // menu do celular (categorias e contato)
   const [sacola, setSacola] = useState(() => (ler(chaveSacola(endereco)) || []))
@@ -214,9 +213,11 @@ function Vitrine({ cat, endereco }) {
   // categoria do endereço que não existe mais (link antigo): mostra tudo
   // ?c=todos: página com todos os produtos (sem separar por categoria)
   const todos = categoria === 'todos'
+  const paginaLojas = categoria === 'lojas' // página "Lojas" (como o localizador de lojas da iPlace)
+  const abrirLojas = () => escolherCategoria('lojas')
   const catEscolhida = categoria && !todos && categorias.find((c) => c.id === categoria)
   const filtrados = filtrarProdutos(produtos, { busca, categoria: catEscolhida && !busca.trim() ? categoria : null }) // a busca procura na loja toda
-  const inicio = !busca.trim() && !catEscolhida && !todos // página inicial da loja (com a apresentação e os destaques)
+  const inicio = !busca.trim() && !catEscolhida && !todos && !paginaLojas // página inicial da loja (com a apresentação e os destaques)
   const agrupar = inicio && categorias.length > 0
   // Destaques (escolhidos pelo lojista) vêm primeiro, na página inicial; continuam também na categoria deles
   const destaques = agrupar ? filtrados.filter((p) => p.destaque) : []
@@ -289,7 +290,7 @@ function Vitrine({ cat, endereco }) {
               </label>
             )}
             <div className="cat-cab-acoes">
-              {temInformacoes(loja) && <button className="cat-cab-info" onClick={() => { fecharMega(); setInfoAberta(true) }}><IconeLoja /> {t('Informações da loja')}</button>}
+              {temInformacoes(loja) && <button className="cat-cab-info" onClick={() => { fecharMega(); abrirLojas() }}><IconeLoja /> {t('Informações da loja')}</button>}
               <button className="cat-icone cat-so-celular" onClick={abrirBusca} aria-label={t('Buscar produtos...')}><IconeLupa /></button>
               <button className="cat-icone cat-icone-sacola" onClick={() => setSacolaAberta(true)} aria-label={t('Sua sacolinha') + (qtdNaSacola ? ` (${qtdNaSacola})` : '')}>
                 <IconeSacola />{qtdNaSacola > 0 && <span key={qtdNaSacola} className="cat-qtd">{qtdNaSacola}</span>}
@@ -333,6 +334,7 @@ function Vitrine({ cat, endereco }) {
       {/* página inicial: banner (foto de capa escolhida pela loja) */}
       {inicio && banners.length > 0 && <Banners banners={banners} nome={loja.nome} onAbrir={abrirLinkBanner} />}
 
+      {paginaLojas && !busca.trim() ? <PaginaLojas loja={loja} endereco={endereco} /> : (
       <main className="cat-conteudo">
         {capas.length > 0 && (
           <nav className="cat-atalhos" aria-label={t('Categorias')}>
@@ -405,8 +407,9 @@ function Vitrine({ cat, endereco }) {
           </section>
         ))}
       </main>
+      )}
 
-      <Rodape loja={loja} endereco={endereco} fatos={fatos} categorias={categorias} onCategoria={escolherCategoria} onInfo={() => setInfoAberta(true)} />
+      <Rodape loja={loja} endereco={endereco} fatos={fatos} categorias={categorias} onCategoria={escolherCategoria} onInfo={() => abrirLojas()} />
 
       {/* sacolinha com itens: barra no pé da tela com a quantidade e o total */}
       {qtdNaSacola > 0 && !sacolaAberta && !produtoAberto && (
@@ -425,8 +428,7 @@ function Vitrine({ cat, endereco }) {
           onVerSacola={() => { fecharProduto(); setSacolaAberta(true) }} />
       )}
       {menuAberto && <Menu loja={loja} endereco={endereco} categorias={categorias} atual={todos ? 'todos' : catEscolhida ? categoria : null}
-        onEscolher={(id) => { setMenuAberto(false); escolherCategoria(id) }} onInfo={() => { setMenuAberto(false); setInfoAberta(true) }} onFechar={() => setMenuAberto(false)} />}
-      {infoAberta && <InfoLoja loja={loja} endereco={endereco} onFechar={() => setInfoAberta(false)} />}
+        onEscolher={(id) => { setMenuAberto(false); escolherCategoria(id) }} onInfo={() => { setMenuAberto(false); abrirLojas() }} onFechar={() => setMenuAberto(false)} />}
       {sacolaAberta && <Sacola itens={itens} loja={loja} endereco={endereco} mudarQtd={mudarQtd} esvaziar={() => setSacola([])} onFechar={() => setSacolaAberta(false)} />}
     </>
   )
@@ -869,24 +871,34 @@ function CompradosJuntos({ p, juntos, precoAgora, completo, onFaltaEscolher, onA
 }
 
 // Informações da loja: horário, endereço (com mapa), entrega/retirada e pagamento
-function InfoLoja({ loja, endereco, onFechar }) {
+// Página "Lojas", no jeito do localizador de lojas da iPlace: título grande, o cartão da loja (nome, endereço,
+// telefone, horário, entrega e pagamento, com os links) e, do lado (embaixo no celular), o mapa do endereço
+function PaginaLojas({ loja, endereco }) {
+  const whats = loja.whatsapp && linkWhatsapp(loja.whatsapp)
+  const receber = [loja.entrega && (loja.entrega_info || t('Fazemos entrega.')), loja.retirada && t('Você também pode retirar o pedido.')].filter(Boolean).join(' ')
   return (
-    <Folha rotulo={t('Informações da loja')} onFechar={onFechar} classe="cat-info">
-      <div className="cat-info-topo"><span><h2>{loja.nome}</h2><small>{t('Informações da loja')}</small></span></div>
-      <div className="cat-info-lista">
-        {loja.horario && <div className="cat-info-item"><IconeRelogio /><span><b>{t('Horário de atendimento')}</b><p>{loja.horario}</p></span></div>}
+    <main className="cat-conteudo cat-lojas">
+      <h1 className="cat-lojas-titulo">{t('Lojas')}</h1>
+      <div className={'cat-lojas-corpo' + (loja.endereco_loja ? '' : ' sem-mapa')}>
+        <article className="cat-loja-cartao">
+          <h2>{loja.nome}</h2>
+          <dl>
+            {loja.endereco_loja && <div><dt>{t('Endereço')}:</dt><dd><a href={linkMapa(loja.endereco_loja)} target="_blank" rel="noopener noreferrer">{loja.endereco_loja}</a></dd></div>}
+            {whats && <div><dt>{t('Telefone')}:</dt><dd><a href={whats} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer">{mostrarWhatsapp(loja.whatsapp)}</a></dd></div>}
+            {loja.instagram && <div><dt>Instagram:</dt><dd><a href={`https://instagram.com/${loja.instagram}`} target="_blank" rel="noopener noreferrer">@{loja.instagram}</a></dd></div>}
+            {loja.horario && <div><dt>{t('Horário')}:</dt><dd>{loja.horario}</dd></div>}
+            {receber && <div><dt>{loja.entrega && loja.retirada ? t('Entrega e retirada') : loja.entrega ? t('Entrega') : t('Retirada no local')}:</dt><dd>{receber}</dd></div>}
+            {loja.pagamento && <div><dt>{t('Pagamento')}:</dt><dd>{loja.pagamento}</dd></div>}
+          </dl>
+          {whats && <a className="cat-loja-botao" href={whats} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer">{t('Falar no WhatsApp')}</a>}
+        </article>
         {loja.endereco_loja && (
-          <div className="cat-info-item"><IconeLocal /><span><b>{t('Endereço')}</b><p>{loja.endereco_loja}</p>
-            <a href={linkMapa(loja.endereco_loja)} target="_blank" rel="noopener noreferrer">{t('Ver no mapa')} <IconeSeta /></a></span></div>
+          <div className="cat-lojas-mapa">
+            <iframe title={t('Mapa da loja')} src={`https://www.google.com/maps?q=${encodeURIComponent(loja.endereco_loja)}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+          </div>
         )}
-        {(loja.entrega || loja.retirada) && (
-          <div className="cat-info-item"><IconeCaixa /><span><b>{loja.entrega && loja.retirada ? t('Entrega e retirada') : loja.entrega ? t('Entrega') : t('Retirada no local')}</b>
-            <p>{[loja.entrega && (loja.entrega_info || t('Fazemos entrega.')), loja.retirada && t('Você também pode retirar o pedido.')].filter(Boolean).join(' ')}</p></span></div>
-        )}
-        {loja.pagamento && <div className="cat-info-item"><IconeCartao /><span><b>{t('Formas de pagamento')}</b><p>{loja.pagamento}</p></span></div>}
       </div>
-      {loja.whatsapp && <a className="cat-botao whats" href={linkWhatsapp(loja.whatsapp)} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer"><IconeWhats /> {t('Falar no WhatsApp')}</a>}
-    </Folha>
+    </main>
   )
 }
 
@@ -985,7 +997,6 @@ const Svg = ({ children, size = 20 }) => (
 const IconeLoja = () => <Svg size={18}><path d="M4 9.5V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9.5" /><path d="M3 9.5L5 4h14l2 5.5a2.5 2.5 0 0 1-4.5 1.3 2.6 2.6 0 0 1-4.5 0 2.6 2.6 0 0 1-4.5 0A2.5 2.5 0 0 1 3 9.5z" /><path d="M10 20v-5h4v5" /></Svg>
 const IconeInfo = () => <Svg size={20}><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></Svg>
 const IconeRelogio = () => <Svg><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Svg>
-const IconeLocal = () => <Svg><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></Svg>
 const IconeCaixa = () => <Svg><path d="M3 7l9-4 9 4v10l-9 4-9-4z" /><path d="M3 7l9 4 9-4M12 11v10" /></Svg>
 const IconeCaminhao = () => <Svg><path d="M2 6h11v10H2zM13 9h4.5L21 12.5V16h-8" /><circle cx="6" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></Svg>
 const IconeCartao = () => <Svg><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h4" /></Svg>
