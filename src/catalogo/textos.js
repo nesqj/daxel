@@ -52,7 +52,10 @@ const EN = {
   'Receber': 'Receive by',
   'Endereço para entrega': 'Delivery address',
   'Como quer receber?': 'How do you want to receive it?',
-  'No WhatsApp, é só completar o endereço de entrega.': 'On WhatsApp, just fill in the delivery address.',
+  'Receber em casa': 'Home delivery',
+  'Retirar na loja': 'Pick up in store',
+  'Você passa o endereço no WhatsApp.': 'You send your address on WhatsApp.',
+  'Combine o horário pelo WhatsApp.': 'Arrange a time on WhatsApp.',
   'Escolha entrega ou retirada': 'Choose delivery or pickup',
   // loja virtual (novo visual)
   'A partir de': 'From',

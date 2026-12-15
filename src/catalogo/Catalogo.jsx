@@ -1014,16 +1014,21 @@ function Sacola({ itens, loja, endereco, mudarQtd, esvaziar, onFechar }) {
           {modos.length > 0 && (
             <div key={falta} className={'cat-var cat-receber' + (falta && !receber ? ' falta' : '')}>
               <span className="cat-var-nome">{t('Como quer receber?')}</span>
-              <div className="cat-var-ops" role="radiogroup" aria-label={t('Como quer receber?')}>
+              {/* cartões de opção no jeito do checkout da Apple: ícone, título, explicação e a bolinha de marcar */}
+              <div className="cat-receber-ops" role="radiogroup" aria-label={t('Como quer receber?')}>
                 {modos.map((m) => (
-                  <button key={m} role="radio" aria-checked={receber === m} className={receber === m ? 'on' : ''} onClick={() => setReceber(m)}>
-                    {m === 'entrega' ? t('Entrega') : t('Retirada no local')}
+                  <button key={m} type="button" role="radio" aria-checked={receber === m} className={receber === m ? 'on' : ''} onClick={() => setReceber(m)}>
+                    <span className="cat-receber-ic" aria-hidden="true">{m === 'entrega' ? <IconeCaminhao /> : <IconeLoja />}</span>
+                    <span className="cat-receber-txt">
+                      <b>{m === 'entrega' ? t('Receber em casa') : t('Retirar na loja')}</b>
+                      <small>{m === 'entrega'
+                        ? [loja.entrega_info, t('Você passa o endereço no WhatsApp.')].filter(Boolean).join(' ')
+                        : loja.endereco_loja || t('Combine o horário pelo WhatsApp.')}</small>
+                    </span>
+                    <span className="cat-receber-marca" aria-hidden="true" />
                   </button>
                 ))}
               </div>
-              {receber === 'entrega' && loja.entrega_info && <small className="cat-receber-info">{loja.entrega_info}</small>}
-              {receber === 'entrega' && <small className="cat-receber-info">{t('No WhatsApp, é só completar o endereço de entrega.')}</small>}
-              {receber === 'retirada' && loja.endereco_loja && <small className="cat-receber-info">{loja.endereco_loja}</small>}
             </div>
           )}
           <div className="cat-total">

@@ -400,7 +400,7 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
 .cat-var-ops button.on small { color: var(--bg); opacity: .75 }
 /* esqueceu de escolher: o grupo treme de leve e fica com borda vermelha */
 .cat-var.falta .cat-var-ops button { border-color: color-mix(in srgb, var(--bad) 60%, var(--bd-forte)) }
-.cat-var.falta .cat-var-ops { animation: cat-treme .32s ease }
+.cat-var.falta .cat-var-ops, .cat-receber.falta .cat-receber-ops { animation: cat-treme .32s ease }
 @keyframes cat-treme { 20% { transform: translateX(-5px) } 40% { transform: translateX(5px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(2px) } }
 
 
@@ -428,7 +428,19 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
 .cat-qtd-botoes b { min-width: 24px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums }
 .cat-sacola-fim { margin-top: 6px; padding: 4px 22px 0; border-top: 1px solid var(--bd) }
 .cat-receber { margin-top: 18px }
-.cat-receber-info { display: block; color: var(--mut); font-size: 13px; margin-top: 8px; line-height: 1.45 }
+.cat-receber-ops { display: grid; gap: 10px; margin-top: 10px }
+.cat-receber-ops button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; text-align: left; font: inherit; color: var(--txt);
+  background: var(--card); border: 1px solid var(--bd-forte); border-radius: 12px; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease }
+@media (hover: hover) { .cat-receber-ops button:hover { border-color: var(--mut) } }
+.cat-receber-ops button.on { border-color: var(--loja); box-shadow: inset 0 0 0 1px var(--loja) }
+.cat-receber-ic { flex: none; display: grid; place-items: center; width: 28px; color: var(--txt) }
+.cat-receber-ic svg { width: 26px; height: 26px; stroke-width: 1.4 }
+.cat-receber-txt { flex: 1; min-width: 0; display: grid; gap: 2px }
+.cat-receber-txt b { font-size: 15px; font-weight: 600 }
+.cat-receber-txt small { font-size: 13px; line-height: 1.4; color: var(--mut); overflow-wrap: anywhere }
+.cat-receber-marca { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--bd-forte); transition: border .15s ease }
+.cat-receber-ops button.on .cat-receber-marca { border: 6px solid var(--loja) }
+.cat-receber.falta .cat-receber-ops button { border-color: color-mix(in srgb, var(--bad) 60%, var(--bd-forte)) }
 .cat-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 20px; font-size: 15px; color: var(--mut) }
 .cat-total b { font-size: 20px; font-weight: 600; color: var(--txt); letter-spacing: -.015em; font-variant-numeric: tabular-nums }
 .cat-sacola .cat-obs { text-align: right; margin-top: 2px }
@@ -466,7 +478,7 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
 .cat-botao, .cat-icone, .cat-menu-pc button, .cat-menu-lista button, .cat-qtd-botoes button, .cat-fechar, .cat-mais, .cat-var-ops button { -webkit-tap-highlight-color: transparent; touch-action: manipulation }
 @media (prefers-reduced-motion: reduce) {
   .cat-folha, .cat-fundo.lado .cat-folha, .cat-menu-painel { animation: cat-esmaece .2s ease !important }
-  .cat-qtd, .cat-mais-n, .cat-var.falta .cat-var-ops { animation: none !important }
+  .cat-qtd, .cat-mais-n, .cat-var.falta .cat-var-ops, .cat-receber.falta .cat-receber-ops { animation: none !important }
   .cat-foto img, .cat-menu-pc button::after, .cat-pontos button { transition: none !important }
   .cat-card:hover .cat-foto img, .cat-rel:hover .cat-foto img { transform: none !important }
   .cat-botao:active, .cat-icone:active, .cat-mais:active, .cat-card-abrir:active .cat-foto, .cat-var-ops button:active, .cat-qtd-botoes button:active, .cat-fechar:active { transform: none !important }
