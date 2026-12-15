@@ -4,6 +4,7 @@ import App from './App.jsx'
 import { AvisosNaTela } from './componentes/avisos-tela.jsx'
 import './index.css'
 import './daxel.css'
+import './painel-shopify.css'
 import { ligarPilulas } from './componentes/pilulas.js'
 
 ligarPilulas() // filtros e abas: a marca da opção escolhida desliza

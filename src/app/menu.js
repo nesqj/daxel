@@ -8,7 +8,7 @@ const GRUPOS = [
     nome: '',
     itens: [
       { id: 'inicio', nome: 'Início', icone: IconeInicio },
-      { id: 'produtos', nome: 'Catálogo', icone: IconeCaixaProduto, tambem: ['categorias'] },
+      { id: 'produtos', nome: 'Catálogo', icone: IconeCaixaProduto, tambem: ['categorias'], sub: [{ id: 'produtos', nome: 'Produtos' }, { id: 'categorias', nome: 'Categorias' }] },
       { id: 'divulgar', nome: 'Divulgar', icone: IconeCompartilhar },
     ],
   },

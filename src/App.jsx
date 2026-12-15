@@ -12,6 +12,7 @@ import { telaDeEntrada } from './app/TelasDeEntrada.jsx'
 import { gruposDoMenu, itemDaTela, itemDoAdmin } from './app/menu.js'
 import MenuLateral from './app/MenuLateral.jsx'
 import BarraTopo from './app/BarraTopo.jsx'
+import BarraLoja from './app/BarraLoja.jsx'
 import BarraBaixo from './app/BarraBaixo.jsx'
 import { useMenuArrastavel } from './app/useMenuArrastavel.js'
 import PuxarAtualizar from './app/PuxarAtualizar.jsx'
@@ -81,6 +82,13 @@ export default function App() {
     setContaAberta(true)
     window.scrollTo(0, 0)
   }
+  // busca da barra do alto: abre Produtos já filtrado pelo texto
+  const [buscas, setBuscas] = useState(0)
+  function buscarProduto(texto) {
+    try { sessionStorage.setItem('produtos-busca', texto) } catch { /* sem acesso */ }
+    irPara('produtos')
+    setBuscas((n) => n + 1)
+  }
   function criarProduto() {
     irPara('produtos')
     setNovoProduto((n) => n + 1)
@@ -89,7 +97,9 @@ export default function App() {
   const noAdmin = modo === 'admin'
   const grupos = gruposDoMenu(noAdmin)
   const itemAtual = itemDaTela(aba)
-  const titulo = noAdmin ? t(itemDoAdmin(telaAdmin)?.nome || 'Dashboard') : itemAtual ? t(itemAtual.nome) : FORA_DO_MENU[aba] ? t(FORA_DO_MENU[aba]) : ''
+  // Catálogo: o título é a parte aberta (Produtos ou Categorias), como na Shopify
+  const titulo = noAdmin ? t(itemDoAdmin(telaAdmin)?.nome || 'Dashboard') : aba === 'produtos' ? t('Produtos') : aba === 'categorias' ? t('Categorias')
+    : itemAtual ? t(itemAtual.nome) : FORA_DO_MENU[aba] ? t(FORA_DO_MENU[aba]) : ''
   const nomeUsuario = perfil?.nome || sessao?.usuario?.nome || sessao?.usuario?.email || ''
 
   // puxar para atualizar (celular): se há versão nova do app publicada, recarrega na mesma tela; senão, busca os dados de novo
@@ -115,6 +125,10 @@ export default function App() {
   }
   return (
     <div className={'layout' + (recolhida ? ' recolhida' : '') + (menuAberto ? ' menu-aberto' : '') + (noAdmin ? '' : ' modo-loja') + (!noAdmin ? ' sem-topo-celular' : '')}>
+      {!noAdmin && (
+        <BarraLoja nomeDaLoja={dados?.loja?.nome || loja?.nome || ''} perfil={perfil} nomeUsuario={nomeUsuario} escuro={temaAtivo === 'dark'}
+          alternarTema={alternarTema} abrirConta={abrirConta} buscar={buscarProduto} />
+      )}
       <MenuLateral noAdmin={noAdmin} grupos={grupos} atual={noAdmin ? telaAdmin : aba} aoEscolher={noAdmin ? irParaAdmin : irPara}
         fechados={fechados} setFechados={setFechados} recolhida={recolhida} setRecolhida={setRecolhida}
         nomeDaLoja={dados?.loja?.nome || loja?.nome || ''} sair={conta.sairDoSistema}
@@ -135,7 +149,7 @@ export default function App() {
           {!noAdmin && aba === 'inicio' && <Inicio {...comum} nome={nomeUsuario} perfil={perfil} abrirConta={abrirConta} novoProduto={criarProduto} />}
           {/* Catálogo: Produtos e Categorias na mesma aba, com as abinhas no topo (ficam montadas: a marca desliza) */}
           {!noAdmin && (aba === 'produtos' || aba === 'categorias') && (
-            <div className="dx-cat-cabeca">
+            <div className="dx-cat-cabeca so-celular-bloco">
               <h2>{t('Catálogo')}</h2>
               <div className="abas" role="tablist">
                 {[['produtos', 'Produtos'], ['categorias', 'Categorias']].map(([id, nome]) => (
@@ -144,7 +158,7 @@ export default function App() {
               </div>
             </div>
           )}
-          {!noAdmin && aba === 'produtos' && <Produtos {...comum} novo={novoProduto} semTitulo />}
+          {!noAdmin && aba === 'produtos' && <Produtos key={buscas} {...comum} novo={novoProduto} semTitulo />}
           {!noAdmin && aba === 'categorias' && <Categorias {...comum} semTitulo />}
           {!noAdmin && aba === 'divulgar' && <Divulgar {...comum} />}
           {!noAdmin && aba === 'loja' && <Loja {...comum} aoSalvar={conta.atualizarLojas} />}

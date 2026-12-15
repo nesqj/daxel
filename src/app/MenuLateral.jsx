@@ -5,12 +5,25 @@ import { logoDoSistema, logoProprio, nomeDoSistema } from '../marca.js'
 import { IconeRecolher, IconeSair, IconeSeta, IconeVoltar } from '../componentes/icones.jsx'
 import LogoDx from '../componentes/LogoDx.jsx'
 
-function Item({ id, nome, icone: Icone, tambem, atual, aoEscolher }) {
+// item aberto com partes (Catálogo: Produtos e Categorias): as partes aparecem embaixo, como no menu da Shopify
+function Item({ id, nome, icone: Icone, tambem, sub, atual, aoEscolher }) {
+  const aberto = atual === id || tambem?.includes(atual)
   return (
-    <button className={'item' + (atual === id || tambem?.includes(atual) ? ' ativo' : '')} onClick={() => aoEscolher(id)} title={t(nome)}>
-      <Icone />
-      <span className="rotulo">{t(nome)}</span>
-    </button>
+    <>
+      <button className={'item' + (aberto ? ' ativo' : '') + (aberto && sub ? ' com-sub' : '')} onClick={() => aoEscolher(id)} title={t(nome)} aria-current={aberto && !sub ? 'page' : undefined}>
+        <Icone />
+        <span className="rotulo">{t(nome)}</span>
+      </button>
+      {aberto && sub && (
+        <div className="sub-itens">
+          {sub.map((s) => (
+            <button key={s.id} className={'sub-item' + (atual === s.id ? ' ativo' : '')} onClick={() => aoEscolher(s.id)} aria-current={atual === s.id ? 'page' : undefined}>
+              <span className="rotulo">{t(s.nome)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </>
   )
 }
 

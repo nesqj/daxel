@@ -1014,4 +1014,5 @@ export default {
   'Ver a loja': 'View store',
   'Prévia da loja': 'Store preview',
   'Voltar a editar': 'Back to editing',
+  'Pesquisar produtos': 'Search products',
 }

@@ -1,0 +1,170 @@
+/* ==========================================================================
+   Painel do lojista no jeito do painel da Shopify:
+   barra escura no alto (logo, busca e a loja), menu cinza à esquerda com o item aberto em destaque,
+   páginas com título grande e o botão principal ao lado, cartões com cantos de 12px e tabelas compactas.
+   Vale nos dois temas (claro, como a Shopify; escuro, nos mesmos tons). O Editor de Minha loja tem o próprio visual.
+   ========================================================================== */
+:root {
+  --sp-topo: #1a1a1a;
+  --sp-topo-campo: #303030;
+  --sp-topo-txt: #e3e3e3;
+  --sp-topo-mut: #b5b5b5;
+  --sp-lateral: #1c1c1c;
+  --sp-item-hover: #2a2a2a;
+  --sp-item-ativo: #333333;
+  --sp-icone: #a8a8a8;
+  --sp-pri: #e3e3e3;
+  --sp-pri-txt: #1a1a1a;
+  --sp-cabeca: #2a2a2a;
+  --sp-linha-hover: #2a2a2a;
+  --sp-aba-on: #3a3a3a;
+  --sp-foco: #4b8ef5;
+  --sp-sombra: 0 1px 0 rgba(0, 0, 0, .35);
+}
+:root[data-theme="light"] {
+  --bg: #f1f1f1;
+  --card: #ffffff;
+  --campo: #f7f7f7;
+  --bd: #e3e3e3;
+  --bd-forte: #c9c9c9;
+  --txt: #303030;
+  --mut: #616161;
+  --placeholder: #8a8a8a;
+  --hover: #f7f7f7;
+  --sp-topo: #1a1a1a;
+  --sp-lateral: #ebebeb;
+  --sp-item-hover: #f1f1f1;
+  --sp-item-ativo: #fafafa;
+  --sp-icone: #4a4a4a;
+  --sp-pri: #303030;
+  --sp-pri-txt: #ffffff;
+  --sp-cabeca: #f7f7f7;
+  --sp-linha-hover: #f7f7f7;
+  --sp-aba-on: #e3e3e3;
+  --sp-foco: #005bd3;
+  --sp-sombra: 0 1px 0 rgba(26, 26, 26, .07), inset 0 -1px 0 rgba(0, 0, 0, .08);
+}
+/* botão principal escuro (no tema escuro, claro), como na Shopify */
+.layout.modo-loja { --pri: var(--sp-pri); --pri-txt: var(--sp-pri-txt); --raio-cartao: 12px }
+.layout.modo-loja input:focus, .layout.modo-loja select:focus, .layout.modo-loja textarea:focus { border-color: var(--sp-foco); box-shadow: 0 0 0 1px var(--sp-foco) }
+.layout.modo-loja .avatar-letra { background: var(--marca); color: #fff }
+
+/* ---------- barra escura do alto */
+.sp-topo { color: var(--sp-topo-txt) }
+@media (min-width: 768px) {
+  .layout.modo-loja { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: 56px auto; align-items: start; font-size: 13px }
+  .layout.modo-loja .sp-topo {
+    grid-column: 1 / -1; position: sticky; top: 0; z-index: 30; height: 56px; display: grid; grid-template-columns: 228px minmax(0, 1fr) 228px;
+    align-items: center; gap: 12px; padding: 0 10px 0 18px; background: var(--sp-topo)
+  }
+  .layout.modo-loja .lateral { grid-row: 2; position: sticky; top: 56px; height: calc(100vh - 56px); width: 240px !important; border-right: 0; background: var(--sp-lateral) }
+  .layout.modo-loja .lateral .topo { display: none }
+  .layout.modo-loja .conteudo { grid-row: 2; min-height: calc(100vh - 56px) }
+}
+.sp-topo-logo { display: flex; align-items: center; min-width: 0 }
+.sp-topo-logo .logo-bx { height: 26px; color: #fff }
+.sp-topo-logo .logo-img { width: 30px; height: 30px }
+form.sp-busca { position: relative; justify-self: center; width: min(560px, 100%); display: flex; align-items: center; flex-wrap: nowrap; gap: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none }
+.sp-busca svg { position: absolute; left: 11px; color: var(--sp-topo-mut); pointer-events: none }
+.layout.modo-loja .sp-busca input {
+  width: 100%; height: 36px; min-height: 0; padding: 0 64px 0 34px; border-radius: 10px; border: 1px solid transparent;
+  background: var(--sp-topo-campo); color: var(--sp-topo-txt); font-size: 13px
+}
+.layout.modo-loja .sp-busca input::placeholder { color: var(--sp-topo-mut) }
+.layout.modo-loja .sp-busca input:focus { border-color: #8a8a8a; box-shadow: none; background: #3a3a3a }
+.sp-busca kbd { position: absolute; right: 8px; padding: 2px 6px; border-radius: 6px; background: #474747; color: var(--sp-topo-mut); font: 500 11px/1.4 system-ui, sans-serif; pointer-events: none }
+.sp-topo-dir { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0 }
+.sp-topo button { filter: none }
+.sp-topo-icone { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--sp-topo-mut) }
+.sp-topo-icone:hover { background: var(--sp-topo-campo); color: #fff }
+.sp-topo-loja { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 3px 3px 3px 10px; border: 0; border-radius: 10px; background: none; color: var(--sp-topo-txt); font-size: 13px; font-weight: 600 }
+.sp-topo-loja:hover { background: var(--sp-topo-campo) }
+.sp-topo-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.sp-topo-loja .avatar { width: 28px; height: 28px; border-radius: 8px; font-size: 12px }
+
+/* ---------- menu da esquerda */
+.layout.modo-loja .lateral { background: var(--sp-lateral) }
+.layout.modo-loja .lateral nav { padding: 10px 0 8px }
+.layout.modo-loja .grupo { border: 0; padding: 0 0 2px }
+.layout.modo-loja .grupo-titulo { padding: 14px 12px 4px 20px; font-size: 12px; font-weight: 600; color: var(--mut) }
+.layout.modo-loja .grupo-titulo svg { width: 14px; height: 14px }
+.layout.modo-loja .lateral .item {
+  width: calc(100% - 16px); margin: 1px 8px; padding: 0 8px; min-height: 32px; gap: 8px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; color: var(--txt); transition: background-color .15s
+}
+.layout.modo-loja .lateral .item svg { width: 18px; height: 18px; color: var(--sp-icone) }
+.layout.modo-loja .lateral .item:hover { background: var(--sp-item-hover) }
+.layout.modo-loja .lateral .item.ativo { background: var(--sp-item-ativo); color: var(--txt); box-shadow: var(--sp-sombra) }
+.layout.modo-loja .lateral .item.ativo svg { color: var(--txt) }
+.layout.modo-loja .lateral .item.ativo.com-sub { background: none; box-shadow: none }
+.sub-itens { display: flex; flex-direction: column; margin: 0 8px 4px }
+.layout .sub-item {
+  display: flex; align-items: center; min-height: 28px; padding: 0 8px 0 34px; border: 0; border-radius: 8px; background: none;
+  color: var(--mut); font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; filter: none; transition: background-color .15s, color .15s
+}
+.layout .sub-item:hover { background: var(--sp-item-hover); color: var(--txt) }
+.layout .sub-item.ativo { background: var(--sp-item-ativo); color: var(--txt); font-weight: 600; box-shadow: var(--sp-sombra) }
+.layout.modo-loja .rodape-lateral { border-top: 0 }
+.layout.modo-loja .rodape-lateral .item { font-weight: 500 }
+
+/* ---------- título da página com o botão principal ao lado (computador) */
+@media (min-width: 768px) {
+  .layout.modo-loja .barra-topo { max-width: 1046px; margin: 0 auto; padding: 22px 24px 14px; border-bottom: 0 }
+  .layout.modo-loja .barra-topo h1 { font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: -.01em }
+  .layout.modo-loja .barra-topo .so-desktop { display: none }
+  .layout.modo-loja main { position: relative; max-width: 1046px; margin: 0 auto; padding: 0 24px 48px }
+  .layout.modo-loja main .pag-acoes { position: absolute; top: -48px; right: 24px; margin: 0; gap: 8px }
+  .layout.modo-loja .so-celular-bloco { display: none }
+  .layout.modo-loja .dx-produtos > .texto-precos { display: none }
+}
+.so-celular-bloco { display: block }
+
+/* ---------- botões no jeito da Shopify */
+.layout.modo-loja main .botao-novo { min-height: 32px !important; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 600 }
+.layout.modo-loja main .botao-novo:not(.sec) { box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .18) }
+.layout.modo-loja main button.sec { background: var(--card); border-color: var(--bd-forte); box-shadow: 0 1px 0 rgba(0, 0, 0, .05) }
+.layout.modo-loja main button.sec:hover { background: var(--hover); filter: none }
+
+/* ---------- cartões */
+.layout.modo-loja .painel, .layout.modo-loja .tw, .layout.modo-loja .card, .layout.modo-loja .pf-grupo { border-radius: 12px; box-shadow: var(--sp-sombra) }
+.layout.modo-loja .painel-titulo h3, .layout.modo-loja .painel h3 { font-size: 14px; font-weight: 650 }
+.layout.modo-loja .dg-titulo { margin: 24px 2px 8px; font-size: 14px; font-weight: 650; text-transform: none; letter-spacing: 0; color: var(--txt) }
+
+/* ---------- tabelas compactas */
+.layout.modo-loja th { text-transform: none; letter-spacing: 0; padding: 8px 12px; background: var(--sp-cabeca); font-size: 12px; font-weight: 600; color: var(--mut) }
+.layout.modo-loja td { padding: 8px 12px; font-size: 13px }
+.layout.modo-loja tbody tr:hover { background: var(--sp-linha-hover) }
+
+/* ---------- filtros em pílula viram as abinhas da Shopify (fundo cinza na escolhida) */
+.layout.modo-loja .an-pilulas { gap: 2px }
+.layout.modo-loja .an-pilulas button { padding: 6px 12px; border: 0; border-radius: 8px; background: none; color: var(--mut); font-size: 13px; font-weight: 600 }
+.layout.modo-loja .an-pilulas button:hover { background: var(--sp-item-hover); color: var(--txt) }
+.layout.modo-loja .an-pilulas button.on { background: var(--sp-aba-on); color: var(--txt) }
+.layout.modo-loja .an-pilulas.com-marca::after { border: 0; border-radius: 8px; background: var(--sp-aba-on); z-index: 0 }
+.layout.modo-loja .an-pilulas.com-marca button { position: relative; z-index: 1 }
+.layout.modo-loja .an-pilulas.com-marca button.on { background: none }
+.layout.modo-loja .an-pilulas .pilula-sep { margin: 6px 6px }
+
+/* ---------- Produtos: abinhas, busca e tabela num cartão só (computador) */
+@media (min-width: 768px) {
+  .layout.modo-loja .dx-produtos .cb-busca {
+    flex-direction: column-reverse; gap: 8px; margin: 0; padding: 8px; background: var(--card);
+    border: 1px solid var(--bd); border-bottom: 0; border-radius: 12px 12px 0 0
+  }
+  .layout.modo-loja .dx-produtos .cb-busca .busca { max-width: none; margin: 0; min-height: 0; height: 32px; padding-top: 0; padding-bottom: 0; font-size: 13px; border-radius: 8px }
+  .layout.modo-loja .dx-produtos .info-produtos { margin: 0; padding: 0 12px 8px; background: var(--card); border: 1px solid var(--bd); border-top: 0; border-bottom: 0; font-size: 12px }
+  .layout.modo-loja .dx-produtos .tw { margin-top: 0; border-radius: 0 0 12px 12px }
+  .layout.modo-loja .dx-produtos .cb-avatar { flex-basis: 40px; width: 40px; height: 40px; border-radius: 8px; border-color: var(--bd) }
+  .layout.modo-loja .dx-produtos .dx-td-produto { font-weight: 600 }
+  .layout.modo-loja .dx-produtos .sub-linha { font-weight: 400 }
+  /* a linha toda abre o produto; "Excluir" aparece discreto ao passar o mouse */
+  .layout.modo-loja .dx-produtos td.acoes .edit { display: none }
+  .layout.modo-loja .dx-produtos td.acoes .del { border: 0; padding: 4px 8px; opacity: 0; transition: opacity .15s }
+  .layout.modo-loja .dx-produtos tr:hover td.acoes .del, .layout.modo-loja .dx-produtos td.acoes .del:focus-visible { opacity: 1 }
+}
+@media (hover: none) { .layout.modo-loja .dx-produtos td.acoes .del { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .layout.modo-loja .lateral .item, .layout .sub-item { transition: none } }
+
+/* gráficos em azul, como os da Shopify */
+.layout.modo-loja .dx-est-col i { background: var(--marca) }
+.layout.modo-loja .dx-est-col:focus-visible { box-shadow: 0 0 0 2px var(--marca) }

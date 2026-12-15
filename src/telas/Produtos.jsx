@@ -15,7 +15,8 @@ import OrganizarProdutos from '../componentes/OrganizarProdutos.jsx'
 // Tocar no produto (ou em "Editar") abre o formulário.
 export default function Produtos({ dados, executar, irPara, novo, semTitulo }) {
   const celular = useCelular()
-  const [busca, setBusca] = useState('')
+  // busca pedida pela barra do alto do painel
+  const [busca, setBusca] = useState(() => { try { const b = sessionStorage.getItem('produtos-busca'); sessionStorage.removeItem('produtos-busca'); return b || '' } catch { return '' } })
   // filtro pedido pelo Início (toque num número ou aviso): 'semfoto', 'semcategoria', 'cat:<id>'...
   const [pedido] = useState(() => { try { const f = sessionStorage.getItem('produtos-filtro'); sessionStorage.removeItem('produtos-filtro'); return f || '' } catch { return '' } })
   const [categoria, setCategoria] = useState(() => (pedido === 'semcategoria' ? 'sem' : pedido.startsWith('cat:') ? pedido.slice(4) : null)) // null = todas; 'sem' = sem categoria
@@ -61,7 +62,7 @@ export default function Produtos({ dados, executar, irPara, novo, semTitulo }) {
   const vazio = produtos.length ? t('Nada encontrado.') : t('Nenhum produto ainda. Toque em "Novo produto".')
 
   return (
-    <section className="tela-registro">
+    <section className="tela-registro dx-produtos">
       {!semTitulo && <h2>{t('Produtos')}</h2>}
       <div className="pag-acoes">
         {produtos.length > 1 && <button className="botao-novo sec dx-organizar" onClick={() => setOrganizando(true)}>{t('Organizar')}</button>}
