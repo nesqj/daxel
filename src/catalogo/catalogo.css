@@ -1240,3 +1240,18 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 .cat-entrega-aviso { font-size: 13px; color: var(--bad) }
 .cat-entrega-nota { font-size: 12px; color: var(--mut); line-height: 1.4 }
 @media (prefers-reduced-motion: reduce) { .cat-entrega-form.falta { animation: none } }
+
+/* sacolinha: quadro da retirada na loja */
+.cat-retirada { display: grid; gap: 4px; margin-top: 12px; padding: 16px 18px; border-radius: 12px; background: var(--campo) }
+.cat-retirada > small:first-child { font-size: 12px; color: var(--mut) }
+.cat-retirada b { font-size: 15px; font-weight: 600 }
+.cat-retirada p { margin: 0; font-size: 14px; line-height: 1.43; color: var(--txt-2); overflow-wrap: anywhere }
+.cat-retirada-hora { display: flex; gap: 6px; align-items: flex-start; margin-top: 4px !important }
+.cat-retirada-hora svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--mut) }
+.cat-retirada-hora span { white-space: pre-line }
+.cat-retirada a { display: inline-flex; align-items: center; gap: 2px; justify-self: start; margin-top: 6px; font-size: 14px; color: #0066cc; text-decoration: none }
+.cat-retirada a svg { width: 12px; height: 12px; stroke-width: 2 }
+@media (hover: hover) { .cat-retirada a:hover { text-decoration: underline; text-underline-offset: 2px } }
+:root[data-tema=escuro] .cat-retirada a { color: #2997ff }
+@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-retirada a { color: #2997ff } }
+.cat-retirada-nota { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--bd); font-size: 12px; line-height: 1.4; color: var(--mut) }

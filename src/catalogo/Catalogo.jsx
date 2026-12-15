@@ -1034,12 +1034,27 @@ function Sacola({ itens, loja, endereco, mudarQtd, esvaziar, onFechar }) {
                       <b>{m === 'entrega' ? t('Receber em casa') : t('Retirar na loja')}</b>
                       <small>{m === 'entrega'
                         ? loja.entrega_info || t('Preencha o endereço de entrega.')
-                        : loja.endereco_loja || t('Combine o horário pelo WhatsApp.')}</small>
+                        : t('Grátis')}</small>
                     </span>
                     <span className="cat-receber-marca" aria-hidden="true" />
                   </button>
                 ))}
               </div>
+              {/* retirar na loja: quadro com a loja, o endereço, o horário e "Como chegar" (como a retirada da Apple) */}
+              {receber === 'retirada' && (
+                <div className="cat-retirada">
+                  <small>{t('Retirar em')}</small>
+                  <b>{loja.nome}</b>
+                  {loja.endereco_loja && <p>{loja.endereco_loja}</p>}
+                  {loja.horario && <p className="cat-retirada-hora"><IconeRelogio /> <span>{loja.horario}</span></p>}
+                  {loja.endereco_loja && (
+                    <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(enderecoNoMapa(loja.endereco_loja, loja.whatsapp))}`} target="_blank" rel="noopener noreferrer">
+                      {t('Como chegar')} <IconeSeta />
+                    </a>
+                  )}
+                  <small className="cat-retirada-nota">{t('A loja confirma pelo WhatsApp quando o pedido estiver pronto para retirada.')}</small>
+                </div>
+              )}
               {/* receber em casa: formulário com o nome e o endereço de quem vai receber */}
               {receber === 'entrega' && (
                 <div key={faltaDados} className={'cat-entrega-form' + (faltaDados && vazios.length ? ' falta' : '')}>

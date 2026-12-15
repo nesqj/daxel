@@ -62,7 +62,9 @@ const EN = {
   'Ponto de referência (opcional)': 'Landmark (optional)',
   'Ponto de referência': 'Landmark',
   'Preencha os campos marcados.': 'Fill in the highlighted fields.',
-  'Combine o horário pelo WhatsApp.': 'Arrange a time on WhatsApp.',
+  'Grátis': 'Free',
+  'Retirar em': 'Pick up at',
+  'A loja confirma pelo WhatsApp quando o pedido estiver pronto para retirada.': 'The store will confirm on WhatsApp when your order is ready for pickup.',
   'Escolha entrega ou retirada': 'Choose delivery or pickup',
   // loja virtual (novo visual)
   'A partir de': 'From',
