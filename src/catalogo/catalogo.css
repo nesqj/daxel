@@ -954,3 +954,13 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
   .cat-card:hover .cat-foto, .cat-card-abrir:active .cat-foto { transform: none }
   .cat-conteudo .cat-grade { animation: none }
 }
+
+/* banner com o mesmo tamanho da iPlace: no computador, faixa de 407 px de altura na largura toda da tela,
+   com a foto inteira no meio (foto ideal: 1557 × 407); a pílula das bolinhas fica metade para fora, no pé */
+.cat-banner { overflow: visible; margin-bottom: 18px }
+.cat-banner-trilho { overflow-y: hidden }
+.cat-banner-pontos { bottom: -15px }
+@media (min-width: 768px) {
+  .cat-banner { aspect-ratio: auto; height: 407px; max-height: none; margin-bottom: 22px }
+  .cat-banner-pontos { bottom: -17px }
+}

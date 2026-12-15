@@ -295,7 +295,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
                 </div>
                 <input ref={refBanner} type="file" accept="image/*" hidden onChange={escolherBanner} />
                 <input ref={refCelular} type="file" accept="image/*" hidden onChange={escolherCelular} />
-                <small className="pf-dica">{t('Aparecem no topo do catálogo. Com mais de um, eles passam sozinhos, um de cada vez (até {n}); arraste para mudar a ordem. Use fotos deitadas, de boa qualidade (por exemplo, 1800 × 800).', { n: MAX_BANNERS })} {t('No celular, você pode pôr uma foto em pé (por exemplo, 1080 × 1350); sem ela, aparece a do computador.')}</small>
+                <small className="pf-dica">{t('Aparecem no topo do catálogo. Com mais de um, eles passam sozinhos, um de cada vez (até {n}); arraste para mudar a ordem. No computador, o banner tem 407 px de altura na largura toda da tela: use fotos deitadas de 1557 × 407, como a iPlace.', { n: MAX_BANNERS })} {t('No celular, você pode pôr uma foto própria (por exemplo, 600 × 510); sem ela, aparece a do computador.')}</small>
               </Bloco>
 
               <Bloco titulo={t('Cor da loja')} area="cor">

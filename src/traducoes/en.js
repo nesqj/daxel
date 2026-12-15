@@ -866,7 +866,7 @@ export default {
   'Trocar': 'Change',
   'Passar para antes': 'Move earlier',
   'Tirar': 'Remove',
-  'Aparecem no topo do catálogo. Com mais de um, eles passam sozinhos, um de cada vez (até {n}); arraste para mudar a ordem. Use fotos deitadas, de boa qualidade (por exemplo, 1800 × 800).': 'Shown at the top of the catalog. With more than one, they rotate on their own, one at a time (up to {n}); drag to change the order. Use good-quality landscape photos (for example, 1800 × 800).',
+  'Aparecem no topo do catálogo. Com mais de um, eles passam sozinhos, um de cada vez (até {n}); arraste para mudar a ordem. No computador, o banner tem 407 px de altura na largura toda da tela: use fotos deitadas de 1557 × 407, como a iPlace.': 'Shown at the top of the catalog. With more than one, they rotate on their own, one at a time (up to {n}); drag to change the order. On computers the banner is 407 px tall across the whole screen: use landscape photos of 1557 × 407, like iPlace.',
   'Use até {n} banners.': 'Use up to {n} banners.',
   // painel da plataforma
   'Passar o banner {n} para antes': 'Move banner {n} earlier',
@@ -959,7 +959,7 @@ export default {
   'Confira os banners e tente de novo.': 'Check the banners and try again.',
   'Foto em pé': 'Portrait photo',
   'Nada (só a foto)': 'Nothing (photo only)',
-  'No celular, você pode pôr uma foto em pé (por exemplo, 1080 × 1350); sem ela, aparece a do computador.': 'On phones, you can use a portrait photo (for example, 1080 × 1350); without it, the computer one is shown.',
+  'No celular, você pode pôr uma foto própria (por exemplo, 600 × 510); sem ela, aparece a do computador.': 'On phones, you can use a photo of its own (for example, 600 × 510); without it, the computer one is shown.',
   'Opcional': 'Optional',
   'Pôr uma foto do celular no banner {n}': 'Add a phone photo to banner {n}',
   'Todos os produtos': 'All products',
