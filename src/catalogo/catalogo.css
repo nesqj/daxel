@@ -834,3 +834,123 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
 .cat-fatos { margin-top: 40px; border-top: 1px solid var(--bd); border-bottom: none }
 .cat-fatos + .cat-rodape { margin-top: 0 }
 @media (min-width: 900px) { .cat-fatos { margin-top: 56px } }
+
+/* =====================================================================================================
+   PADRÃO APPLE (apple.com/br e iplace.com.br): as mesmas cores, a fonte do sistema da Apple (SF Pro no
+   iPhone, iPad e Mac; nos outros aparelhos, a mais parecida que eles têm), textos com espaçamento
+   apertado nos títulos grandes, botões em pílula, topo de vidro, rodapé cinza e movimentos suaves.
+   ===================================================================================================== */
+:root {
+  --fonte: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Icons', 'Helvetica Neue', 'Segoe UI Variable Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --fonte-titulo: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Icons', 'Helvetica Neue', 'Segoe UI Variable Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --suave: cubic-bezier(.25, .1, .25, 1); /* a curva padrão dos movimentos da Apple */
+  /* escuro, como a Apple: preto puro, cartões em grafite */
+  --bg: #000; --card: #1d1d1f; --campo: #1d1d1f; --poco: #1d1d1f; --bd: #333336; --bd-forte: #424245;
+  --txt: #f5f5f7; --txt-2: #d2d2d7; --mut: #86868b; --placeholder: #6e6e73; --oferta: #ff7b4a; --bad: #ff6961;
+  --anuncio: #1d1d1f; --anuncio-txt: #f5f5f7; --rodape: #1d1d1f; --rodape-txt: #86868b; --vidro: rgba(22, 22, 23, .8);
+  --sombra-cartao: none; --sombra-cartao-forte: none
+}
+:root[data-tema=claro] {
+  --bg: #fff; --card: #fff; --campo: #f5f5f7; --poco: #f5f5f7; --bd: #d2d2d7; --bd-forte: #c7c7cc;
+  --txt: #1d1d1f; --txt-2: #424245; --mut: #6e6e73; --placeholder: #86868b; --oferta: #bf4800; --bad: #e30000;
+  --anuncio: #f5f5f7; --anuncio-txt: #1d1d1f; --rodape: #f5f5f7; --rodape-txt: #6e6e73; --vidro: rgba(255, 255, 255, .8);
+  --sombra-cartao: 2px 4px 12px rgba(0, 0, 0, .08); --sombra-cartao-forte: 2px 4px 16px rgba(0, 0, 0, .16)
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema=escuro]):not([data-tema=claro]) {
+    --bg: #fff; --card: #fff; --campo: #f5f5f7; --poco: #f5f5f7; --bd: #d2d2d7; --bd-forte: #c7c7cc;
+    --txt: #1d1d1f; --txt-2: #424245; --mut: #6e6e73; --placeholder: #86868b; --oferta: #bf4800; --bad: #e30000;
+    --anuncio: #f5f5f7; --anuncio-txt: #1d1d1f; --rodape: #f5f5f7; --rodape-txt: #6e6e73; --vidro: rgba(255, 255, 255, .8);
+    --sombra-cartao: 2px 4px 12px rgba(0, 0, 0, .08); --sombra-cartao-forte: 2px 4px 16px rgba(0, 0, 0, .16)
+  }
+}
+body { font-size: 17px; line-height: 1.47059; letter-spacing: -.022em; font-synthesis-weight: none }
+input, select, textarea { letter-spacing: -.01em }
+
+/* títulos: fonte de títulos, grandes e com letras mais juntas, sem o tracinho embaixo */
+h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fonte-titulo) }
+.cat-traco { display: none }
+.cat-secao { margin-top: 56px }
+.cat-secao-topo { margin-bottom: 24px }
+.cat-secao-topo h2 { font-size: 28px; font-weight: 600; letter-spacing: .007em; line-height: 1.14286 }
+.cat-pagina-topo h2 { font-size: 32px; font-weight: 600; letter-spacing: .004em; line-height: 1.125 }
+@media (min-width: 734px) {
+  .cat-secao { margin-top: 80px }
+  .cat-secao-topo { margin-bottom: 36px }
+  .cat-secao-topo h2 { font-size: 40px; letter-spacing: 0; line-height: 1.1 }
+  .cat-pagina-topo h2 { font-size: 48px; letter-spacing: -.003em; line-height: 1.08349 }
+}
+
+/* faixa do aviso: cinza-clara e discreta, como o recado do topo da Apple */
+.cat-anuncio { font-size: 14px; letter-spacing: -.016em; min-height: 44px }
+
+/* topo de vidro: o conteúdo passa por baixo, desfocado */
+.cat-fixo { background: var(--vidro); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom-color: transparent; box-shadow: 0 1px 0 var(--bd) }
+@media (prefers-reduced-transparency: reduce) { .cat-fixo { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none } }
+.cat-cab-busca { border-radius: 12px }
+
+/* botões: pílula, texto normal (sem negrito), tamanho da Apple; aperto afunda um pouco */
+.cat-botao { font-size: 17px; font-weight: 400; letter-spacing: -.022em; padding: 11px 22px; min-height: 48px; transition: transform .2s var(--suave), filter .3s var(--suave), background-color .3s var(--suave), color .3s var(--suave), border-color .3s var(--suave) }
+.cat-botao.pequeno { font-size: 14px; letter-spacing: -.016em; min-height: 36px; padding: 7px 16px }
+.cat-botao.sec { border-color: var(--loja); color: var(--loja) }
+.cat-botao:active { transform: scale(.97) }
+@media (hover: hover) { .cat-botao.sec:hover { background: var(--loja); color: var(--loja-txt); border-color: var(--loja) } }
+
+/* cartões: foto em cinza-claro com cantos de 18 px; ao passar o mouse, o cartão sobe um pouco com sombra */
+.cat-card .cat-foto { border-radius: 18px; transition: transform .4s var(--suave), box-shadow .4s var(--suave) }
+.cat-card .cat-nome { font-family: var(--fonte-titulo); font-size: 17px; font-weight: 600; letter-spacing: -.022em; line-height: 1.23536 }
+.cat-card .cat-preco b { font-size: 15px; letter-spacing: -.01em }
+.cat-etiqueta { font-size: 12px; letter-spacing: -.01em }
+.cat-etiqueta.oferta { color: var(--oferta) }
+@media (hover: hover) and (pointer: fine) {
+  .cat-card:hover .cat-foto { transform: scale(1.015); box-shadow: var(--sombra-cartao-forte) }
+  .cat-card:hover .cat-foto img { transform: none }
+  .cat-card:hover .cat-nome { color: var(--txt) }
+}
+.cat-card-abrir:active .cat-foto { transform: scale(.98) }
+
+/* faixa de categorias com desenhos: nomes no tamanho da Apple */
+.cat-atalho { font-size: 12px; letter-spacing: -.01em; color: var(--txt) }
+.cat-atalho-nome { font-weight: 400 }
+@media (min-width: 960px) { .cat-atalho { font-size: 14px } }
+
+/* página do produto: título grande */
+.cat-pd-info h2 { font-size: 28px; font-weight: 600; letter-spacing: .007em; line-height: 1.14286 }
+@media (min-width: 768px) { .cat-pd-info h2 { font-size: 40px; letter-spacing: 0; line-height: 1.1 } }
+.cat-pd-cat { color: var(--oferta); font-size: 14px; font-weight: 400; letter-spacing: -.016em; text-transform: none }
+.cat-descricao { font-size: 17px; line-height: 1.47059 }
+.cat-pd-bloco h3, .cat-pd-rel h3 { font-size: 21px; font-weight: 600; letter-spacing: .011em; line-height: 1.19 }
+.cat-pd-rel h3 { font-size: 24px }
+
+/* informações acima do rodapé e rodapé: cinza-claro, letras pequenas, como o rodapé da Apple */
+.cat-fatos { background: var(--rodape); width: 100%; max-width: none; padding-left: max(var(--lado), calc((100% - var(--largura)) / 2)); padding-right: max(var(--lado), calc((100% - var(--largura)) / 2)); border-top: none }
+.cat-fatos b { font-size: 14px; letter-spacing: -.016em }
+.cat-fatos small { font-size: 12px; color: var(--rodape-txt); letter-spacing: -.01em }
+.cat-rodape { background: var(--rodape); border-top: none }
+.cat-fatos + .cat-rodape .cat-rodape-in { border-top: 1px solid var(--bd) }
+.cat-rodape-col h3 { font-family: var(--fonte); font-size: 12px; font-weight: 600; letter-spacing: -.01em; color: var(--txt) }
+.cat-rodape-loja p, .cat-rodape-col li, .cat-rodape-col a, .cat-rodape-col li button { font-size: 12px; letter-spacing: -.01em; color: var(--rodape-txt); line-height: 1.33337 }
+.cat-rodape-col ul { gap: 8px }
+.cat-rodape-col li small { font-size: 12px }
+.cat-rodape-fim { font-size: 12px; color: var(--rodape-txt); border-top-color: var(--bd) }
+
+/* ---------- movimentos */
+/* ao rolar, cada seção, cartão e informação aparece subindo de leve (só onde o navegador sabe fazer) */
+@keyframes cat-revela { from { opacity: 0; transform: translateY(28px) } to { opacity: 1; transform: none } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cat-secao-topo, .cat-card, .cat-fatos li, .cat-atalho, .cat-ver-tudo, .cat-pd-rel .cat-rel {
+      animation: cat-revela linear both; animation-timeline: view(); animation-range: entry 0% entry 40%
+    }
+  }
+}
+/* trocar de categoria ou buscar: a lista aparece num esmaecer curto */
+.cat-conteudo .cat-grade { animation: cat-esmaece .45s var(--suave) }
+/* passar o mouse/tocar: tudo com a mesma curva e duração da Apple */
+.cat-icone, .cat-menu-pc button, .cat-cab-info, .cat-atalho, .cat-filtrar, .cat-procura { transition-timing-function: var(--suave) }
+.cat-menu-pc button::after { transition: transform .3s var(--suave) }
+@media (prefers-reduced-motion: reduce) {
+  .cat-card .cat-foto, .cat-botao { transition: none }
+  .cat-card:hover .cat-foto, .cat-card-abrir:active .cat-foto { transform: none }
+  .cat-conteudo .cat-grade { animation: none }
+}
