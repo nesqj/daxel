@@ -110,6 +110,7 @@ function Vitrine({ cat, endereco }) {
   const [sacolaAberta, setSacolaAberta] = useState(false)
   const [ordem, setOrdem] = useState('loja') // ordem dos produtos na página de categoria e na busca
   const [condicao, setCondicao] = useState('') // filtro por condição (Novo, Swap, Open Box, CPO); '' = todas
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false) // painel do botão Filtrar (ordem e condição)
   const [menuAberto, setMenuAberto] = useState(false) // menu do celular (categorias e contato)
   const [sacola, setSacola] = useState(() => (ler(chaveSacola(endereco)) || []))
   const campoBusca = useRef(null)
@@ -188,6 +189,8 @@ function Vitrine({ cat, endereco }) {
   function fecharBusca() { setBusca('') }
   // ordenar (botão Filtrar): na página inicial, abre a lista com todos os produtos já na ordem escolhida
   function mudarOrdem(o) { setOrdem(o); if (inicio) escolherCategoria('todos') }
+  // condição: na página inicial, abre a lista com todos os produtos já filtrada
+  function mudarCondicao(c) { setCondicao(c); if (inicio && c) escolherCategoria('todos') }
 
   const porId = useMemo(() => new Map(produtos.map((p) => [p.id, p])), [produtos])
   // produto aberto (pelo toque ou por link): conta uma vez por visita
@@ -223,6 +226,7 @@ function Vitrine({ cat, endereco }) {
   // condições vendidas na loja (o filtro só aparece com duas ou mais) e a escolhida, que vale fora da página inicial
   const condicoes = useMemo(() => condicoesDaLoja(produtos), [produtos])
   const condicaoAtiva = !inicio && condicoes.length > 1 ? condicao : ''
+  const totalFiltros = (condicaoAtiva ? 1 : 0) + (!inicio && ordem !== 'loja' ? 1 : 0) // aparece no botão Filtrar
   const achados = filtrarProdutos(produtos, { busca, categoria: catEscolhida && !busca.trim() ? categoria : null }) // a busca procura na loja toda
   // com uma condição escolhida: só os produtos vendidos nela, com o preço dela
   const filtrados = condicaoAtiva ? achados.map((p) => soNaCondicao(p, condicaoAtiva)).filter(Boolean) : achados
@@ -346,33 +350,17 @@ function Vitrine({ cat, endereco }) {
                 onKeyDown={(e) => { if (e.key === 'Escape') { fecharBusca(); e.currentTarget.blur() } }} />
               {busca && <button type="button" className="cat-procura-limpar" onClick={() => { fecharBusca(); campoBusca.current?.focus() }} aria-label={t('Limpar busca')}><IconeX /></button>}
             </label>
-            <label className="cat-filtrar">
+            <button type="button" className="cat-filtrar" onClick={() => setFiltrosAbertos(true)} aria-haspopup="dialog">
               <IconeFiltro />
               <span>{t('Filtrar')}</span>
-              <select value={inicio ? '' : ordem} onChange={(e) => mudarOrdem(e.target.value)} aria-label={t('Ordenar por')}>
-                {inicio && <option value="" disabled>{t('Ordenar por')}</option>}
-                <option value="loja">{t('Destaques')}</option>
-                <option value="menor">{t('Menor preço')}</option>
-                <option value="maior">{t('Maior preço')}</option>
-                <option value="nome">{t('Nome (A–Z)')}</option>
-              </select>
-            </label>
+              {totalFiltros > 0 && <span className="cat-filtrar-num" aria-label={t('{n} filtro(s) ativo(s)', { n: totalFiltros })}>{totalFiltros}</span>}
+            </button>
           </div>
         )}
 
-        {/* condição do aparelho: Todas, Novo, Swap, Open Box, CPO (fora da página inicial) */}
-        {!inicio && condicoes.length > 1 && !paginaLojas && !paginaAssistencia && (
-          <div className="cat-condicoes" role="group" aria-label={t('Condição')}>
-            {['', ...condicoes].map((c) => (
-              <button key={c || 'todas'} type="button" className={condicaoAtiva === c ? 'on' : ''} aria-pressed={condicaoAtiva === c} onClick={() => setCondicao(c)}>
-                {c ? t(c) : t('Todas')}
-              </button>
-            ))}
-          </div>
-        )}
         {condicaoAtiva && achados.length > 0 && filtrados.length === 0 && (
           <Vazio titulo={t('Nenhum produto {condicao} aqui.', { condicao: t(condicaoAtiva) })} texto={t('Veja as outras condições.')}
-            botao={t('Ver todas as condições')} aoTocar={() => setCondicao('')} />
+            botao={t('Ver todas as condições')} aoTocar={() => mudarCondicao('')} />
         )}
         {produtos.length === 0 && <Vazio titulo={t('Este catálogo ainda não tem produtos.')} texto={t('Volte em breve para ver as novidades.')} />}
         {produtos.length > 0 && achados.length === 0 && catEscolhida && !busca.trim() && (
@@ -436,6 +424,11 @@ function Vitrine({ cat, endereco }) {
       )}
       {menuAberto && <Menu loja={loja} endereco={endereco} categorias={categorias} atual={todos ? 'todos' : paginaAssistencia ? 'assistencia' : catEscolhida ? categoria : null}
         onEscolher={(id) => { setMenuAberto(false); escolherCategoria(id) }} onInfo={() => { setMenuAberto(false); abrirLojas() }} onAssistencia={() => { setMenuAberto(false); abrirAssistencia() }} onFechar={() => setMenuAberto(false)} />}
+      {filtrosAbertos && (
+        <Filtros ordem={inicio ? 'loja' : ordem} condicao={condicaoAtiva} condicoes={condicoes.length > 1 ? condicoes : []}
+          total={inicio ? produtos.length : filtrados.length}
+          mudarOrdem={mudarOrdem} mudarCondicao={mudarCondicao} limpar={() => { setOrdem('loja'); setCondicao('') }} onFechar={() => setFiltrosAbertos(false)} />
+      )}
       {sacolaAberta && <Sacola itens={itens} loja={loja} endereco={endereco} mudarQtd={mudarQtd} esvaziar={() => setSacola([])} onFechar={() => setSacolaAberta(false)} />}
     </>
   )
@@ -723,8 +716,9 @@ function Menu({ loja, endereco, categorias, atual, onEscolher, onInfo, onAssiste
 // acompanha o dedo ao arrastar para baixo, segue na velocidade do gesto ao soltar, dá para pegar no meio do caminho
 // e sai pelo mesmo caminho por onde entrou (no X, no Esc, tocando fora ou arrastando).
 // lado 'direita': no computador vira uma gaveta que entra pela direita (a sacolinha)
-function Folha({ rotulo, onFechar, children, classe = '', lado }) {
+function Folha({ rotulo, onFechar, children, classe = '', lado, fecharRef }) {
   const { folha, fundo, fechar } = useFolhaMovel(onFechar, { lado })
+  if (fecharRef) fecharRef.current = fechar
   useEffect(() => {
     document.body.classList.add('sem-rolar')
     folha.current?.focus({ preventScroll: true })
@@ -737,6 +731,39 @@ function Folha({ rotulo, onFechar, children, classe = '', lado }) {
         {children}
       </div>
     </div>
+  )
+}
+
+// painel do botão Filtrar (gaveta do lado no computador, folha de baixo no celular): ordem e condição do aparelho.
+// Cada escolha vale na hora; o botão de baixo só fecha, mostrando quantos produtos ficaram
+const ORDENS = [['loja', 'Destaques'], ['menor', 'Menor preço'], ['maior', 'Maior preço'], ['nome', 'Nome (A–Z)']]
+function Filtros({ ordem, condicao, condicoes, total, mudarOrdem, mudarCondicao, limpar, onFechar }) {
+  const fechar = useRef(null)
+  const grupo = (titulo, nome, valor, opcoes, mudar) => (
+    <fieldset className="cat-filtros-grupo">
+      <legend>{titulo}</legend>
+      {opcoes.map(([v, rotulo]) => (
+        <label key={v || 'todas'} className={'cat-filtros-op' + (valor === v ? ' on' : '')}>
+          <input type="radio" name={nome} value={v} checked={valor === v} onChange={() => mudar(v)} />
+          <span>{rotulo}</span>
+          <IconeVisto />
+        </label>
+      ))}
+    </fieldset>
+  )
+  const algum = ordem !== 'loja' || !!condicao
+  return (
+    <Folha rotulo={t('Filtrar e ordenar')} onFechar={onFechar} classe="cat-filtros" lado="direita" fecharRef={fechar}>
+      <div className="cat-sacola-topo"><h2>{t('Filtrar e ordenar')}</h2></div>
+      <div className="cat-filtros-corpo">
+        {grupo(t('Ordenar por'), 'ordem', ordem, ORDENS.map(([v, r]) => [v, t(r)]), mudarOrdem)}
+        {condicoes.length > 0 && grupo(t('Condição'), 'condicao', condicao, [['', t('Todas')], ...condicoes.map((c) => [c, t(c)])], mudarCondicao)}
+      </div>
+      <div className="cat-filtros-rodape">
+        <button type="button" className="cat-filtros-limpar" onClick={limpar} disabled={!algum}>{t('Limpar')}</button>
+        <button type="button" className="cat-filtros-ver" onClick={() => fechar.current?.()}>{t('Ver {n} produto(s)', { n: total })}</button>
+      </div>
+    </Folha>
   )
 }
 
@@ -1184,6 +1211,7 @@ const IconeSetaBaixo = () => <Svg size={14}><path d="M6 9l6 6 6-6" /></Svg>
 const IconePessoa = () => <Svg size={20}><circle cx="12" cy="8" r="4" /><path d="M4.5 20c1.2-3.6 4.2-5.5 7.5-5.5s6.3 1.9 7.5 5.5" /></Svg>
 const IconeSeta = () => <Svg size={14}><path d="M9 6l6 6-6 6" /></Svg>
 const IconeX = () => <Svg><path d="M6 6l12 12M18 6L6 18" /></Svg>
+const IconeVisto = () => <Svg size={18}><path d="M5 12.5l4.5 4.5L19 7.5" /></Svg>
 const IconeFiltro = () => <Svg size={18}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></Svg>
 const IconeSacola = () => <Svg><path d="M5.5 8.5h13v10.2a2.3 2.3 0 0 1-2.3 2.3H7.8a2.3 2.3 0 0 1-2.3-2.3z" /><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" /></Svg>
 const IconeSemFoto = () => <Svg size={28}><rect x="3" y="5" width="18" height="15" rx="2" /><circle cx="9" cy="10.5" r="1.8" /><path d="M21 16l-5-5-8 9" /></Svg>

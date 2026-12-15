@@ -560,9 +560,6 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
   background: var(--campo); color: var(--txt); font-size: 15px; font-weight: 500; cursor: pointer; transition: transform .12s ease-out
 }
 .cat-filtrar svg { width: 18px; height: 18px }
-.cat-filtrar select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; border: none }
-.cat-filtrar option { color: #131313; background: #fff }
-.cat-filtrar:has(select:focus-visible) { outline: 2px solid var(--loja); outline-offset: 2px }
 .cat-filtrar:active { transform: scale(.97) }
 .cat-contagem { margin: 8px 0 0; color: var(--mut); font-size: 13px; font-variant-numeric: tabular-nums }
 .cat-ferramentas + .cat-secao, .cat-ferramentas + .cat-vazio { margin-top: 30px }
@@ -1307,16 +1304,27 @@ button.cat-banner-meio:active { transform: scale(.995) }
 @media (min-width: 768px) { .cat-banner-meio { margin-top: 56px } }
 @media (prefers-reduced-motion: reduce) { button.cat-banner-meio { transition: none } button.cat-banner-meio:hover, button.cat-banner-meio:active { transform: none } }
 
-/* filtro por condição (Novo, Swap, Open Box, CPO): pílulas lado a lado, a escolhida preenchida */
-.cat-condicoes { display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 }
-.cat-condicoes::-webkit-scrollbar { display: none }
-.cat-condicoes button {
-  flex: none; min-height: 36px; padding: 0 16px; border: 1px solid var(--bd-forte); border-radius: 980px; background: none; color: var(--txt);
-  font: inherit; font-size: 14px; cursor: pointer; transition: background-color .15s, border-color .15s, color .15s, transform .1s ease-out
-}
-.cat-condicoes button.on { background: var(--txt); border-color: var(--txt); color: var(--bg) }
-.cat-condicoes button:active { transform: scale(.96) }
-.cat-condicoes button:focus-visible { outline: 2px solid var(--loja); outline-offset: 2px }
-@media (hover: hover) { .cat-condicoes button:not(.on):hover { border-color: var(--txt) } }
-@media (min-width: 1000px) { .cat-ferramentas:not(.no-inicio) + .cat-condicoes { margin-top: -46px; max-width: calc(100% - 180px) } }
-@media (prefers-reduced-motion: reduce) { .cat-condicoes button { transition: none } .cat-condicoes button:active { transform: none } }
+/* botão Filtrar: número de filtros ligados */
+.cat-filtrar { border: none; font: inherit; font-size: 15px; font-weight: 500 }
+.cat-filtrar:focus-visible { outline: 2px solid var(--loja); outline-offset: 2px }
+.cat-filtrar-num { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; background: var(--txt); color: var(--bg); font-size: 12px; font-weight: 600 }
+/* painel Filtrar e ordenar: listas de escolha com um visto na escolhida, e os botões Limpar e Ver produtos embaixo */
+.cat-filtros { padding-top: 24px }
+.cat-filtros-corpo { flex: 1; overflow-y: auto; padding: 8px 22px 16px }
+.cat-filtros-grupo { margin: 0; padding: 0; border: 0; min-width: 0 }
+.cat-filtros-grupo + .cat-filtros-grupo { margin-top: 18px }
+.cat-filtros-grupo legend { padding: 14px 0 6px; font-size: 13px; font-weight: 600; color: var(--mut) }
+.cat-filtros-op { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--bd); font-size: 16px; cursor: pointer }
+.cat-filtros-op input { position: absolute; opacity: 0; pointer-events: none }
+.cat-filtros-op span { flex: 1 }
+.cat-filtros-op svg { width: 18px; height: 18px; color: var(--azul); opacity: 0; transition: opacity .15s }
+.cat-filtros-op.on { font-weight: 600 }
+.cat-filtros-op.on svg { opacity: 1 }
+.cat-filtros-op:has(input:focus-visible) { outline: 2px solid var(--loja); outline-offset: 2px; border-radius: 6px }
+.cat-filtros-rodape { display: flex; gap: 10px; padding: 14px 22px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--bd); background: var(--bg) }
+.cat-filtros-limpar, .cat-filtros-ver { min-height: 48px; padding: 0 20px; border-radius: 980px; font: inherit; font-size: 16px; cursor: pointer; transition: transform .1s ease-out, opacity .15s }
+.cat-filtros-limpar { border: 1px solid var(--bd-forte); background: none; color: var(--txt) }
+.cat-filtros-limpar:disabled { opacity: .4; cursor: default }
+.cat-filtros-ver { flex: 1; border: none; background: var(--loja); color: var(--loja-txt) }
+.cat-filtros-limpar:not(:disabled):active, .cat-filtros-ver:active { transform: scale(.97) }
+@media (prefers-reduced-motion: reduce) { .cat-filtros-op svg { transition: none } .cat-filtros-limpar:active, .cat-filtros-ver:active { transform: none } }
