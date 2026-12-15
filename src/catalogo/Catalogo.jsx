@@ -138,6 +138,11 @@ function Vitrine({ cat, endereco }) {
     const auto = corAutomatica(cor)
     raiz.setProperty('--loja', auto ? 'var(--azul)' : cor)
     raiz.setProperty('--loja-txt', auto ? '#fff' : textoSobre(cor))
+    // links (Ver tudo, Saiba mais, formas de pagamento...) também na cor da loja; no tema escuro, um tom mais claro para ler bem
+    if (auto) { raiz.removeProperty('--loja-link'); raiz.removeProperty('--loja-link-escuro') } else {
+      raiz.setProperty('--loja-link', cor)
+      raiz.setProperty('--loja-link-escuro', `color-mix(in srgb, ${cor} 72%, #fff)`)
+    }
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', auto ? getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#0e0e0f' : cor)
   }, [loja.nome, cor])
   // tema, formato das fotos e jeito de mostrar os produtos (escolhidos em Minha loja)
