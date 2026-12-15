@@ -923,17 +923,18 @@ function Sacola({ itens, loja, endereco, mudarQtd, esvaziar, onFechar }) {
     `${window.location.origin}/${endereco}`,
   ].filter((l) => l !== false).filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n')
 
+  // "Continuar comprando": fecha a sacolinha pelo mesmo caminho do X (com o movimento de saída)
+  const fecharFolha = (e) => e.currentTarget.closest('.cat-folha')?.querySelector('.cat-fechar')?.click()
   return (
     <Folha rotulo={t('Sua sacolinha')} onFechar={onFechar} classe="cat-sacola" lado="direita">
+      {/* no jeito da Apple/iPlace: título grande com o total, itens com "Remover" em azul, resumo e botão azul */}
       <div className="cat-sacola-topo">
-        <h2>{t('Sua sacolinha')}</h2>
+        <h2>{qtd === 0 ? t('A sua sacolinha está vazia') : total > 0 ? t('Sua sacolinha totaliza {valor}.', { valor: moeda(total, idioma()) }) : t('Sua sacolinha')}</h2>
         {qtd > 0 && <small>{t('{n} item(ns)', { n: qtd })}</small>}
       </div>
       {itens.length === 0 && (
         <div className="cat-sacola-vazia">
-          <span className="cat-vazio-icone"><IconeSacola /></span>
-          <b>{t('Sacolinha vazia')}</b>
-          <p>{t('Toque em um produto e em "Adicionar à sacolinha".')}</p>
+          <button className="cat-sacola-continuar" onClick={fecharFolha}>{t('Continuar comprando')}</button>
         </div>
       )}
       <div className="cat-itens">
@@ -945,11 +946,14 @@ function Sacola({ itens, loja, endereco, mudarQtd, esvaziar, onFechar }) {
               {escolhas.length > 0 && <small className="cat-item-var">{textoEscolhas(p, escolhas)}</small>}
               <span className="cat-item-baixo">
                 <span className="cat-qtd-botoes">
-                  <button onClick={() => mudarQtd(p.id, -1, escolhas)} aria-label={qtd === 1 ? t('Tirar') : '-1'}>{qtd === 1 ? <IconeLixo /> : '−'}</button>
+                  <button onClick={() => mudarQtd(p.id, -1, escolhas)} disabled={qtd === 1} aria-label="-1">−</button>
                   <b>{qtd}</b>
                   <button onClick={() => mudarQtd(p.id, 1, escolhas)} aria-label="+1">+</button>
                 </span>
-                <b className="cat-item-preco">{p.preco == null ? <small>{t('Consulte')}</small> : valor(precoComEscolhas(p, escolhas) * qtd)}</b>
+                <span className="cat-item-direita">
+                  <b className="cat-item-preco">{p.preco == null ? <small>{t('Consulte')}</small> : valor(precoComEscolhas(p, escolhas) * qtd)}</b>
+                  <button className="cat-item-remover" onClick={() => mudarQtd(p.id, -qtd, escolhas)}>{t('Remover')}</button>
+                </span>
               </span>
             </span>
           </div>
@@ -980,9 +984,10 @@ function Sacola({ itens, loja, endereco, mudarQtd, esvaziar, onFechar }) {
           {semPreco && <small className="cat-obs">{t('+ itens sob consulta')}</small>}
           <div className="cat-acoes">
             {modos.length > 0 && !receber
-              ? <button className="cat-botao whats incompleto" onClick={() => setFalta((n) => n + 1)}><IconeWhats /> {t('Escolha entrega ou retirada')}</button>
-              : <a className="cat-botao whats" href={linkWhatsapp(loja.whatsapp, mensagem)} onClick={() => contar(endereco, 'pedido')} target="_blank" rel="noopener noreferrer"><IconeWhats /> {t('Enviar pedido pelo WhatsApp')}</a>}
-            <button className="cat-link" onClick={() => { if (window.confirm(t('Esvaziar a sacolinha?'))) esvaziar() }}>{t('Esvaziar')}</button>
+              ? <button className="cat-botao cat-sacola-enviar incompleto" onClick={() => setFalta((n) => n + 1)}>{t('Escolha entrega ou retirada')}</button>
+              : <a className="cat-botao cat-sacola-enviar" href={linkWhatsapp(loja.whatsapp, mensagem)} onClick={() => contar(endereco, 'pedido')} target="_blank" rel="noopener noreferrer"><IconeWhats /> {t('Enviar pedido pelo WhatsApp')}</a>}
+            <button className="cat-sacola-continuar" onClick={fecharFolha}>{t('Continuar comprando')}</button>
+            <button className="cat-link" onClick={() => { if (window.confirm(t('Esvaziar a sacolinha?'))) esvaziar() }}>{t('Esvaziar sacolinha')}</button>
           </div>
         </div>
       )}
@@ -1006,7 +1011,6 @@ const IconeSeta = () => <Svg size={14}><path d="M9 6l6 6-6 6" /></Svg>
 const IconeX = () => <Svg><path d="M6 6l12 12M18 6L6 18" /></Svg>
 const IconeFiltro = () => <Svg size={18}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></Svg>
 const IconeSacola = () => <Svg><path d="M5.5 8.5h13v10.2a2.3 2.3 0 0 1-2.3 2.3H7.8a2.3 2.3 0 0 1-2.3-2.3z" /><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" /></Svg>
-const IconeLixo = () => <Svg size={16}><path d="M4 7h16" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></Svg>
 const IconeSemFoto = () => <Svg size={28}><rect x="3" y="5" width="18" height="15" rx="2" /><circle cx="9" cy="10.5" r="1.8" /><path d="M21 16l-5-5-8 9" /></Svg>
 const IconeLupa = () => <Svg><circle cx="10.8" cy="10.8" r="6.3" /><path d="M19.5 19.5l-4.2-4.2" /></Svg>
 const IconeMenu = () => <Svg size={22}><path d="M4 7h16M4 12h16M4 17h16" /></Svg>

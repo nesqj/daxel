@@ -1063,3 +1063,38 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
   .cat-lojas-corpo.sem-mapa { grid-template-columns: minmax(0, 480px) }
   .cat-lojas-mapa { height: 560px }
 }
+
+/* ---------- sacolinha no padrão Apple/iPlace: título grande com o total ("Sua sacolinha totaliza R$ …"),
+   itens com foto em quadro arredondado, quantidade em pílula e "Remover" em azul, resumo com o total grande,
+   botão azul em pílula e "Continuar comprando" em azul */
+.cat-sacola-topo { flex-direction: column; align-items: flex-start; gap: 4px; padding: 0 64px 20px 22px }
+.cat-sacola-topo h2 { font-family: var(--fonte-titulo); font-size: 24px; font-weight: 600; letter-spacing: .009em; line-height: 1.17; overflow-wrap: anywhere }
+.cat-sacola-topo h2::after { display: none }
+.cat-sacola-topo small { font-size: 14px; letter-spacing: -.016em }
+.cat-sacola-vazia { padding: 28px 22px; align-items: center }
+.cat-sacola-continuar { background: none; border: none; padding: 8px; color: #0066cc; font-size: 15px; letter-spacing: -.012em; cursor: pointer }
+.cat-sacola-continuar:hover { text-decoration: underline; text-underline-offset: 2px }
+.cat-item { gap: 16px; padding: 20px 0 }
+.cat-item-foto { width: 92px; height: 92px; border-radius: 14px }
+.cat-item-txt > b { font-family: var(--fonte-titulo); font-size: 17px; font-weight: 600; letter-spacing: -.022em; line-height: 1.25 }
+.cat-item-var { font-size: 14px; letter-spacing: -.016em; margin-top: 2px }
+.cat-item-baixo { align-items: flex-start; margin-top: 12px }
+.cat-item-direita { display: flex; flex-direction: column; align-items: flex-end; gap: 4px }
+.cat-item-preco { font-size: 17px; font-weight: 600; letter-spacing: -.022em }
+.cat-item-remover { background: none; border: none; padding: 2px 0; color: #0066cc; font-size: 14px; letter-spacing: -.016em; cursor: pointer }
+.cat-item-remover:hover { text-decoration: underline; text-underline-offset: 2px }
+.cat-qtd-botoes { border-color: var(--bd) }
+.cat-qtd-botoes button:disabled { opacity: .3; cursor: default; background: none; transform: none }
+.cat-qtd-botoes b { font-size: 15px; font-weight: 600 }
+.cat-total { margin-top: 22px; font-size: 21px; font-weight: 600; color: var(--txt); letter-spacing: .011em }
+.cat-total b { font-size: 21px; letter-spacing: .011em }
+.cat-sacola .cat-obs { font-size: 14px; color: var(--mut); letter-spacing: -.016em }
+.cat-sacola .cat-acoes { gap: 6px; margin-top: 22px }
+.cat-sacola-enviar { min-height: 50px; border-radius: 12px; background: #0071e3; color: #fff; font-size: 17px; font-weight: 400; letter-spacing: -.022em }
+.cat-sacola-enviar:hover { background: #0077ed }
+.cat-sacola-enviar svg { width: 20px; height: 20px }
+.cat-sacola-enviar.incompleto { background: var(--poco); color: var(--txt) }
+.cat-sacola .cat-link { color: var(--mut); text-decoration: none; font-size: 13px }
+.cat-sacola .cat-link:hover { color: var(--bad); text-decoration: underline }
+:root[data-tema=escuro] :is(.cat-sacola-continuar, .cat-item-remover) { color: #2997ff }
+@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) :is(.cat-sacola-continuar, .cat-item-remover) { color: #2997ff } }
