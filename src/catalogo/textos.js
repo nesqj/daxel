@@ -7,7 +7,6 @@ const EN = {
   'Nenhum produto encontrado.': 'No products found.',
   'Este catálogo ainda não tem produtos.': 'This catalog has no products yet.',
   'Adicionar à sacolinha': 'Add to bag',
-  'Na sacolinha': 'In the bag',
   'Perguntar no WhatsApp': 'Ask on WhatsApp',
   'Sua sacolinha': 'Your bag',
   'Sacolinha vazia': 'Your bag is empty',
@@ -80,7 +79,6 @@ const EN = {
   'Como comprar': 'How to buy',
   'Ver todas as informações': 'See all store info',
   'Contato': 'Contact',
-  'Ver': 'View',
   'Adicionado!': 'Added!',
   'Descrição': 'Description',
   'Compartilhar produto': 'Share product',
@@ -104,7 +102,10 @@ const EN = {
   'no Pix': 'with Pix',
   '{valor} no Pix': '{valor} with Pix',
   'ou {n}x de {valor}': 'or {n}x of {valor}',
-  'no Pix ({n}% de desconto)': 'with Pix ({n}% off)',
+  'ou até {n}x de {valor}': 'or up to {n}x of {valor}',
+  '{n}% de desconto no Pix': '{n}% off with Pix',
+  'ou {valor} nas outras formas': 'or {valor} with other methods',
+  'Adicionar': 'Add',
   'No Pix ({n}% de desconto)': 'With Pix ({n}% off)',
 }
 

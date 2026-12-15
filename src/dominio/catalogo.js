@@ -70,8 +70,9 @@ export function corDoNome(nome) {
   const [primeira, segunda] = n.split('-') // "Azul Marinho", "Preto fosco": tenta as duas primeiras palavras, depois a primeira
   return NOMES_DE_COR[primeira + '-' + segunda] || NOMES_DE_COR[primeira] || null
 }
+export const ehGrupoDeCor = (g) => /^(cor|cores|colou?r)$/.test(semAcento(g?.nome || ''))
 export function coresDoProduto(p) {
-  const g = (Array.isArray(p?.variacoes) ? p.variacoes : []).find((v) => v && /^(cor|cores|colou?r)$/.test(semAcento(v.nome || '')) && Array.isArray(v.opcoes))
+  const g = (Array.isArray(p?.variacoes) ? p.variacoes : []).find((v) => v && ehGrupoDeCor(v) && Array.isArray(v.opcoes))
   return g ? g.opcoes.map((o) => ({ nome: o, cor: corDoNome(o) })).filter((c) => c.cor) : []
 }
 export const corValida = (s) => /^#[0-9a-f]{6}$/i.test(s || '')

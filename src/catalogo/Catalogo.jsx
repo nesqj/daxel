@@ -7,7 +7,7 @@ import { buscarCatalogo, configurado, registrar, urlFoto } from './dados.js'
 import { definirIdioma, idioma, t } from './textos.js'
 import { useFolhaMovel } from '../componentes/useFolhaMovel.js'
 import IconeCategoria from '../componentes/IconeCategoria.jsx'
-import { aparencia, bannersDe, iconeDaCategoria, condicoesPreco, precoNoPix, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
+import { aparencia, bannersDe, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
 
 const chaveCache = (e) => 'daxel-cat-' + e
 const chaveSacola = (e) => 'daxel-sacola-' + e
@@ -619,6 +619,31 @@ function DetalheProduto({ p, onFechar, ...resto }) {
   )
 }
 
+// Preço da página do produto, no jeito das lojas grandes: o preço antigo riscado, o preço principal grande
+// (no Pix, quando a loja dá desconto), quanto o cliente economiza em verde e as parcelas. "compacto" = barra de baixo.
+function BlocoPreco({ p, precoAgora, faltaPreco, compacto }) {
+  if (p.preco == null) return <div className={'cat-bp' + (compacto ? ' compacto' : '')}><b className="cat-bp-valor consulte">{t('Consulte')}</b></div>
+  const pix = COND.pix_desconto > 0 ? precoNoPix(precoAgora, COND.pix_desconto) : null
+  const principal = pix ?? precoAgora
+  const riscado = p.preco_antigo > 0 && !faltaPreco ? precoAgora + p.preco_antigo - p.preco : null
+  const economia = riscado ? Math.round((1 - principal / riscado) * 100) : 0
+  const parcelas = textoParcelas(precoAgora)
+  return (
+    <div className={'cat-bp' + (compacto ? ' compacto' : '')}>
+      {riscado && <s className="cat-bp-antigo">{valor(riscado)}</s>}
+      <span className="cat-bp-linha">
+        {faltaPreco && <small>{t('A partir de')}</small>}
+        <b key={principal} className="cat-bp-valor">{valor(principal)}</b>
+        {pix != null && <small>{t('no Pix')}</small>}
+      </span>
+      {!compacto && (economia > 0 ? <span className="cat-bp-economia">-{economia}%</span>
+        : pix != null && <span className="cat-bp-economia">{t('{n}% de desconto no Pix', { n: COND.pix_desconto })}</span>)}
+      {parcelas ? <span className="cat-bp-parcelas">{t('ou até {n}x de {valor}', { n: COND.parcelas, valor: valor(valorDaParcela(precoAgora, COND.parcelas)) })}</span>
+        : pix != null && <span className="cat-bp-parcelas">{t('ou {valor} nas outras formas', { valor: valor(precoAgora) })}</span>}
+    </div>
+  )
+}
+
 function PaginaProduto({ p, loja, endereco, fatos, categoria, relacionados, qtdNaSacola, onAdicionar, onTrocar, onVerSacola }) {
   const [foto, setFoto] = useState(0)
   const vs = variacoesDe(p)
@@ -632,7 +657,6 @@ function PaginaProduto({ p, loja, endereco, fatos, categoria, relacionados, qtdN
   const mudaPreco = p.preco != null && temExtras(p)
   const precoAgora = p.preco == null ? null : vs.reduce((s, g, i) => s + (escolhas[i] ? extraDe(g, escolhas[i]) : Math.min(...g.opcoes.map((o) => extraDe(g, o)))), p.preco)
   const faltaPreco = mudaPreco && vs.some((g, i) => !escolhas[i] && new Set(g.opcoes.map((o) => extraDe(g, o))).size > 1)
-  const off = desconto(p.preco_antigo, p.preco)
   const raiz = useRef(null)
   // ao trocar de produto, volta para o topo da folha
   useEffect(() => { raiz.current?.closest('.cat-folha')?.scrollTo({ top: 0 }) }, [])
@@ -672,7 +696,6 @@ function PaginaProduto({ p, loja, endereco, fatos, categoria, relacionados, qtdN
             <div className="cat-trilho" ref={trilho} onScroll={rolar}>
               {p.fotos.map((f, i) => <img key={f} src={urlFoto(f)} alt={t('Foto {n} de {total}', { n: i + 1, total: p.fotos.length })} loading={i ? 'lazy' : 'eager'} decoding="async" />)}
             </div>
-            {off > 0 && <span className="cat-selo grande">-{off}%</span>}
             {p.fotos.length > 1 && (
               <div className="cat-pontos">
                 {p.fotos.map((f, i) => <button key={f} className={i === foto ? 'on' : ''} onClick={() => irPara(i)} aria-label={t('Foto {n} de {total}', { n: i + 1, total: p.fotos.length })} />)}
@@ -694,38 +717,27 @@ function PaginaProduto({ p, loja, endereco, fatos, categoria, relacionados, qtdN
       <div className="cat-pd-info">
         {categoria && <small className="cat-pd-cat">{categoria}</small>}
         <h2>{p.nome}</h2>
-        <div className="cat-pd-preco">
-          <b key={precoAgora} className={'cat-preco grande' + (p.preco == null ? ' consulte' : '') + (mudaPreco ? ' muda' : '')}>
-            {p.preco == null ? t('Consulte') : faltaPreco ? <><small>{t('A partir de')}</small> {valor(precoAgora)}</> : valor(precoAgora)}
-          </b>
-          {p.preco_antigo > 0 && p.preco != null && !faltaPreco && (
-            <span className="cat-promo"><s>{valor(precoAgora + p.preco_antigo - p.preco)}</s><span className="cat-selo solto">-{off}%</span></span>
-          )}
-        </div>
-        {p.preco != null && (COND.pix_desconto > 0 || COND.parcelas > 1) && (
-          <p className="cat-pd-condicoes">
-            {COND.pix_desconto > 0 && <span><b>{valor(precoNoPix(precoAgora, COND.pix_desconto))}</b> {t('no Pix ({n}% de desconto)', { n: COND.pix_desconto })}</span>}
-            {COND.parcelas > 1 && <span>{textoParcelas(precoAgora)}</span>}
-          </p>
-        )}
+        <div className={'cat-pd-preco' + (mudaPreco ? ' muda' : '')} key={precoAgora}><BlocoPreco p={p} precoAgora={precoAgora} faltaPreco={faltaPreco} /></div>
 
-        {vs.map((g, i) => (
-          <div key={g.nome} className={'cat-var' + (falta === i ? ' falta' : '')}>
-            <span className="cat-var-nome">{g.nome}{escolhas[i] ? <small>{escolhas[i]}</small> : falta === i && <em>{t('Escolha uma opção')}</em>}</span>
-            <div className="cat-var-ops" role="radiogroup" aria-label={g.nome}>
-              {g.opcoes.map((o) => (
-                <button key={o} role="radio" aria-checked={escolhas[i] === o} className={escolhas[i] === o ? 'on' : ''} onClick={() => escolher(i, o)}>{o}{p.preco != null && extraDe(g, o) > 0 && <small>+{valor(extraDe(g, o))}</small>}</button>
-              ))}
+        {vs.map((g, i) => {
+          const deCor = ehGrupoDeCor(g)
+          return (
+            <div key={g.nome} className={'cat-var' + (falta === i ? ' falta' : '')}>
+              <span className="cat-var-nome">{t('Escolha: {nome}', { nome: g.nome })}{escolhas[i] ? <small> – {escolhas[i]}</small> : falta === i && <em>{t('Escolha uma opção')}</em>}</span>
+              <div className={'cat-var-ops' + (deCor ? ' cores' : ' caixas')} role="radiogroup" aria-label={g.nome}>
+                {g.opcoes.map((o) => {
+                  const cor = deCor && corDoNome(o)
+                  const extra = p.preco != null && extraDe(g, o) > 0 && <small>+{valor(extraDe(g, o))}</small>
+                  return cor
+                    ? <button key={o} role="radio" aria-checked={escolhas[i] === o} aria-label={o} title={o} className={'cat-var-cor' + (escolhas[i] === o ? ' on' : '')} onClick={() => escolher(i, o)}><i style={{ background: cor }} />{extra}</button>
+                    : <button key={o} role="radio" aria-checked={escolhas[i] === o} className={escolhas[i] === o ? 'on' : ''} onClick={() => escolher(i, o)}><span>{o}</span>{extra}</button>
+                })}
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
 
         <div className="cat-acoes">
-          {naSacola && !colocou
-            ? <button className="cat-botao" onClick={onVerSacola}><IconeSacola /> {t('Na sacolinha')} ({naSacola}) · {t('Ver')}</button>
-            : <button className={'cat-botao' + (completo ? '' : ' incompleto') + (colocou ? ' ok' : '')} onClick={adicionar} disabled={!loja.whatsapp}>
-              {colocou ? <><IconeCerto /> {t('Adicionado!')}</> : <><IconeSacola /> {completo ? t('Adicionar à sacolinha') : t('Escolha: {nome}', { nome: vs[escolhas.findIndex((x) => !x)].nome })}</>}
-            </button>}
           {loja.whatsapp
             ? <a className="cat-botao sec" href={linkWhatsapp(loja.whatsapp, mensagem)} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer"><IconeWhats /> {t('Perguntar no WhatsApp')}</a>
             : <small className="cat-obs">{t('Esta loja ainda não informou o WhatsApp.')}</small>}
@@ -759,6 +771,17 @@ function PaginaProduto({ p, loja, endereco, fatos, categoria, relacionados, qtdN
           </div>
         </div>
       )}
+
+      {/* barra fixa no pé: o preço (com o que já foi escolhido) e o botão de pôr na sacolinha */}
+      <div className="cat-pd-barra">
+        <BlocoPreco p={p} precoAgora={precoAgora} faltaPreco={faltaPreco} compacto />
+        {naSacola && !colocou
+          ? <button className="cat-botao" onClick={onVerSacola}><IconeSacola /> {t('Ver sacolinha')} ({naSacola})</button>
+          : <button className={'cat-botao' + (completo ? '' : ' incompleto') + (colocou ? ' ok' : '')} onClick={adicionar} disabled={!loja.whatsapp}>
+            {colocou ? <><IconeCerto /> {t('Adicionado!')}</> : completo ? <><IconeSacola /> {t('Adicionar')}</> : t('Escolha: {nome}', { nome: vs[escolhas.findIndex((x) => !x)].nome })}
+          </button>}
+      </div>
+
     </div>
   )
 }

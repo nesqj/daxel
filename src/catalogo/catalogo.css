@@ -255,15 +255,6 @@ a { color: inherit }
 .cat-preco.consulte { font-size: 13.5px; font-weight: 400; color: var(--mut) }
 .cat-preco:has(.cat-antigo) { color: var(--oferta) }
 .cat-antigo { font-size: 13px; font-weight: 400; color: var(--mut); text-decoration-thickness: 1px }
-/* selos na foto: letras maiúsculas pequenas, no canto de cima */
-.cat-selo {
-  position: absolute; top: 10px; right: 10px; z-index: 1; padding: 4px 8px; border-radius: 3px;
-  background: var(--oferta); color: #fff; font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; line-height: 1.3; font-variant-numeric: tabular-nums;
-  pointer-events: none
-}
-.cat-selo.neutro { background: var(--bg); color: var(--txt) }
-.cat-selo.solto { position: static }
-.cat-selo.grande { top: 14px; left: 14px; right: auto; font-size: 11px; padding: 5px 10px }
 /* quantas fotos o produto tem: pontinhos no pé da foto */
 .cat-mais-fotos { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; z-index: 1 }
 .cat-mais-fotos i { width: 5px; height: 5px; border-radius: 50%; background: var(--txt); opacity: .25 }
@@ -300,7 +291,6 @@ a { color: inherit }
 :root[data-vitrine=lista] .cat-preco { margin-top: 4px }
 :root[data-vitrine=lista] .cat-mais { right: 6px; bottom: 6px; width: 34px; height: 34px }
 :root[data-vitrine=lista] .cat-mais svg { width: 17px; height: 17px }
-:root[data-vitrine=lista] .cat-selo { top: 6px; right: 6px; padding: 3px 5px; font-size: 9px }
 :root[data-vitrine=lista] .cat-mais-fotos { display: none }
 @media (min-width: 900px) {
   :root[data-vitrine=lista] .cat-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px }
@@ -419,12 +409,7 @@ a { color: inherit }
 .cat-pd-cat { color: var(--mut); font-size: 11.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px }
 .cat-pd-info h2 { font-size: 23px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; overflow-wrap: anywhere; padding-right: 8px }
 .cat-pd-preco { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px }
-.cat-preco.grande { margin: 0; font-size: 19px; letter-spacing: -.01em; font-weight: 500 }
-.cat-preco.grande small { font-size: 14px }
-.cat-preco.grande.consulte { font-size: 18px }
-.cat-preco.grande.muda { animation: cat-preco-muda .3s cubic-bezier(.32, .72, 0, 1) }
 @keyframes cat-preco-muda { from { opacity: .4; transform: translateY(3px) } }
-.cat-promo { display: inline-flex; align-items: center; gap: 8px; color: var(--mut); font-size: 15px }
 .cat-acoes { display: flex; flex-direction: column; gap: 10px; margin-top: 22px }
 .cat-acoes .cat-botao { width: 100% }
 .cat-obs { color: var(--mut); text-align: center; display: block; font-size: 13px }
@@ -468,7 +453,6 @@ a { color: inherit }
   .cat-miniaturas img { width: 100%; height: 100%; object-fit: cover }
   .cat-pd-info { padding: 36px 36px 8px 36px }
   .cat-pd-info h2 { font-size: 28px; padding-right: 40px }
-  .cat-preco.grande { font-size: 21px }
   .cat-pd-rel { grid-column: 1 / -1; margin: 26px 24px 0; padding: 26px 0 0 }
   .cat-rel-trilho { padding-right: 0 }
   .cat-rel { flex-basis: calc((100% - 60px) / 6); min-width: 130px }
@@ -581,7 +565,7 @@ a { color: inherit }
 .cat-botao, .cat-icone, .cat-menu-pc button, .cat-menu-lista button, .cat-qtd-botoes button, .cat-fechar, .cat-barra-sacola, .cat-mais, .cat-var-ops button { -webkit-tap-highlight-color: transparent; touch-action: manipulation }
 @media (prefers-reduced-motion: reduce) {
   .cat-folha, .cat-fundo.lado .cat-folha, .cat-menu-painel { animation: cat-esmaece .2s ease !important }
-  .cat-barra-sacola, .cat-qtd, .cat-mais-n, .cat-preco.grande.muda, .cat-var.falta .cat-var-ops { animation: none !important }
+  .cat-barra-sacola, .cat-qtd, .cat-mais-n, .cat-var.falta .cat-var-ops { animation: none !important }
   .cat-foto img, .cat-menu-pc button::after, .cat-pontos button { transition: none !important }
   .cat-card:hover .cat-foto img, .cat-rel:hover .cat-foto img { transform: none !important }
   .cat-botao:active, .cat-icone:active, .cat-mais:active, .cat-barra-sacola:active, .cat-card-abrir:active .cat-foto, .cat-var-ops button:active, .cat-qtd-botoes button:active, .cat-fechar:active { transform: none !important }
@@ -737,8 +721,6 @@ a { color: inherit }
 .cat-destaques .cat-etiqueta:not(.oferta) { display: none } /* em Destaques, a etiqueta "Destaque" seria repetida */
 /* preço no Pix e parcelas */
 .cat-card .cat-parcelas, .cat-rel .cat-parcelas { flex-basis: 100%; font-size: 12.5px; color: var(--mut) }
-.cat-pd-condicoes { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 0; font-size: 14px; color: var(--mut) }
-.cat-pd-condicoes b { color: var(--txt); font-weight: 600 }
 .cat-total-pix { color: var(--txt) }
 /* faixa de categorias com desenhos de linha (ícones): sem caixa; na escolhida, o desenho e o nome ficam mais fortes */
 .cat-atalho-desenho { height: 46px; display: grid; place-items: end center; padding-bottom: 2px; transition: transform .12s ease-out }
@@ -753,3 +735,63 @@ a { color: inherit }
 @media (prefers-color-scheme: light) { :root:not([data-tema=escuro]):not([data-tema=claro]) { --poco: #f5f5f7; --mistura-foto: multiply } }
 .cat-foto img, .cat-trilho img, .cat-item-foto img, .cat-atalho-foto img, .cat-miniaturas img { mix-blend-mode: var(--mistura-foto, normal) }
 .cat-trilho, .cat-item-foto, .cat-atalho-foto, .cat-miniaturas button { isolation: isolate }
+
+/* ---------- página do produto no jeito das lojas grandes (preço com Pix e parcelas, cor em bolinhas, opções em caixas, barra fixa) */
+:root { --economia: #3fb950 }
+:root[data-tema=claro] { --economia: #1a7f37 }
+@media (prefers-color-scheme: light) { :root:not([data-tema=escuro]):not([data-tema=claro]) { --economia: #1a7f37 } }
+.cat-pd-preco { display: block; margin-top: 14px }
+.cat-pd-preco.muda .cat-bp-valor { animation: cat-preco-muda .3s cubic-bezier(.32, .72, 0, 1) }
+.cat-bp { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-variant-numeric: tabular-nums; min-width: 0 }
+.cat-bp-antigo { font-size: 14px; color: var(--mut); text-decoration-thickness: 1px }
+.cat-bp-linha { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px }
+.cat-bp-linha small { font-size: 13px; color: var(--mut) }
+.cat-bp-valor { font-size: 28px; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; color: var(--txt) }
+.cat-bp-valor.consulte { font-size: 20px; font-weight: 500; color: var(--mut) }
+.cat-bp-economia { font-size: 14px; font-weight: 600; color: var(--economia) }
+.cat-bp-parcelas { font-size: 14px; font-weight: 500; color: var(--txt-2) }
+/* nome da opção: "Escolha: Cor – Azul" */
+.cat-var { margin-top: 24px }
+.cat-var-nome { font-size: 15px; font-weight: 600; letter-spacing: -.01em; text-transform: none; margin-bottom: 12px; display: block }
+.cat-var-nome small { font-size: 15px; font-weight: 400; color: var(--txt-2) }
+.cat-var-nome em { display: block; margin-top: 2px }
+/* cor: bolinhas grandes com anel na escolhida */
+.cat-var-ops.cores { gap: 12px }
+.cat-var-ops .cat-var-cor { min-width: 0; min-height: 0; width: 46px; height: 46px; padding: 0; border-radius: 50%; border: none; background: none; position: relative; gap: 2px }
+.cat-var-cor i { width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--txt) 18%, transparent); transition: transform .15s ease-out }
+.cat-var-ops .cat-var-cor.on { background: none; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--loja) }
+.cat-var-cor small { position: absolute; top: 100%; margin-top: 6px; white-space: nowrap; font-size: 10.5px }
+.cat-var-ops.cores:has(small) { margin-bottom: 18px }
+@media (hover: hover) { .cat-var-ops .cat-var-cor:hover { border: none } .cat-var-cor:not(.on):hover i { transform: scale(1.06) } }
+/* outras opções: caixas do tamanho da tela, uma embaixo da outra; o acréscimo de preço à direita */
+.cat-var-ops.caixas { flex-direction: column; gap: 10px }
+.cat-var-ops.caixas button {
+  flex-direction: row; justify-content: space-between; align-items: center; width: 100%; min-height: 52px; padding: 0 16px; border-radius: 12px;
+  font-size: 15px; text-align: left
+}
+.cat-var-ops.caixas button.on { background: var(--bg); color: var(--txt); border-color: var(--loja); box-shadow: inset 0 0 0 1px var(--loja); font-weight: 600 }
+.cat-var-ops.caixas button.on small { color: var(--mut); opacity: 1 }
+.cat-var-ops.caixas button small { font-size: 13px }
+.cat-var-ops.caixas button:active { transform: scale(.99) }
+.cat-var.falta .cat-var-ops .cat-var-cor { border: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--bad) 60%, transparent) }
+/* barra fixa no pé da folha: preço à esquerda, botão à direita; vidro por cima do conteúdo */
+.cat-pd-barra {
+  position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 24px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--bg) 92%, transparent); border-top: 1px solid var(--bd);
+  backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%)
+}
+.cat-pd-barra .cat-bp-antigo { font-size: 12px }
+.cat-pd-barra .cat-bp-valor { font-size: 18px; letter-spacing: -.015em }
+.cat-pd-barra .cat-bp-linha small, .cat-pd-barra .cat-bp-parcelas { font-size: 11.5px }
+.cat-pd-barra .cat-botao { flex: none; min-height: 50px; padding: 0 22px; max-width: 58%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.cat-pd-rel + .cat-pd-barra { margin-top: 0 }
+@media (min-width: 768px) {
+  .cat-pd-barra { grid-column: 1 / -1; padding: 14px 24px; border-radius: 0 0 var(--raio) var(--raio) }
+  .cat-pd-barra .cat-botao { min-width: 240px }
+  .cat-bp-valor { font-size: 32px }
+}
+@media (prefers-reduced-transparency: reduce) { .cat-pd-barra { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none } }
+@media (prefers-reduced-motion: reduce) { .cat-pd-preco.muda .cat-bp-valor { animation: none } .cat-var-cor i { transition: none } }
+/* a folha do produto não tem folga embaixo: a barra fixa fica colada no pé da tela (ela mesma respeita a área do gesto do iPhone) */
+.cat-folha.cat-detalhe { padding-bottom: 0 }
