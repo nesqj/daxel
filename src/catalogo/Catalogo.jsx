@@ -589,7 +589,6 @@ function Menu({ loja, endereco, categorias, atual, onEscolher, onInfo, onFechar 
     return () => { document.body.classList.remove('sem-rolar'); window.removeEventListener('keydown', tecla) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const whats = loja.whatsapp && { href: linkWhatsapp(loja.whatsapp), onClick: () => contar(endereco, 'whats'), target: '_blank', rel: 'noopener noreferrer' }
-  const insta = loja.instagram && { href: `https://instagram.com/${loja.instagram}`, target: '_blank', rel: 'noopener noreferrer' }
   return (
     <div className={'cat-menu' + (saindo ? ' saindo' : '')} onClick={fechar} onAnimationEnd={(e) => { if (saindo && e.target === painel.current) onFechar() }}>
       <nav ref={painel} tabIndex={-1} className="cat-menu-painel" aria-label={t('Menu')} onClick={(e) => e.stopPropagation()}>
@@ -603,18 +602,15 @@ function Menu({ loja, endereco, categorias, atual, onEscolher, onInfo, onFechar 
               {categorias.map((c) => <li key={c.id}><button className={atual === c.id ? 'on' : ''} onClick={() => onEscolher(c.id)}>{c.nome}<IconeSeta /></button></li>)}
               <li><button className={atual === 'todos' ? 'on' : ''} onClick={() => onEscolher('todos')}>{t('Todos os produtos')}<IconeSeta /></button></li>
             </ul>
-            {/* parte de baixo no jeito do menu da Apple: um título pequeno e cinza e links em texto, sem ícones */}
-            {(temInformacoes(loja) || whats || insta) && (
-              <div className="cat-menu-loja">
-                <p className="cat-menu-sub">{t('Fale com a loja')}</p>
-                <ul>
-                  {temInformacoes(loja) && <li><button onClick={onInfo}>{t('Informações da loja')}</button></li>}
-                  {whats && <li><a {...whats}>WhatsApp <small>{mostrarWhatsapp(loja.whatsapp)}</small></a></li>}
-                  {insta && <li><a {...insta}>Instagram <small>@{loja.instagram}</small></a></li>}
-                </ul>
-              </div>
+            {/* depois das categorias, como na iPlace: "Lojas" (abre as informações da loja) e "Assistência Técnica" */}
+            {(temInformacoes(loja) || whats) && (
+              <ul className="cat-menu-lista cat-menu-mais">
+                {temInformacoes(loja) && <li><button onClick={onInfo}>{t('Lojas')}</button></li>}
+                {whats && <li><a href={linkWhatsapp(loja.whatsapp, t('Olá, {loja}! Preciso de assistência técnica.', { loja: loja.nome }))} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer">{t('Assistência Técnica')}</a></li>}
+              </ul>
             )}
         </div>
+        <a className="cat-menu-entrar" href="/"><IconePessoa /> {t('Entrar')}</a>
       </nav>
     </div>
   )
@@ -994,6 +990,7 @@ const IconeCaixa = () => <Svg><path d="M3 7l9-4 9 4v10l-9 4-9-4z" /><path d="M3 
 const IconeCaminhao = () => <Svg><path d="M2 6h11v10H2zM13 9h4.5L21 12.5V16h-8" /><circle cx="6" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></Svg>
 const IconeCartao = () => <Svg><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h4" /></Svg>
 const IconeSetaBaixo = () => <Svg size={14}><path d="M6 9l6 6 6-6" /></Svg>
+const IconePessoa = () => <Svg size={20}><circle cx="12" cy="8" r="4" /><path d="M4.5 20c1.2-3.6 4.2-5.5 7.5-5.5s6.3 1.9 7.5 5.5" /></Svg>
 const IconeSeta = () => <Svg size={14}><path d="M9 6l6 6-6 6" /></Svg>
 const IconeX = () => <Svg><path d="M6 6l12 12M18 6L6 18" /></Svg>
 const IconeFiltro = () => <Svg size={18}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></Svg>

@@ -1025,17 +1025,6 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 .cat-rel .cat-preco:has(.cat-antigo) { color: var(--oferta) }
 @media (min-width: 900px) { .cat-rel { flex-basis: calc((100% - 60px) / 5); min-width: 150px } }
 
-/* menu do celular, parte de baixo no jeito da Apple: título pequeno e cinza, links em texto (sem ícones),
-   e o número/usuário em cinza ao lado */
-.cat-menu-loja { margin-top: 34px; padding-bottom: 12px }
-.cat-menu-sub { margin: 0 0 12px; font-size: 12px; line-height: 1.33; letter-spacing: -.01em; color: var(--mut) }
-.cat-menu-loja ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px }
-.cat-menu-loja a, .cat-menu-loja button {
-  display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 7px 0; background: none; border: none; text-align: left; text-decoration: none;
-  font-family: var(--fonte); font-size: 17px; font-weight: 600; letter-spacing: -.022em; color: var(--txt); -webkit-tap-highlight-color: transparent
-}
-.cat-menu-loja small { font-size: 14px; font-weight: 400; letter-spacing: -.016em; color: var(--mut) }
-.cat-menu-loja a:active, .cat-menu-loja button:active { opacity: .55 }
 
 /* Informações da loja no padrão Apple: logo e nome no meio, em letra grande; as informações num cartão
    cinza de cantos arredondados (como as listas do iPhone), com linhas finas que começam depois do ícone;
@@ -1061,3 +1050,20 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 @media (min-width: 768px) { .cat-info-lista, .cat-info > .cat-botao { margin-left: 28px; margin-right: 28px } }
 /* sem logo na janela de informações (como a Apple, a logo fica só no cabeçalho): só o nome, em letra grande */
 .cat-info-topo { padding-top: 8px }
+/* menu do celular, como na iPlace: depois das categorias, "Lojas" e "Assistência Técnica" em letra normal,
+   e o "Entrar" numa faixa cinza presa no pé do menu */
+.cat-menu-mais { margin-top: 0; border-top: none }
+.cat-menu-mais a, .cat-menu-mais button {
+  display: flex; align-items: center; width: 100%; min-height: 56px; padding: 0; background: none; border: none; text-align: left; text-decoration: none;
+  font-size: 15.5px; font-weight: 400; color: var(--txt); -webkit-tap-highlight-color: transparent
+}
+.cat-menu-mais a:active, .cat-menu-mais button:active { opacity: .55 }
+.cat-menu-painel { padding-bottom: 0 }
+.cat-menu-tela { flex: 1 0 auto; padding-bottom: 24px }
+.cat-menu-entrar {
+  position: sticky; bottom: 0; flex: none; display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 56px; padding-bottom: env(safe-area-inset-bottom); background: var(--poco); border-top: 1px solid var(--bd);
+  color: var(--txt); font-size: 15.5px; text-decoration: none; -webkit-tap-highlight-color: transparent
+}
+.cat-menu-entrar svg { width: 22px; height: 22px; stroke-width: 1.4 }
+.cat-menu-entrar:active { opacity: .6 }
