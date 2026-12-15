@@ -206,7 +206,6 @@ a { color: inherit }
   list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; padding: 24px 0;
   width: calc(100% - var(--lado) * 2); max-width: var(--largura); margin: 0 auto; border-bottom: 1px solid var(--bd)
 }
-.cat-fatos.sem-banner { margin-top: 22px; border-top: 1px solid var(--bd) }
 .cat-fatos li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; min-width: 0 }
 .cat-fatos svg { flex: none; width: 24px; height: 24px; color: var(--txt); stroke-width: 1.5 }
 .cat-fatos span { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-width: 100% }
@@ -542,7 +541,6 @@ a { color: inherit }
 /* ---------- tablet e computador */
 @media (min-width: 700px) {
   .cat-fatos { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 0; padding: 30px 0 }
-  .cat-fatos.sem-banner { margin-top: 36px }
   .cat-secao { margin-top: 64px }
   .cat-secao-topo { margin-bottom: 34px }
   .cat-secao-topo h2 { font-size: 24px }
@@ -831,3 +829,7 @@ a { color: inherit }
 @media (prefers-reduced-motion: reduce) { .cat-cab-info { transition: none } }
 @media (min-width: 1000px) { .cat-ferramentas { justify-content: center } } /* no computador a busca fica no topo; aqui sobra só o Filtrar */
 .cat-procura:has(.cat-procura-limpar) input::-webkit-search-cancel-button, .cat-cab-busca input::-webkit-search-cancel-button, .cat-ferramentas .cat-procura input::-webkit-search-cancel-button { -webkit-appearance: none; display: none }
+/* informações da loja acima do rodapé: uma linha separada do conteúdo, colada ao rodapé */
+.cat-fatos { margin-top: 40px; border-top: 1px solid var(--bd); border-bottom: none }
+.cat-fatos + .cat-rodape { margin-top: 0 }
+@media (min-width: 900px) { .cat-fatos { margin-top: 56px } }

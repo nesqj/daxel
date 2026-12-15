@@ -327,13 +327,8 @@ function Vitrine({ cat, endereco }) {
         )}
       </div>
 
-      {/* página inicial: banner (foto de capa escolhida pela loja) e o que a loja oferece */}
+      {/* página inicial: banner (foto de capa escolhida pela loja) */}
       {inicio && banners.length > 0 && <Banners fotos={banners} nome={loja.nome} />}
-      {inicio && fatos.length > 0 && (
-        <ul className={'cat-fatos' + (banners.length ? '' : ' sem-banner')}>
-          {fatos.map((f) => <li key={f.id}>{f.icone}<span><b>{f.titulo}</b>{f.texto && <small>{f.texto}</small>}</span></li>)}
-        </ul>
-      )}
 
       <main className="cat-conteudo">
         {capas.length > 0 && (
@@ -407,6 +402,13 @@ function Vitrine({ cat, endereco }) {
           </section>
         ))}
       </main>
+
+      {/* o que a loja oferece (entrega, retirada, atendimento…): logo acima do rodapé, em todas as páginas */}
+      {fatos.length > 0 && (
+        <ul className="cat-fatos">
+          {fatos.map((f) => <li key={f.id}>{f.icone}<span><b>{f.titulo}</b>{f.texto && <small>{f.texto}</small>}</span></li>)}
+        </ul>
+      )}
 
       <Rodape loja={loja} endereco={endereco} fatos={fatos} categorias={categorias} onCategoria={escolherCategoria} onInfo={() => setInfoAberta(true)} />
 
