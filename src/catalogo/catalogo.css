@@ -325,14 +325,15 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
 .cat-trilho img { flex: 0 0 100%; width: 100%; aspect-ratio: 1; max-height: 58vh; object-fit: cover; scroll-snap-align: center; background: var(--poco) }
 :root[data-foto=retrato] .cat-trilho img { aspect-ratio: 4 / 5; max-height: 64vh }
 :root[data-foto=paisagem] .cat-trilho img { aspect-ratio: 4 / 3 }
-.cat-fotos-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px }
-.cat-fotos-seta { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--txt); cursor: pointer; transition: background-color .15s, opacity .15s }
+.cat-fotos-nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 16px }
+.cat-fotos-seta { width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--txt); cursor: pointer; transition: background-color .15s, opacity .15s }
+.cat-fotos-seta svg { width: 20px; height: 20px; stroke-width: 2 }
 .cat-fotos-seta:first-child svg { transform: rotate(180deg) }
 .cat-fotos-seta:disabled { opacity: .3; cursor: default }
 @media (hover: hover) { .cat-fotos-seta:not(:disabled):hover { background: var(--poco) } }
 .cat-fotos-seta:active:not(:disabled) { transform: scale(.94) }
-.cat-pontos { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 70% }
-.cat-pontos button { width: 8px; height: 8px; padding: 0; border-radius: 50%; border: none; transition: background-color .2s }
+.cat-pontos { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 70% }
+.cat-pontos button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: none; transition: background-color .2s }
 .cat-miniaturas { display: flex; gap: 8px; margin-top: 12px; padding: 0 12px; overflow-x: auto; scrollbar-width: none }
 .cat-miniaturas::-webkit-scrollbar { display: none }
 .cat-miniaturas button { flex: 0 0 auto; width: 56px; height: 56px; padding: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--bd); background: var(--poco); opacity: .7; cursor: pointer; transition: opacity .15s, border-color .15s, box-shadow .15s }
