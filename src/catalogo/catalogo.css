@@ -110,15 +110,6 @@ a { color: inherit }
   -webkit-tap-highlight-color: transparent
 }
 .cat-marca > span:last-child { font-weight: 700; font-size: 18px; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.cat-logo { display: grid; place-items: center; overflow: hidden; flex: none; background: var(--campo) }
-.cat-logo img { width: 100%; height: 100%; object-fit: cover; background: #fff }
-.cat-logo b { width: 100%; height: 100%; display: grid; place-items: center; background: var(--loja); color: var(--loja-txt); font-weight: 700 }
-.cat-logo.pequena { width: 30px; height: 30px; border-radius: 50% }
-.cat-logo.pequena b { font-size: 14px }
-.cat-logo.media { width: 52px; height: 52px; border-radius: 50% }
-.cat-logo.media b { font-size: 22px }
-.cat-logo.grande { width: 84px; height: 84px; border-radius: 50%; border: 1px solid var(--bd) }
-.cat-logo.grande b { font-size: 34px }
 .cat-cab-acoes { display: flex; align-items: center; justify-content: flex-end; gap: 0; margin-right: -10px }
 .cat-icone {
   position: relative; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: none; background: none; color: var(--txt);
@@ -508,7 +499,6 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
   .cat-menu-pc { display: flex }
   .cat-cab-esq { margin-left: 0 }
   .cat-marca > span:last-child { font-size: 22px }
-  .cat-logo.pequena { width: 34px; height: 34px }
 }
 
 /* ---------- toque e movimento */
@@ -1052,8 +1042,6 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
    "Ver no mapa" em azul de link; botão em pílula */
 .cat-info { padding-top: 34px }
 .cat-info-topo { flex-direction: column; text-align: center; gap: 12px; padding: 0 56px 24px }
-.cat-info-topo .cat-logo.media { width: 72px; height: 72px }
-.cat-info-topo .cat-logo.media b { font-size: 30px }
 .cat-info-topo span { align-items: center; gap: 4px }
 .cat-info-topo h2 { font-family: var(--fonte-titulo); font-size: 28px; font-weight: 700; letter-spacing: -.016em; line-height: 1.14 }
 .cat-info-topo small { font-size: 15px; letter-spacing: -.012em; color: var(--mut) }
@@ -1071,3 +1059,5 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 @media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-info-item a { color: #2997ff } }
 .cat-info > .cat-botao { margin: 20px 20px 0; min-height: 50px; border-radius: 999px; font-size: 17px; font-weight: 400; letter-spacing: -.022em }
 @media (min-width: 768px) { .cat-info-lista, .cat-info > .cat-botao { margin-left: 28px; margin-right: 28px } }
+/* sem logo na janela de informações (como a Apple, a logo fica só no cabeçalho): só o nome, em letra grande */
+.cat-info-topo { padding-top: 8px }

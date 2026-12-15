@@ -102,10 +102,6 @@ function fatosDaLoja(loja) {
   ].filter(Boolean)
 }
 
-function Logo({ loja, classe = '' }) {
-  return <span className={'cat-logo ' + classe}>{loja.logo ? <img src={urlFoto(loja.logo)} alt="" /> : <b>{loja.nome.trim()[0]?.toUpperCase()}</b>}</span>
-}
-
 function Vitrine({ cat, endereco }) {
   const { loja, categorias, produtos } = cat
   const [busca, setBusca] = useState('')
@@ -880,7 +876,7 @@ function CompradosJuntos({ p, juntos, precoAgora, completo, onFaltaEscolher, onA
 function InfoLoja({ loja, endereco, onFechar }) {
   return (
     <Folha rotulo={t('Informações da loja')} onFechar={onFechar} classe="cat-info">
-      <div className="cat-info-topo"><Logo loja={loja} classe="media" /><span><h2>{loja.nome}</h2><small>{t('Informações da loja')}</small></span></div>
+      <div className="cat-info-topo"><span><h2>{loja.nome}</h2><small>{t('Informações da loja')}</small></span></div>
       <div className="cat-info-lista">
         {loja.horario && <div className="cat-info-item"><IconeRelogio /><span><b>{t('Horário de atendimento')}</b><p>{loja.horario}</p></span></div>}
         {loja.endereco_loja && (
