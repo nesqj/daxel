@@ -801,6 +801,17 @@ function BlocoPreco({ p, precoAgora, faltaPreco, compacto }) {
   )
 }
 
+// pergunta curta ao lado do nome da variação, como na Apple ("Armazenamento. Quanto espaço você precisa?")
+function perguntaDaVariacao(g) {
+  if (ehGrupoDeCor(g)) return 'Escolha sua cor favorita.'
+  if (ehGrupoDeCondicao(g)) return 'Como você prefere o seu?'
+  const n = g.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  if (/armazenamento|memoria|capacidade|storage/.test(n)) return 'Quanto espaço você precisa?'
+  if (/tamanho|size|numeracao/.test(n)) return 'Qual é o seu tamanho?'
+  if (/modelo|model|versao/.test(n)) return 'Qual é o melhor para você?'
+  return 'Escolha uma opção.'
+}
+
 function PaginaProduto({ p, condicao = '', loja, endereco, fatos, categoria, relacionados, juntos = [], qtdNaSacola, onAdicionar, onAdicionarJuntos, onTrocar, onVerSacola }) {
   const [foto, setFoto] = useState(0)
   const vs = variacoesDe(p)
@@ -882,7 +893,8 @@ function PaginaProduto({ p, condicao = '', loja, endereco, fatos, categoria, rel
           const deCor = ehGrupoDeCor(g)
           return (
             <div key={g.nome} className={'cat-var' + (falta === i ? ' falta' : '')}>
-              <span className="cat-var-nome">{t('Escolha: {nome}', { nome: g.nome })}{escolhas[i] ? <small> – {escolhas[i]}</small> : falta === i && <em>{t('Escolha uma opção')}</em>}</span>
+              {/* título no jeito da Apple: "Armazenamento. Quanto espaço você precisa?" */}
+              <h3 className="cat-var-nome"><b>{g.nome}.</b> <span>{t(perguntaDaVariacao(g))}</span>{falta === i && <em>{t('Escolha uma opção')}</em>}</h3>
               <div className={'cat-var-ops' + (deCor ? ' cores' : ' caixas')} role="radiogroup" aria-label={g.nome}>
                 {g.opcoes.map((o) => {
                   const cor = deCor && corDoNome(o)
@@ -892,6 +904,7 @@ function PaginaProduto({ p, condicao = '', loja, endereco, fatos, categoria, rel
                     : <button key={o} role="radio" aria-checked={escolhas[i] === o} className={escolhas[i] === o ? 'on' : ''} onClick={() => escolher(i, o)}><span>{o}</span>{extra}</button>
                 })}
               </div>
+              {deCor && escolhas[i] && <p className="cat-var-escolhida">{g.nome} – {escolhas[i]}</p>}
             </div>
           )
         })}
@@ -908,12 +921,22 @@ function PaginaProduto({ p, condicao = '', loja, endereco, fatos, categoria, rel
             <p className="cat-descricao">{p.descricao}</p>
           </div>
         )}
-        {fatos.length > 0 && (
-          <ul className="cat-pd-fatos">
-            {fatos.filter((f) => f.id !== 'horario').map((f) => <li key={f.id}>{f.icone}<span><b>{f.titulo}</b>{f.texto && <small>{f.texto}</small>}</span></li>)}
+        {/* entrega e retirada no jeito da Apple: um quadro cinza com ícone, título e texto; a retirada leva ao mapa */}
+        {(loja.entrega || loja.retirada || loja.pagamento) && (
+          <ul className="cat-pd-receber">
+            {loja.entrega && (
+              <li><IconeCaminhao /><span><b>{t('Entrega')}</b><small>{loja.entrega_info || t('Consulte o prazo e o valor pelo WhatsApp.')}</small></span></li>
+            )}
+            {loja.retirada && (
+              <li><IconeCaixa /><span><b>{t('Retirada')}</b>
+                <small>{loja.endereco_loja ? t('Grátis em {endereco}', { endereco: loja.endereco_loja }) : t('Grátis, na loja.')}</small>
+                {loja.endereco_loja && <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(enderecoNoMapa(loja.endereco_loja, loja.whatsapp))}`} target="_blank" rel="noopener noreferrer">{t('Como chegar')} <IconeSeta /></a>}
+              </span></li>
+            )}
+            {loja.pagamento && <li><IconeCartao /><span><b>{t('Pagamento')}</b><small>{loja.pagamento}</small></span></li>}
           </ul>
         )}
-        <button className="cat-compartilhar" onClick={compartilhar}><IconeCompartilhar /> {copiado ? t('Link copiado!') : t('Compartilhar produto')}</button>
+        <button className="cat-compartilhar" onClick={compartilhar}><IconeCompartilhar /> {copiado ? t('Link copiado!') : t('Compartilhar')}</button>
       </div>
 
       {juntos.length > 0 && p.preco != null && loja.whatsapp && (
