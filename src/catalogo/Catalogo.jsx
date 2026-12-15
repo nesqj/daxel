@@ -647,6 +647,9 @@ function Rodape({ loja, endereco, categorias, onPolitica, onCategoria, onInfo, o
               {loja.endereco_loja && <li><a href={linkMapa(loja.endereco_loja)} target="_blank" rel="noopener noreferrer">{t('Como chegar')}</a></li>}
             </ColunaRodape>
           )}
+          <ColunaRodape titulo={t('Termos e políticas')}>
+            {POLITICAS.map((p) => <li key={p.id}><button onClick={() => onPolitica(p.id)}>{t(p.curto)}</button></li>)}
+          </ColunaRodape>
         </nav>
         {(whats || loja.endereco_loja) && (
           <p className="cat-rodape-comprar">
@@ -661,7 +664,6 @@ function Rodape({ loja, endereco, categorias, onPolitica, onCategoria, onInfo, o
           <p>{t('Copyright © {ano} {loja}. Todos os direitos reservados.', { ano, loja: loja.nome })}</p>
           <ul className="cat-rodape-links">
             <li><button onClick={onInfo}>{t('Informações da loja')}</button></li>
-            {POLITICAS.map((p) => <li key={p.id}><button onClick={() => onPolitica(p.id)}>{t(p.curto)}</button></li>)}
             {whats && <li><a href={whats} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}
             {insta && <li><a href={insta} target="_blank" rel="noopener noreferrer">@{loja.instagram}</a></li>}
           </ul>
