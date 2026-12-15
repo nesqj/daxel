@@ -996,3 +996,38 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 .cat-banner-pontos i { width: 12px; height: 12px; background: #d9d9d9 }
 .cat-banner-pontos .ativo i { background: #000; transform: none }
 @media (min-width: 768px) { .cat-banner { margin-bottom: 34px } }
+
+/* ---------- "Frequentemente comprados juntos" (como na iPlace): título no meio, caixa cinza com os produtos
+   lado a lado (foto em quadro branco, nome, preço e a caixinha de marcar) e o botão azul em pílula embaixo */
+.cat-juntos { margin-top: 44px; display: flex; flex-direction: column; align-items: center }
+.cat-juntos h3 { margin: 0 0 20px; font-family: var(--fonte-titulo); font-size: 24px; font-weight: 600; letter-spacing: -.015em; line-height: 1.17; text-align: center; color: var(--txt) }
+.cat-juntos-caixa { width: 100%; background: var(--poco); border-radius: 12px; padding: 18px 14px 34px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain }
+.cat-juntos-caixa::-webkit-scrollbar { display: none }
+.cat-juntos-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(140px, 1fr); gap: 12px }
+.cat-juntos-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; min-width: 0; transition: opacity .25s var(--suave) }
+.cat-juntos-item.fora { opacity: .5 }
+.cat-juntos-foto { width: 100%; aspect-ratio: 1; display: grid; place-items: center; padding: 10%; margin-bottom: 6px; background: #fff; border: none; border-radius: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent }
+.cat-juntos-foto:disabled { cursor: default }
+.cat-juntos-foto img { width: 100%; height: 100%; object-fit: contain }
+.cat-juntos-foto svg { width: 34%; height: 34%; color: var(--mut) }
+.cat-juntos-nome { font-size: 14px; font-weight: 500; line-height: 1.35; color: var(--txt); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em }
+.cat-juntos-preco { font-size: 15px; font-weight: 600; color: var(--txt) }
+.cat-juntos-marca { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--txt-2); cursor: pointer; padding: 4px; -webkit-tap-highlight-color: transparent }
+.cat-juntos-marca input { width: 18px; height: 18px; margin: 0; accent-color: #0071e3; cursor: pointer }
+.cat-juntos-botao { margin-top: -22px; position: relative; min-height: 46px; padding: 0 30px; max-width: 100%; border-radius: 999px; background: #0071e3; color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 4px 10px rgba(0, 0, 0, .08) }
+.cat-juntos-botao:hover { background: #0077ed }
+.cat-juntos-botao:disabled { background: var(--bd-forte); color: var(--mut); box-shadow: none }
+.cat-juntos-botao.ok { background: var(--sucesso, #1d8a3a) }
+.cat-juntos-botao svg { width: 18px; height: 18px }
+@media (min-width: 768px) {
+  .cat-juntos { margin-top: 64px }
+  .cat-juntos h3 { font-size: 32px; margin-bottom: 26px }
+  .cat-juntos-caixa { padding: 28px 18px 44px }
+  .cat-juntos-lista { gap: 20px }
+  .cat-juntos-nome { font-size: 15px }
+  .cat-juntos-preco { font-size: 16px }
+}
+@media (prefers-reduced-motion: reduce) { .cat-juntos-item { transition: none } }
+.cat-juntos { padding: 0 20px }
+.cat-juntos + .cat-pd-rel { margin-top: 44px }
+@media (min-width: 900px) { .cat-juntos { grid-column: 1 / -1; padding: 0 24px } }

@@ -430,7 +430,8 @@ function Vitrine({ cat, endereco }) {
 
       {produtoAberto && (
         <DetalheProduto p={produtoAberto} loja={loja} endereco={endereco} fatos={fatos} categoria={nomeCategoria(produtoAberto.categoria)}
-          relacionados={relacionadosDe(produtoAberto, produtos)} qtdNaSacola={(escolhas) => qtdDe(produtoAberto.id, escolhas)}
+          relacionados={relacionadosDe(produtoAberto, produtos)} juntos={juntosDe(produtoAberto, produtos)} qtdNaSacola={(escolhas) => qtdDe(produtoAberto.id, escolhas)}
+          onAdicionarJuntos={(lista) => lista.forEach((x) => mudarQtd(x.id, 1, x.escolhas))}
           onAdicionar={(escolhas) => mudarQtd(produtoAberto.id, 1, escolhas)} onTrocar={trocarProduto} onFechar={fecharProduto}
           onVerSacola={() => { fecharProduto(); setSacolaAberta(true) }} />
       )}
@@ -456,6 +457,16 @@ function relacionadosDe(p, produtos) {
   const mesma = outros.filter((x) => p.categoria && x.categoria === p.categoria)
   const resto = outros.filter((x) => !mesma.includes(x)).sort((a, b) => Number(!!b.destaque) - Number(!!a.destaque))
   return [...mesma, ...resto].slice(0, 8)
+}
+
+// "Frequentemente comprados juntos": até 3 produtos que vão bem com este, para pôr na sacolinha de uma vez.
+// Só entram produtos com preço e sem nada para escolher (ou com uma opção só); primeiro os de outras
+// categorias (ex.: no iPhone, carregador e capinha), os destaques antes, depois os da mesma categoria.
+function juntosDe(p, produtos) {
+  const prontos = produtos.filter((x) => x.id !== p.id && x.preco != null && variacoesDe(x).every((g) => g.opcoes.length === 1))
+    .sort((a, b) => Number(!!b.destaque) - Number(!!a.destaque))
+  const outras = prontos.filter((x) => !p.categoria || x.categoria !== p.categoria)
+  return [...outras, ...prontos.filter((x) => !outras.includes(x))].slice(0, 3)
 }
 
 function Vazio({ titulo, texto, botao, aoTocar }) {
@@ -692,7 +703,7 @@ function BlocoPreco({ p, precoAgora, faltaPreco, compacto }) {
   )
 }
 
-function PaginaProduto({ p, loja, endereco, fatos, categoria, relacionados, qtdNaSacola, onAdicionar, onTrocar, onVerSacola }) {
+function PaginaProduto({ p, loja, endereco, fatos, categoria, relacionados, juntos = [], qtdNaSacola, onAdicionar, onAdicionarJuntos, onTrocar, onVerSacola }) {
   const [foto, setFoto] = useState(0)
   const vs = variacoesDe(p)
   // variação com uma opção só já vem escolhida
@@ -805,6 +816,13 @@ function PaginaProduto({ p, loja, endereco, fatos, categoria, relacionados, qtdN
         <button className="cat-compartilhar" onClick={compartilhar}><IconeCompartilhar /> {copiado ? t('Link copiado!') : t('Compartilhar produto')}</button>
       </div>
 
+      {juntos.length > 0 && p.preco != null && loja.whatsapp && (
+        <CompradosJuntos p={p} juntos={juntos} precoAgora={precoAgora} completo={completo}
+          onFaltaEscolher={() => { const i = escolhas.findIndex((x) => !x); setFalta(i); raiz.current?.querySelectorAll('.cat-var')[i]?.scrollIntoView({ block: 'center', behavior: semMovimento() ? 'auto' : 'smooth' }) }}
+          onAdicionar={(comEste, outros) => { onAdicionarJuntos([...(comEste ? [{ id: p.id, escolhas }] : []), ...outros.map((x) => ({ id: x.id, escolhas: variacoesDe(x).map((g) => g.opcoes[0]) }))]) }}
+          onAbrir={onTrocar} />
+      )}
+
       {relacionados.length > 0 && (
         <div className="cat-pd-rel">
           <h3>{t('Você também pode gostar')}</h3>
@@ -831,6 +849,54 @@ function PaginaProduto({ p, loja, endereco, fatos, categoria, relacionados, qtdN
       </div>
 
     </div>
+  )
+}
+
+// "Frequentemente comprados juntos" (como na iPlace): este produto e os que combinam, todos marcados;
+// o cliente desmarca o que não quer e põe o resto na sacolinha num toque só
+function CompradosJuntos({ p, juntos, precoAgora, completo, onFaltaEscolher, onAdicionar, onAbrir }) {
+  const itens = [{ ...p, este: true }, ...juntos]
+  const [marcados, setMarcados] = useState(() => new Set(itens.map((x) => x.id)))
+  const [colocou, setColocou] = useState(false)
+  useEffect(() => { if (!colocou) return; const id = setTimeout(() => setColocou(false), 1600); return () => clearTimeout(id) }, [colocou])
+  const alternar = (id) => setMarcados((m) => { const n = new Set(m); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  const escolhidos = itens.filter((x) => marcados.has(x.id))
+  const total = escolhidos.reduce((s, x) => s + (x.este ? precoAgora : x.preco), 0)
+  function adicionar() {
+    if (!escolhidos.length) return
+    if (marcados.has(p.id) && !completo) { onFaltaEscolher(); return }
+    onAdicionar(marcados.has(p.id), escolhidos.filter((x) => !x.este))
+    navigator.vibrate?.(8)
+    setColocou(true)
+  }
+  return (
+    <section className="cat-juntos" aria-labelledby="cat-juntos-titulo">
+      <h3 id="cat-juntos-titulo">{t('Frequentemente comprados juntos')}</h3>
+      <div className="cat-juntos-caixa">
+        <ul className="cat-juntos-lista">
+          {itens.map((x) => {
+            const marcado = marcados.has(x.id)
+            return (
+              <li key={x.id} className={'cat-juntos-item' + (marcado ? '' : ' fora')}>
+                <button type="button" className="cat-juntos-foto" onClick={() => !x.este && onAbrir(x.id)} disabled={x.este} aria-label={x.este ? undefined : x.nome}>
+                  {x.fotos[0] ? <img src={miniatura(x.fotos[0])} alt="" loading="lazy" decoding="async" /> : <IconeSemFoto />}
+                </button>
+                <span className="cat-juntos-nome">{x.nome}</span>
+                <b className="cat-juntos-preco">{valor(x.este ? precoAgora : x.preco)}</b>
+                <label className="cat-juntos-marca">
+                  <input type="checkbox" checked={marcado} onChange={() => alternar(x.id)} />
+                  <span>{marcado ? t('Selecionado') : t('Selecionar')}</span>
+                </label>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+      <button type="button" className={'cat-botao cat-juntos-botao' + (colocou ? ' ok' : '')} onClick={adicionar} disabled={!escolhidos.length}>
+        {colocou ? <><IconeCerto /> {t('Adicionado!')}</>
+          : t('Adicionar {n} item(ns) à sacolinha · {total}', { n: escolhidos.length, total: valor(total) })}
+      </button>
+    </section>
   )
 }
 
