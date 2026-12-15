@@ -21,7 +21,6 @@ const SECOES = [
   ] },
   { grupo: 'Página inicial', itens: [
     { id: 'banners-topo', nome: 'Banners do topo', icone: 'imagem' },
-    { id: 'produtos', nome: 'Produtos', icone: 'grade' },
     { id: 'banners-meio', nome: 'Banners no meio da página', icone: 'imagem' },
   ] },
   { grupo: 'Rodapé', itens: [
@@ -40,7 +39,7 @@ const CONFIG_TEMA = [
 ]
 // campos de cada seção (para marcar a que tem alteração por salvar)
 const CAMPOS = {
-  aviso: ['aviso'], cabecalho: ['nome'], produtos: ['formato_foto', 'vitrine'],
+  aviso: ['aviso'], cabecalho: ['nome'],
   rodape: ['descricao', 'whatsapp', 'instagram', 'horario', 'endereco_loja'], politicas: POLITICAS.map((p) => 'pol_' + p.id),
   cores: ['cor', 'tema'], preco: ['pix_desconto', 'parcelas', 'pagamento'], entrega: ['entrega', 'entrega_info', 'retirada'],
   buyback: ['aceita_troca'], idioma: ['idioma'], link: ['slug'],
@@ -336,7 +335,7 @@ export default function Loja({ dados, executar, aoSalvar, irPara }) {
   function abrirSecao(id) {
     setSecao((s) => (s === id ? null : id))
     // a página da seção aparece na prévia (banners e produtos ficam na página inicial; as políticas, na delas)
-    if (['banners-topo', 'produtos', 'banners-meio'].includes(id)) setPagina('inicio')
+    if (['banners-topo', 'banners-meio'].includes(id)) setPagina('inicio')
     if (id === 'politicas') setPagina('politicas')
   }
   function sair() {
@@ -407,20 +406,6 @@ export default function Loja({ dados, executar, aoSalvar, irPara }) {
             </button>
           )}
         </div>
-      </Bloco>
-    ),
-    produtos: (
-      <Bloco>
-        <Escolha titulo={t('Formato das fotos')} valor={form.formato_foto} mudar={(v) => setForm({ ...form, formato_foto: v })} opcoes={[
-          { id: 'quadrada', nome: t('Quadrada'), icone: <span className="dx-op-forma quadrada" /> },
-          { id: 'retrato', nome: t('Em pé'), dica: t('Roupas, bolsas'), icone: <span className="dx-op-forma retrato" /> },
-          { id: 'paisagem', nome: t('Deitada'), dica: t('Pratos, ambientes'), icone: <span className="dx-op-forma paisagem" /> },
-        ]} />
-        <Escolha titulo={t('Como mostrar os produtos')} valor={form.vitrine} mudar={(v) => setForm({ ...form, vitrine: v })} opcoes={[
-          { id: 'grade', nome: t('Grade'), dica: t('Fotos grandes'), icone: <span className="dx-op-vitrine grade"><i /><i /><i /><i /></span> },
-          { id: 'lista', nome: t('Lista'), dica: t('Com descrição, bom para cardápio'), icone: <span className="dx-op-vitrine lista"><i /><i /><i /></span> },
-        ]} />
-        <small className="pf-dica">{t('Os produtos, as fotos e os preços você muda em Catálogo.')}</small>
       </Bloco>
     ),
     rodape: <>
