@@ -867,7 +867,11 @@ export default {
   'Passar para antes': 'Move earlier',
   'Tirar': 'Remove',
   'Aparecem no topo do catálogo. Com mais de um, eles passam sozinhos, um de cada vez (até {n}); arraste para mudar a ordem. No computador, o banner tem 407 px de altura na largura toda da tela: use fotos deitadas de 1557 × 407, como a iPlace.': 'Shown at the top of the catalog. With more than one, they rotate on their own, one at a time (up to {n}); drag to change the order. On computers the banner is 407 px tall across the whole screen: use landscape photos of 1557 × 407, like iPlace.',
-  'Use até {n} banners.': 'Use up to {n} banners.',
+  'Use até {n} banners em cada lugar.': 'Use up to {n} banners in each place.',
+  'Onde aparece': 'Where it shows',
+  'No topo': 'At the top',
+  'No meio da página': 'In the middle of the page',
+  'Em "Onde aparece", escolha o topo ou o meio da página (entre as fileiras de produtos, como na Apple): até {n} em cada lugar.': 'In "Where it shows", pick the top or the middle of the page (between the product rows, like Apple): up to {n} in each place.',
   // painel da plataforma
   'Passar o banner {n} para antes': 'Move banner {n} earlier',
   'Tirar banner {n}': 'Remove banner {n}',

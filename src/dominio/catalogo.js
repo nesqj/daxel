@@ -103,10 +103,12 @@ export const CORES_SUGERIDAS = ['#1e63ff', '#7c3aed', '#db2777', '#e11d48', '#ea
 // ---------- fotos: cada foto tem a versão grande e a pequena ("-p"), usada nas listas
 export const fotoPequena = (caminho) => (caminho ? caminho.replace(/(\.[a-z]+)$/i, '-p$1') : '')
 export const MAX_FOTOS = 5
-// banners da loja (fotos de capa no topo do catálogo): até 3, passam em sequência.
+// banners da loja: até 3 no topo do catálogo (passam em sequência) e até 3 no meio da página (entre as fileiras de produtos).
 // Aceita o formato antigo (um banner só) para catálogos guardados no celular antes da mudança.
-export const MAX_BANNERS = 3
-export const bannersDe = (l = {}) => (Array.isArray(l.banners) ? l.banners : l.banner ? [l.banner] : []).filter(Boolean).slice(0, MAX_BANNERS)
+export const MAX_BANNERS = 3 // em cada lugar
+export const MAX_BANNERS_TOTAL = MAX_BANNERS * 2
+export const LUGARES_BANNER = ['topo', 'meio']
+export const bannersDe = (l = {}) => (Array.isArray(l.banners) ? l.banners : l.banner ? [l.banner] : []).filter(Boolean).slice(0, MAX_BANNERS_TOTAL)
 // para onde o banner leva ao ser tocado: '' (nada), 'todos' (todos os produtos), 'c:<categoria>' ou 'p:<produto>'
 export const linkBannerValido = (v) => v === '' || v === 'todos' || /^[cp]:[a-z0-9-]{1,40}$/.test(v)
 // cada banner completo: a foto do computador (deitada), a do celular (em pé, opcional) e o destino do toque.
@@ -114,7 +116,9 @@ export const linkBannerValido = (v) => v === '' || v === 'todos' || /^[cp]:[a-z0
 export function bannersCompletos(l = {}) {
   const cel = Array.isArray(l.banners_celular) ? l.banners_celular : []
   const links = Array.isArray(l.banners_links) ? l.banners_links : []
-  return bannersDe(l).map((foto, i) => ({ foto, celular: typeof cel[i] === 'string' ? cel[i] : '', link: linkBannerValido(links[i] || '') ? links[i] || '' : '' }))
+  const lugares = Array.isArray(l.banners_lugar) ? l.banners_lugar : []
+  return bannersDe(l).map((foto, i) => ({ foto, celular: typeof cel[i] === 'string' ? cel[i] : '', link: linkBannerValido(links[i] || '') ? links[i] || '' : '',
+    lugar: lugares[i] === 'meio' ? 'meio' : 'topo' }))
 }
 
 // ---------- busca de produtos

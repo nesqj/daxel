@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { IDIOMAS, t } from '../i18n.js'
-import { COR_AUTOMATICA, CORES_SUGERIDAS, LIMITES_INFO, corAutomatica, MAX_BANNERS, bannersCompletos, aparencia, informacoes, condicoesPreco, PIX_DESCONTOS, PARCELAS, precoNoPix, valorDaParcela, moeda, corValida, enderecoValido, limparEndereco, mostrarWhatsapp } from '../dominio/catalogo.js'
+import { COR_AUTOMATICA, CORES_SUGERIDAS, LIMITES_INFO, corAutomatica, MAX_BANNERS, MAX_BANNERS_TOTAL, bannersCompletos, aparencia, informacoes, condicoesPreco, PIX_DESCONTOS, PARCELAS, precoNoPix, valorDaParcela, moeda, corValida, enderecoValido, limparEndereco, mostrarWhatsapp } from '../dominio/catalogo.js'
 import { salvarLoja } from '../casos-de-uso/catalogo.js'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { linkDoCatalogo } from '../marca.js'
@@ -60,7 +60,10 @@ export default function Loja({ dados, executar, aoSalvar }) {
   useEffect(() => () => previasBanner.current.forEach((u) => URL.revokeObjectURL(u)), [])
 
   const logoNaTela = logo === null ? '' : logo ? previa : urlArquivo(l.logo)
-  const listaBanners = banners ?? bannersCompletos(l).map((b) => ({ caminho: b.foto, celular: b.celular ? { caminho: b.celular } : null, link: b.link }))
+  const listaBanners = banners ?? bannersCompletos(l).map((b) => ({ caminho: b.foto, celular: b.celular ? { caminho: b.celular } : null, link: b.link, lugar: b.lugar }))
+  // quantos banners há em cada lugar (até MAX_BANNERS no topo e MAX_BANNERS no meio)
+  const noLugar = (g) => listaBanners.filter((b) => (b.lugar || 'topo') === g).length
+  const bannersTopo = listaBanners.filter((b) => b.lugar !== 'meio') // a prévia mostra só os do topo
   // para onde o banner pode levar: todos os produtos, uma categoria ou um produto
   const destinosBanner = [
     ...dados.categorias.map((c) => ({ v: 'c:' + c.id, nome: c.nome, grupo: 'c' })),
@@ -109,7 +112,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
     previasBanner.current.push(previa)
     const i = trocandoBanner.current
     // trocar a foto do computador mantém a do celular e o destino
-    setBanners(i == null ? [...listaBanners, { arquivo: f, previa, celular: null, link: '' }].slice(0, MAX_BANNERS)
+    setBanners(i == null ? [...listaBanners, { arquivo: f, previa, celular: null, link: '', lugar: noLugar('topo') < MAX_BANNERS ? 'topo' : 'meio' }].slice(0, MAX_BANNERS_TOTAL)
       : listaBanners.map((b, k) => (k === i ? { ...b, caminho: undefined, arquivo: f, previa } : b)))
   }
   function escolherCelular(e) {
@@ -127,6 +130,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
   }
   const tirarCelular = (i) => setBanners(listaBanners.map((b, k) => (k === i ? { ...b, celular: null } : b)))
   const mudarLink = (i, v) => setBanners(listaBanners.map((b, k) => (k === i ? { ...b, link: v } : b)))
+  const mudarLugar = (i, v) => setBanners(listaBanners.map((b, k) => (k === i ? { ...b, lugar: v } : b)))
   function abrirEscolhaBanner(i) {
     trocandoBanner.current = i
     refBanner.current?.click()
@@ -148,7 +152,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
     if (problemas.nome) return mostrarCampo('identidade', refNome)
     if (problemas.slug) return mostrarCampo('link', refEndereco)
     setSalvando(true)
-    const ok = await executar(salvarLoja(dados, form, logo, banners?.map((b) => ({ foto: b.arquivo || b.caminho, celular: b.celular ? b.celular.arquivo || b.celular.caminho : '', link: b.link || '' }))), t('Loja salva.'))
+    const ok = await executar(salvarLoja(dados, form, logo, banners?.map((b) => ({ foto: b.arquivo || b.caminho, celular: b.celular ? b.celular.arquivo || b.celular.caminho : '', link: b.link || '', lugar: b.lugar || 'topo' }))), t('Loja salva.'))
     setSalvando(false)
     if (ok) { setLogo(undefined); setBanners(undefined); setErros({}); aoSalvar?.() }
   }
@@ -181,7 +185,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
   const indice = ABAS.findIndex((a) => a.id === aba)
 
   const previaDoCatalogo = (
-    <PreviaCatalogo nome={form.nome} descricao={form.descricao} cor={corValida(form.cor) ? form.cor : '#1e63ff'} logo={logoNaTela} banner={listaBanners[0] ? verBanner(listaBanners[0]) : ''} totalBanners={listaBanners.length}
+    <PreviaCatalogo nome={form.nome} descricao={form.descricao} cor={corValida(form.cor) ? form.cor : '#1e63ff'} logo={logoNaTela} banner={bannersTopo[0] ? verBanner(bannersTopo[0]) : ''} totalBanners={bannersTopo.length}
       tema={form.tema} formato={form.formato_foto} vitrine={form.vitrine} produtos={dados.produtos} categorias={dados.categorias} idioma={form.idioma} aviso={form.aviso.trim()}
       fatos={[form.entrega && t('Entrega'), form.retirada && t('Retirada'), form.pagamento.trim() && t('Pagamento'), form.horario.trim() && t('Horário')].filter(Boolean)}
       destaque={destaque} />
@@ -274,6 +278,14 @@ export default function Loja({ dados, executar, aoSalvar }) {
                           {b.celular && <button type="button" className="dx-link-pequeno" onClick={() => tirarCelular(i)}>{t('Tirar')}</button>}
                         </span>
                       </div>
+                      {/* onde aparece: no topo (passam em sequência) ou no meio da página, entre as fileiras de produtos */}
+                      <label className="dx-banner-link">
+                        <span>{t('Onde aparece')}</span>
+                        <select value={b.lugar || 'topo'} onChange={(e) => mudarLugar(i, e.target.value)}>
+                          <option value="topo" disabled={(b.lugar || 'topo') !== 'topo' && noLugar('topo') >= MAX_BANNERS}>{t('No topo')}</option>
+                          <option value="meio" disabled={b.lugar !== 'meio' && noLugar('meio') >= MAX_BANNERS}>{t('No meio da página')}</option>
+                        </select>
+                      </label>
                       <label className="dx-banner-link">
                         <span>{t('Ao tocar, abre')}</span>
                         <select value={b.link || ''} onChange={(e) => mudarLink(i, e.target.value)}>
@@ -286,7 +298,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
                       </label>
                     </div>
                   ))}
-                  {listaBanners.length < MAX_BANNERS && (
+                  {listaBanners.length < MAX_BANNERS_TOTAL && (
                     <button type="button" className="dx-banner-novo" onClick={() => abrirEscolhaBanner(null)}>
                       {listaBanners.length ? <IconeMais /> : <IconeFoto />}
                       <span>{listaBanners.length ? t('Adicionar') : t('Escolher foto')}</span>
@@ -295,7 +307,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
                 </div>
                 <input ref={refBanner} type="file" accept="image/*" hidden onChange={escolherBanner} />
                 <input ref={refCelular} type="file" accept="image/*" hidden onChange={escolherCelular} />
-                <small className="pf-dica">{t('Aparecem no topo do catálogo. Com mais de um, eles passam sozinhos, um de cada vez (até {n}); arraste para mudar a ordem. No computador, o banner tem 407 px de altura na largura toda da tela: use fotos deitadas de 1557 × 407, como a iPlace.', { n: MAX_BANNERS })} {t('No celular, você pode pôr uma foto própria (por exemplo, 600 × 510); sem ela, aparece a do computador.')}</small>
+                <small className="pf-dica">{t('Em "Onde aparece", escolha o topo ou o meio da página (entre as fileiras de produtos, como na Apple): até {n} em cada lugar.', { n: MAX_BANNERS })} {t('Aparecem no topo do catálogo. Com mais de um, eles passam sozinhos, um de cada vez (até {n}); arraste para mudar a ordem. No computador, o banner tem 407 px de altura na largura toda da tela: use fotos deitadas de 1557 × 407, como a iPlace.', { n: MAX_BANNERS })} {t('No celular, você pode pôr uma foto própria (por exemplo, 600 × 510); sem ela, aparece a do computador.')}</small>
               </Bloco>
 
               <Bloco titulo={t('Cor da loja')} area="cor">

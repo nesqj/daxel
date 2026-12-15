@@ -2,7 +2,7 @@
 // categorias em abas, apresentação da loja, destaques, produtos por categoria, página do produto com relacionados,
 // sacolinha (gaveta lateral no computador) e rodapé com as informações da loja.
 // O pedido vai pelo WhatsApp da loja, com a mensagem já escrita.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { buscarCatalogo, configurado, registrar, urlFoto } from './dados.js'
 import { definirIdioma, idioma, t } from './textos.js'
 import { useFolhaMovel } from '../componentes/useFolhaMovel.js'
@@ -230,8 +230,18 @@ function Vitrine({ cat, endereco }) {
       .concat({ id: 'sem', nome: t('Outros'), lista: filtrados.filter((p) => !p.categoria) }).filter((g) => g.lista.length)
     : [{ id: 'todos', nome: '', lista: ordenar(filtrados, ordem) }]
   const fatos = fatosDaLoja(loja)
+  // quadros grandes da página inicial (como a Apple e a iPlace): um por categoria, com a foto de um produto dela
+  // (o destaque, se tiver) e o menor preço da categoria
+  const quadros = agrupar ? grupos.filter((g) => g.id !== 'sem').map((g) => {
+    const comFoto = g.lista.filter((p) => p.fotos[0])
+    const produto = comFoto.find((p) => p.destaque) || comFoto[0]
+    const precos = g.lista.map((p) => (temExtras(p) ? precoMinimo(p) : p.preco)).filter((v) => v != null)
+    return produto && { id: g.id, nome: g.nome, produto, aPartir: precos.length ? Math.min(...precos) : null, total: g.lista.length }
+  }).filter(Boolean) : []
   // cada banner: a foto do computador, a do celular (se tiver) e para onde leva ao ser tocado
-  const banners = bannersCompletos(loja).map((b) => ({ foto: urlFoto(b.foto), celular: b.celular ? urlFoto(b.celular) : '', link: b.link })).filter((b) => b.foto)
+  const todosBanners = bannersCompletos(loja).map((b) => ({ foto: urlFoto(b.foto), celular: b.celular ? urlFoto(b.celular) : '', link: b.link, lugar: b.lugar })).filter((b) => b.foto)
+  const banners = todosBanners.filter((b) => b.lugar !== 'meio') // no topo, passam em sequência
+  const bannersMeio = todosBanners.filter((b) => b.lugar === 'meio') // no meio da página, entre as fileiras
   function abrirLinkBanner(link) {
     if (link === 'todos') return escolherCategoria('todos')
     const [tipo, id] = [link.slice(0, 1), link.slice(2)]
@@ -370,11 +380,21 @@ function Vitrine({ cat, endereco }) {
             {novidades.map((p) => <CartaoNovo key={p.id} p={p} categoria={nomeCategoria(p.categoria)} onAbrir={() => abrirProduto(p.id)} />)}
           </Prateleira>
         )}
-        {agrupar && grupos.map((g) => (
-          <Prateleira key={g.id} titulo={g.nome} acao={g.id !== 'sem' && <button className="cat-prat-link" onClick={() => escolherCategoria(g.id)}>{t('Ver tudo')} <IconeSeta /></button>}>
-            {g.lista.slice(0, 12).map((p) => <CartaoPrateleira key={p.id} p={p} podeComprar={!!loja.whatsapp} onAbrir={() => abrirProduto(p.id)} />)}
-          </Prateleira>
+        {agrupar && quadros.length > 0 && (
+          <Quadros quadros={quadros} onComprar={escolherCategoria} onAbrir={abrirProduto} />
+        )}
+        {agrupar && grupos.map((g, i) => (
+          <Fragment key={g.id}>
+            <Prateleira titulo={g.nome} acao={g.id !== 'sem' && <button className="cat-prat-link" onClick={() => escolherCategoria(g.id)}>{t('Ver tudo')} <IconeSeta /></button>}>
+              {g.lista.slice(0, 12).map((p) => <CartaoPrateleira key={p.id} p={p} podeComprar={!!loja.whatsapp} onAbrir={() => abrirProduto(p.id)} />)}
+            </Prateleira>
+            {/* banners do meio (cadastrados pela loja): um depois de cada 2 fileiras; os que sobram, no fim */}
+            {(i % 2 === 1 || i === grupos.length - 1) && bannersMeio
+              .filter((_, k) => (i === grupos.length - 1 ? k >= Math.floor(i / 2) : k === Math.floor(i / 2)))
+              .map((b) => <BannerMeio key={b.foto} b={b} nome={loja.nome} onAbrir={abrirLinkBanner} />)}
+          </Fragment>
         ))}
+        {agrupar && grupos.length === 0 && bannersMeio.map((b) => <BannerMeio key={b.foto} b={b} nome={loja.nome} onAbrir={abrirLinkBanner} />)}
 
         {!agrupar && grupos.map((g) => (
           <section key={g.id} className="cat-secao">
@@ -465,6 +485,31 @@ function Prateleira({ titulo, acao, grande, children }) {
           <button className="cat-prat-seta" onClick={() => andar(1)} disabled={pontas.fim} aria-label={t('Próximos')}><IconeSeta /></button>
         </div>
       )}
+    </section>
+  )
+}
+
+// quadros grandes por categoria (como os da Apple e da iPlace): nome da categoria, o produto, "a partir de" e Comprar.
+// O primeiro ocupa a largura toda; os outros ficam dois a dois (um embaixo do outro no celular)
+function Quadros({ quadros, onComprar, onAbrir }) {
+  return (
+    <section className={'cat-quadros' + (quadros.length % 2 === 0 ? ' par' : '')} aria-label={t('Categorias em destaque')}>
+      {quadros.map((q) => (
+        <article key={q.id} className="cat-quadro">
+          <div className="cat-quadro-txt">
+            <h3>{q.nome}</h3>
+            <p>{q.produto.nome}{q.total > 1 ? ` ${t('e mais {n}', { n: q.total - 1 })}` : ''}</p>
+            {q.aPartir != null && <p className="cat-quadro-preco">{t('A partir de {valor}', { valor: valor(q.aPartir) })}</p>}
+            <div className="cat-quadro-botoes">
+              <button className="cat-quadro-comprar" onClick={() => onComprar(q.id)}>{t('Comprar')}</button>
+              <button className="cat-quadro-ver" onClick={() => onAbrir(q.produto.id)}>{t('Saiba mais')} <IconeSeta /></button>
+            </div>
+          </div>
+          <button className="cat-quadro-foto" onClick={() => onAbrir(q.produto.id)} tabIndex={-1} aria-hidden="true">
+            <img src={miniatura(q.produto.fotos[0])} alt="" loading="lazy" decoding="async" />
+          </button>
+        </article>
+      ))}
     </section>
   )
 }
@@ -1135,6 +1180,19 @@ const IconeWhats = () => (
 // o cliente também arrasta com o dedo (a rolagem do próprio aparelho: acompanha o dedo e pode ser interrompida)
 // ou toca nos pontinhos. Mexeu, a passagem automática para de vez: quem manda passa a ser o cliente.
 // Com "reduzir movimento" ligado no aparelho, nada passa sozinho.
+// banner do meio da página: a foto da loja na largura do conteúdo, com cantos arredondados (como os quadros da Apple)
+function BannerMeio({ b, nome, onAbrir }) {
+  const foto = (
+    <picture>
+      {b.celular && <source media="(max-width: 767px)" srcSet={b.celular} />}
+      <img src={b.foto} alt={nome} loading="lazy" decoding="async" draggable={false} />
+    </picture>
+  )
+  return b.link
+    ? <button className="cat-banner-meio" onClick={() => onAbrir(b.link)}>{foto}</button>
+    : <div className="cat-banner-meio">{foto}</div>
+}
+
 function Banners({ banners, nome, onAbrir }) {
   const trilho = useRef(null)
   const [atual, setAtual] = useState(0)
