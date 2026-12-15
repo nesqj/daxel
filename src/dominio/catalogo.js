@@ -159,12 +159,42 @@ export function resumoDoCatalogo({ loja, categorias, produtos }) {
 export const MAX_VARIACOES = 3
 export const MAX_OPCOES = 20
 export const MAX_TEXTO_VARIACAO = 30
-export const SUGESTOES_VARIACAO = ['Cor', 'Tamanho', 'Modelo', 'Armazenamento']
+export const SUGESTOES_VARIACAO = ['Cor', 'Armazenamento', 'Condição', 'Tamanho', 'Modelo']
 
 // "P, M, G" vira ['P', 'M', 'G'] (dá para colar várias opções de uma vez, separadas por vírgula)
 export const separarOpcoes = (texto) => String(texto ?? '').split(/[,;\n]/).map((s) => s.trim().replace(/\s+/g, ' ')).filter(Boolean)
 
 // limpa o que veio do formulário: tira espaços, grupos sem nome e opções repetidas.
+// condição do aparelho (Novo, Swap, Open Box, CPO): é uma variação chamada "Condição", cada opção com o seu preço
+export const CONDICOES = ['Novo', 'Swap', 'Open Box', 'CPO']
+export const ehGrupoDeCondicao = (g) => /^(condicao|estado|condition)$/.test(semAcento(g?.nome || ''))
+// condições em que o produto é vendido; sem a variação, conta como "Novo" (ex.: acessórios lacrados)
+export function condicoesDoProduto(p) {
+  const g = variacoesDe(p).find(ehGrupoDeCondicao)
+  return g ? g.opcoes : ['Novo']
+}
+// condições que aparecem na loja, na ordem de CONDICOES e depois as outras
+export function condicoesDaLoja(produtos = []) {
+  if (!produtos.some((p) => variacoesDe(p).some(ehGrupoDeCondicao))) return []
+  const vistas = new Map()
+  for (const p of produtos) for (const c of condicoesDoProduto(p)) if (!vistas.has(norm(c))) vistas.set(norm(c), c)
+  const ordem = (c) => { const i = CONDICOES.findIndex((x) => norm(x) === norm(c)); return i < 0 ? 99 : i }
+  return [...vistas.values()].sort((a, b) => ordem(a) - ordem(b))
+}
+// o produto visto numa condição só (filtro do catálogo): a variação fica só com aquela opção e o preço já soma o acréscimo dela.
+// Devolve null se o produto não é vendido nessa condição
+export function soNaCondicao(p, condicao) {
+  const vs = variacoesDe(p)
+  const i = vs.findIndex(ehGrupoDeCondicao)
+  if (i < 0) return norm(condicao) === norm('Novo') ? p : null
+  const g = vs[i]
+  const op = g.opcoes.find((o) => norm(o) === norm(condicao))
+  if (!op) return null
+  const extra = extraDe(g, op)
+  return { ...p, preco: p.preco == null ? null : p.preco + extra, preco_antigo: extra ? null : p.preco_antigo,
+    variacoes: vs.map((v, k) => (k === i ? { nome: v.nome, opcoes: [op] } : v)) }
+}
+
 // extras (opcional): acréscimo de preço de cada opção, na mesma ordem das opções (texto do campo ou centavos).
 // Devolve { variacoes } ou { erro: código } (o painel traduz o código para a mensagem)
 export function limparVariacoes(lista = []) {

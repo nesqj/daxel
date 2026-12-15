@@ -322,6 +322,8 @@ export default {
   'Cor': 'Color',
   'Tamanho': 'Size',
   'Armazenamento': 'Storage',
+  'Condição': 'Condition',
+  'Na variação "Condição", ponha no preço do produto o valor da condição mais barata e some a diferença nas outras.': 'In the "Condition" option, set the product price to the cheapest condition and add the difference to the others.',
   'Modelo': 'Model',
   // preço por opção
   'Acréscimo de {opcao}': 'Extra charge for {opcao}',

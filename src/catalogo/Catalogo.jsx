@@ -8,7 +8,7 @@ import { definirIdioma, idioma, t } from './textos.js'
 import { useFolhaMovel } from '../componentes/useFolhaMovel.js'
 import IconeCategoria from '../componentes/IconeCategoria.jsx'
 import Assistencia from './Assistencia.jsx'
-import { aparencia, bannersCompletos, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, enderecoNoMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
+import { aparencia, bannersCompletos, condicoesDaLoja, ehGrupoDeCondicao, soNaCondicao, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, enderecoNoMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
 
 const chaveCache = (e) => 'daxel-cat-' + e
 const chaveSacola = (e) => 'daxel-sacola-' + e
@@ -109,6 +109,7 @@ function Vitrine({ cat, endereco }) {
   const [aberto, setAberto] = useState(() => new URLSearchParams(window.location.search).get('p'))
   const [sacolaAberta, setSacolaAberta] = useState(false)
   const [ordem, setOrdem] = useState('loja') // ordem dos produtos na página de categoria e na busca
+  const [condicao, setCondicao] = useState('') // filtro por condição (Novo, Swap, Open Box, CPO); '' = todas
   const [menuAberto, setMenuAberto] = useState(false) // menu do celular (categorias e contato)
   const [sacola, setSacola] = useState(() => (ler(chaveSacola(endereco)) || []))
   const campoBusca = useRef(null)
@@ -218,8 +219,13 @@ function Vitrine({ cat, endereco }) {
   const paginaAssistencia = categoria === 'assistencia' && !!loja?.whatsapp
   const abrirAssistencia = () => escolherCategoria('assistencia')
   const catEscolhida = categoria && !todos && categorias.find((c) => c.id === categoria)
-  const filtrados = filtrarProdutos(produtos, { busca, categoria: catEscolhida && !busca.trim() ? categoria : null }) // a busca procura na loja toda
   const inicio = !busca.trim() && !catEscolhida && !todos && !paginaLojas && !paginaAssistencia // página inicial da loja (com a apresentação e os destaques)
+  // condições vendidas na loja (o filtro só aparece com duas ou mais) e a escolhida, que vale fora da página inicial
+  const condicoes = useMemo(() => condicoesDaLoja(produtos), [produtos])
+  const condicaoAtiva = !inicio && condicoes.length > 1 ? condicao : ''
+  const achados = filtrarProdutos(produtos, { busca, categoria: catEscolhida && !busca.trim() ? categoria : null }) // a busca procura na loja toda
+  // com uma condição escolhida: só os produtos vendidos nela, com o preço dela
+  const filtrados = condicaoAtiva ? achados.map((p) => soNaCondicao(p, condicaoAtiva)).filter(Boolean) : achados
   const agrupar = inicio && categorias.length > 0
   // Destaques (escolhidos pelo lojista) vêm primeiro, na página inicial; continuam também na categoria deles
   const destaques = agrupar ? filtrados.filter((p) => p.destaque) : []
@@ -354,12 +360,26 @@ function Vitrine({ cat, endereco }) {
           </div>
         )}
 
+        {/* condição do aparelho: Todas, Novo, Swap, Open Box, CPO (fora da página inicial) */}
+        {!inicio && condicoes.length > 1 && !paginaLojas && !paginaAssistencia && (
+          <div className="cat-condicoes" role="group" aria-label={t('Condição')}>
+            {['', ...condicoes].map((c) => (
+              <button key={c || 'todas'} type="button" className={condicaoAtiva === c ? 'on' : ''} aria-pressed={condicaoAtiva === c} onClick={() => setCondicao(c)}>
+                {c ? t(c) : t('Todas')}
+              </button>
+            ))}
+          </div>
+        )}
+        {condicaoAtiva && achados.length > 0 && filtrados.length === 0 && (
+          <Vazio titulo={t('Nenhum produto {condicao} aqui.', { condicao: t(condicaoAtiva) })} texto={t('Veja as outras condições.')}
+            botao={t('Ver todas as condições')} aoTocar={() => setCondicao('')} />
+        )}
         {produtos.length === 0 && <Vazio titulo={t('Este catálogo ainda não tem produtos.')} texto={t('Volte em breve para ver as novidades.')} />}
-        {produtos.length > 0 && filtrados.length === 0 && catEscolhida && !busca.trim() && (
+        {produtos.length > 0 && achados.length === 0 && catEscolhida && !busca.trim() && (
           <Vazio titulo={t('Em breve')} texto={t('Ainda não há produtos em "{categoria}".', { categoria: catEscolhida.nome })}
             botao={t('Ver todos os produtos')} aoTocar={() => escolherCategoria('todos')} />
         )}
-        {produtos.length > 0 && filtrados.length === 0 && !(catEscolhida && !busca.trim()) && (
+        {produtos.length > 0 && achados.length === 0 && !(catEscolhida && !busca.trim()) && (
           <Vazio titulo={t('Nenhum produto encontrado.')} texto={t('Tente outra palavra ou veja todas as categorias.')}
             botao={t('Ver todos os produtos')} aoTocar={() => { fecharBusca(); escolherCategoria(null) }} />
         )}
@@ -408,7 +428,7 @@ function Vitrine({ cat, endereco }) {
       <Rodape loja={loja} endereco={endereco} fatos={fatos} categorias={categorias} onCategoria={escolherCategoria} onInfo={() => abrirLojas()} onAssistencia={abrirAssistencia} />
 
       {produtoAberto && (
-        <DetalheProduto p={produtoAberto} loja={loja} endereco={endereco} fatos={fatos} categoria={nomeCategoria(produtoAberto.categoria)}
+        <DetalheProduto p={produtoAberto} condicao={condicaoAtiva} loja={loja} endereco={endereco} fatos={fatos} categoria={nomeCategoria(produtoAberto.categoria)}
           relacionados={relacionadosDe(produtoAberto, produtos)} juntos={juntosDe(produtoAberto, produtos)} qtdNaSacola={(escolhas) => qtdDe(produtoAberto.id, escolhas)}
           onAdicionarJuntos={(lista) => lista.forEach((x) => mudarQtd(x.id, 1, x.escolhas))}
           onAdicionar={(escolhas) => mudarQtd(produtoAberto.id, 1, escolhas)} onTrocar={trocarProduto} onFechar={fecharProduto}
@@ -754,11 +774,13 @@ function BlocoPreco({ p, precoAgora, faltaPreco, compacto }) {
   )
 }
 
-function PaginaProduto({ p, loja, endereco, fatos, categoria, relacionados, juntos = [], qtdNaSacola, onAdicionar, onAdicionarJuntos, onTrocar, onVerSacola }) {
+function PaginaProduto({ p, condicao = '', loja, endereco, fatos, categoria, relacionados, juntos = [], qtdNaSacola, onAdicionar, onAdicionarJuntos, onTrocar, onVerSacola }) {
   const [foto, setFoto] = useState(0)
   const vs = variacoesDe(p)
   // variação com uma opção só já vem escolhida
-  const [escolhas, setEscolhas] = useState(() => vs.map((g) => (g.opcoes.length === 1 ? g.opcoes[0] : null)))
+  // (e a condição escolhida no filtro do catálogo, se o produto tiver)
+  const [escolhas, setEscolhas] = useState(() => vs.map((g) => (g.opcoes.length === 1 ? g.opcoes[0]
+    : condicao && ehGrupoDeCondicao(g) ? g.opcoes.find((o) => o.toLowerCase() === condicao.toLowerCase()) || null : null)))
   const [falta, setFalta] = useState(-1) // variação que o cliente esqueceu de escolher (fica destacada)
   const [colocou, setColocou] = useState(false) // confirmação rápida no botão
   const completo = escolhas.every(Boolean)

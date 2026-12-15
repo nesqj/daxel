@@ -3,7 +3,7 @@
 // (Enter ou vírgula adiciona; dá para colar "P, M, G" de uma vez).
 import { useRef } from 'react'
 import { idioma, t } from '../i18n.js'
-import { MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, SUGESTOES_VARIACAO, lerPreco, moeda, norm, separarOpcoes } from '../dominio/catalogo.js'
+import { CONDICOES, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, SUGESTOES_VARIACAO, ehGrupoDeCondicao, lerPreco, moeda, norm, separarOpcoes } from '../dominio/catalogo.js'
 import { IconeFechar, IconeLixo } from './icones.jsx'
 
 export default function EditarVariacoes({ variacoes, mudar, precoBase: base }) {
@@ -15,7 +15,9 @@ export default function EditarVariacoes({ variacoes, mudar, precoBase: base }) {
 
   function novaVariacao(nome = '') {
     if (variacoes.length >= MAX_VARIACOES) return
-    mudar([...variacoes, { nome, opcoes: [], nova: '', extras: {}, comPreco: false }])
+    // "Condição" já vem com Novo, Swap, Open Box e CPO e com preço por opção (cada condição tem o seu preço)
+    const condicao = ehGrupoDeCondicao({ nome: nome === t('Condição') ? 'Condição' : nome })
+    mudar([...variacoes, { nome, opcoes: condicao ? [...CONDICOES] : [], nova: '', extras: {}, comPreco: condicao }])
     // já deixa o cursor onde faz sentido: no nome (se veio vazio) ou nas opções
     setTimeout(() => refs.current[variacoes.length]?.[nome ? 'opcao' : 'nome']?.focus(), 30)
   }
@@ -69,6 +71,7 @@ export default function EditarVariacoes({ variacoes, mudar, precoBase: base }) {
           )}
           {g.comPreco && g.opcoes.length > 0 && (
             <div className="dx-var-precos">
+              {ehGrupoDeCondicao(g) && <small className="dv-nota">{t('Na variação "Condição", ponha no preço do produto o valor da condição mais barata e some a diferença nas outras.')}</small>}
               {precoBase == null && <small className="dv-nota">{t('O produto está sem preço ("Consulte"): os acréscimos só aparecem quando ele tiver preço.')}</small>}
               {g.opcoes.map((o) => {
                 const extra = lerPreco(g.extras?.[o] ?? '')

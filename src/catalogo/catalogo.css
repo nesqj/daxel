@@ -1306,3 +1306,17 @@ button.cat-banner-meio:active { transform: scale(.995) }
 .cat-banner-meio img { display: block; width: 100%; height: auto }
 @media (min-width: 768px) { .cat-banner-meio { margin-top: 56px } }
 @media (prefers-reduced-motion: reduce) { button.cat-banner-meio { transition: none } button.cat-banner-meio:hover, button.cat-banner-meio:active { transform: none } }
+
+/* filtro por condição (Novo, Swap, Open Box, CPO): pílulas lado a lado, a escolhida preenchida */
+.cat-condicoes { display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 }
+.cat-condicoes::-webkit-scrollbar { display: none }
+.cat-condicoes button {
+  flex: none; min-height: 36px; padding: 0 16px; border: 1px solid var(--bd-forte); border-radius: 980px; background: none; color: var(--txt);
+  font: inherit; font-size: 14px; cursor: pointer; transition: background-color .15s, border-color .15s, color .15s, transform .1s ease-out
+}
+.cat-condicoes button.on { background: var(--txt); border-color: var(--txt); color: var(--bg) }
+.cat-condicoes button:active { transform: scale(.96) }
+.cat-condicoes button:focus-visible { outline: 2px solid var(--loja); outline-offset: 2px }
+@media (hover: hover) { .cat-condicoes button:not(.on):hover { border-color: var(--txt) } }
+@media (min-width: 1000px) { .cat-ferramentas:not(.no-inicio) + .cat-condicoes { margin-top: -46px; max-width: calc(100% - 180px) } }
+@media (prefers-reduced-motion: reduce) { .cat-condicoes button { transition: none } .cat-condicoes button:active { transform: none } }
