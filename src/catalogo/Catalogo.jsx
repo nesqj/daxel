@@ -858,7 +858,7 @@ function PaginaProduto({ p, condicao = '', troca, mudarTroca, loja, endereco, fa
   const trilho = useRef(null)
   const link = `${window.location.origin}/${endereco}?p=${p.id}`
   const escolhido = completo && vs.length ? `\n${textoEscolhas(p, escolhas)}` : ''
-  const comTroca = troca != null ? `\n${t('Aparelho na troca')}: ${troca.trim() || t('vou informar')}` : ''
+  const comTroca = troca != null ? `\n${t('Buyback')}: ${troca.trim() || t('vou informar')}` : ''
   const mensagem = `${t('Olá, {loja}! Tenho interesse neste produto:', { loja: loja.nome })}\n*${p.nome}*${p.preco != null ? ` (${valor(precoAgora)})` : ''}${escolhido}${comTroca}\n${link}`
   const rolar = () => {
     const el = trilho.current
@@ -1001,11 +1001,11 @@ function Troca({ troca, mudar }) {
   const com = troca != null
   return (
     <div className="cat-var cat-troca">
-      <h3 className="cat-troca-titulo"><IconeTroca /> {t('Troca')}</h3>
+      <h3 className="cat-troca-titulo"><IconeTroca /> {t('Buyback')}</h3>
       <p className="cat-troca-texto">{t('Troque seu aparelho atual e economize no novo.')}</p>
-      <div className="cat-var-ops caixas cat-troca-ops" role="radiogroup" aria-label={t('Troca')}>
-        <button type="button" role="radio" aria-checked={!com} className={!com ? 'on' : ''} onClick={() => mudar(null)}><span>{t('Sem troca')}</span></button>
-        <button type="button" role="radio" aria-checked={com} className={com ? 'on' : ''} onClick={() => mudar(troca ?? '')}><span>{t('Com troca')}</span></button>
+      <div className="cat-var-ops caixas cat-troca-ops" role="radiogroup" aria-label={t('Buyback')}>
+        <button type="button" role="radio" aria-checked={!com} className={!com ? 'on' : ''} onClick={() => mudar(null)}><span>{t('Sem Buyback')}</span></button>
+        <button type="button" role="radio" aria-checked={com} className={com ? 'on' : ''} onClick={() => mudar(troca ?? '')}><span>{t('Com Buyback')}</span></button>
       </div>
       {com && (
         <label className="cat-troca-campo">
@@ -1137,7 +1137,7 @@ function Sacola({ itens, loja, endereco, troca, mudarTroca, mudarQtd, esvaziar, 
     t('Olá, {loja}! Quero fazer um pedido pelo catálogo:', { loja: loja.nome }), '', ...linhas, '',
     comPreco.length ? `*${t('Total')}: ${moeda(total, idioma())}*` + (semPreco ? ` ${t('+ itens sob consulta')}` : '') : '',
     comPreco.length && COND.pix_desconto > 0 ? `${t('No Pix ({n}% de desconto)', { n: COND.pix_desconto })}: *${moeda(precoNoPix(total, COND.pix_desconto), idioma())}*` : '',
-    troca != null ? `${t('Aparelho na troca')}: *${troca.trim() || t('vou informar')}*` : '',
+    troca != null ? `${t('Buyback')}: *${troca.trim() || t('vou informar')}*` : '',
     textoReceber && `${t('Receber')}: *${textoReceber}*`,
     receber === 'entrega' ? `${t('Nome')}: ${dados.nome.trim()}` : '',
     receber === 'entrega' ? `${t('Endereço para entrega')}: ${enderecoCliente}` : '',
@@ -1243,7 +1243,7 @@ function Sacola({ itens, loja, endereco, troca, mudarTroca, mudarQtd, esvaziar, 
           {troca != null && (
             <div className="cat-sacola-troca">
               <IconeTroca />
-              <span><b>{t('Aparelho na troca')}</b><small>{troca.trim() || t('Você informa pelo WhatsApp.')}</small></span>
+              <span><b>{t('Buyback')}</b><small>{troca.trim() || t('Você informa pelo WhatsApp.')}</small></span>
               <button type="button" onClick={() => mudarTroca(null)}>{t('Tirar')}</button>
             </div>
           )}

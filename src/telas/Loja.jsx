@@ -436,7 +436,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
                 <label className="chave dx-ajuste">
                   <input type="checkbox" checked={form.aceita_troca} onChange={(e) => setForm({ ...form, aceita_troca: e.target.checked })} />
                   <span className="trilho" />
-                  <span className="chave-texto">{t('Aceito aparelho na troca')}<small>{t('Nos aparelhos (iPhone, iPad, Mac, relógio, celular), o cliente escolhe "Com troca" e diz qual aparelho tem. Isso vai junto no pedido do WhatsApp.')}</small></span>
+                  <span className="chave-texto">{t('Aceito Buyback (aparelho na troca)')}<small>{t('Nos aparelhos (iPhone, iPad, Mac, relógio, celular), o cliente escolhe "Com Buyback" e diz qual aparelho tem. Isso vai junto no pedido do WhatsApp.')}</small></span>
                 </label>
               </Bloco>
               <Bloco titulo={t('Atendimento')} area="fatos">
