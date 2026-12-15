@@ -43,6 +43,10 @@
     --sombra: 0 1px 2px #1313130f, 0 8px 24px #13131314; --sombra-grande: 0 24px 70px #1313132e; color-scheme: light
   }
 }
+/* paleta da Apple: azul dos botões (#0071e3) e laranja das etiquetas ("Novo", "Destaque") */
+:root { --azul: #0071e3; --novo: #b64400 }
+:root[data-tema=escuro] { --novo: #ff791b }
+@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) { --novo: #ff791b } }
 :root {
   --loja-suave: color-mix(in srgb, var(--loja) 12%, transparent);
   --loja-borda: color-mix(in srgb, var(--loja) 45%, var(--bd));
@@ -68,7 +72,7 @@ a { color: inherit }
   width: 100%; max-width: calc(var(--largura) + var(--lado) * 2); margin: 0 auto; padding-left: var(--lado); padding-right: var(--lado)
 }
 /* tracinho na cor da loja embaixo dos títulos */
-.cat-traco { display: block; width: 34px; height: 2px; border-radius: 2px; background: var(--loja); margin: 12px auto 0 }
+.cat-traco { display: none } /* a Apple não usa tracinho embaixo dos títulos */
 
 /* ---------- botões: arredondados (pílula) */
 .cat-botao {
@@ -502,7 +506,7 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
   font-size: 15.5px; font-weight: 600; color: var(--txt); -webkit-tap-highlight-color: transparent
 }
 .cat-menu-lista button svg { width: 18px; height: 18px; color: var(--txt) }
-.cat-menu-lista button.on { color: var(--loja) }
+.cat-menu-lista button.on { color: var(--txt) }
 .cat-menu-lista button:active { opacity: .55 }
 @media (prefers-reduced-motion: reduce) { .cat-menu-tela, .cat-menu-tela.entra { animation: none } }
 /* menu do celular, lista de categorias: seta de voltar à esquerda, título no centro, botão arredondado no fim */
@@ -556,7 +560,7 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
 .cat-card .cat-foto { border-radius: 18px }
 .cat-card { gap: 14px }
 .cat-card-txt { gap: 5px; padding: 0 2px }
-.cat-etiqueta { font-size: 12px; font-weight: 600; color: var(--loja); line-height: 1.2 }
+.cat-etiqueta { font-size: 12px; font-weight: 600; color: var(--novo); line-height: 1.2 }
 .cat-etiqueta.oferta { color: var(--oferta) }
 .cat-card .cat-nome { font-size: 16px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em }
 .cat-cores { display: flex; align-items: center; gap: 6px; margin: 3px 0 2px }
@@ -1186,7 +1190,7 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 .cat-novo-txt b { font-family: var(--fonte-titulo); font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: .004em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
 .cat-novo-desc { font-size: 14px; line-height: 1.43; color: var(--mut); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
 .cat-novo-tag { font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--mut) }
-.cat-novo-tag.oferta { color: #b64400 }
+.cat-novo-tag.oferta { color: var(--novo) }
 :root[data-tema=escuro] .cat-novo-tag.oferta { color: #ff791b }
 @media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-novo-tag.oferta { color: #ff791b } }
 .cat-novo-foto { flex: 1; min-height: 0; display: grid; place-items: center; padding: 18px 22px 24px; color: var(--mut) }

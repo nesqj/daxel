@@ -121,10 +121,10 @@ function Vitrine({ cat, endereco }) {
   useEffect(() => {
     document.title = loja.nome
     const raiz = document.documentElement.style
-    // cor automática: acompanha o tema (branca no escuro, preta no claro), inclusive no tema que segue o aparelho
+    // cor automática: usa o azul da Apple nos botões, seleções e links (a loja que escolheu uma cor própria continua com ela)
     const auto = corAutomatica(cor)
-    raiz.setProperty('--loja', auto ? 'var(--txt)' : cor)
-    raiz.setProperty('--loja-txt', auto ? 'var(--bg)' : textoSobre(cor))
+    raiz.setProperty('--loja', auto ? 'var(--azul)' : cor)
+    raiz.setProperty('--loja-txt', auto ? '#fff' : textoSobre(cor))
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', auto ? getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#0e0e0f' : cor)
   }, [loja.nome, cor])
   // tema, formato das fotos e jeito de mostrar os produtos (escolhidos em Minha loja)
