@@ -56,7 +56,6 @@ function Aviso({ titulo, texto, botao, aoTocar }) {
 }
 
 // na página inicial, cada categoria mostra só os primeiros; o resto fica no "Ver tudo"
-const POR_GRUPO = 4
 const valor = (c) => moeda(c, idioma())
 const preco = (p) => (p.preco == null ? t('Consulte') : valor(p.preco))
 let COND = { pix_desconto: 0, parcelas: 1 } // desconto no Pix e parcelas da loja aberta
@@ -224,6 +223,8 @@ function Vitrine({ cat, endereco }) {
   const agrupar = inicio && categorias.length > 0
   // Destaques (escolhidos pelo lojista) vêm primeiro, na página inicial; continuam também na categoria deles
   const destaques = agrupar ? filtrados.filter((p) => p.destaque) : []
+  // "Veja o que há de novo.": os destaques; sem destaques, os produtos mais recentes que têm foto
+  const novidades = (destaques.length ? destaques : filtrados.filter((p) => p.fotos[0]).slice(-8).reverse()).slice(0, 10)
   const grupos = agrupar
     ? categorias.map((c) => ({ id: c.id, nome: c.nome, lista: filtrados.filter((p) => p.categoria === c.id) }))
       .concat({ id: 'sem', nome: t('Outros'), lista: filtrados.filter((p) => !p.categoria) }).filter((g) => g.lista.length)
@@ -362,20 +363,23 @@ function Vitrine({ cat, endereco }) {
         )}
         {!inicio && filtrados.length > 0 && <p className="cat-contagem">{t('{n} produto(s)', { n: filtrados.length })}</p>}
 
-        {destaques.length > 0 && (
-          <section className="cat-secao cat-destaques">
-            <div className="cat-secao-topo"><h2>{t('Destaques')}</h2><span className="cat-traco" aria-hidden="true" /></div>
-            <div className="cat-grade cat-carrossel">{destaques.map(cartao)}</div>
-          </section>
+        {/* página inicial no jeito da Apple e da iPlace: "Veja o que há de novo." com cartões grandes
+            e uma fileira por categoria, que desliza para o lado (com setas no computador) */}
+        {agrupar && (novidades.length > 0) && (
+          <Prateleira titulo={t('Veja o que há de novo.')} grande>
+            {novidades.map((p) => <CartaoNovo key={p.id} p={p} categoria={nomeCategoria(p.categoria)} onAbrir={() => abrirProduto(p.id)} />)}
+          </Prateleira>
         )}
+        {agrupar && grupos.map((g) => (
+          <Prateleira key={g.id} titulo={g.nome} acao={g.id !== 'sem' && <button className="cat-prat-link" onClick={() => escolherCategoria(g.id)}>{t('Ver tudo')} <IconeSeta /></button>}>
+            {g.lista.slice(0, 12).map((p) => <CartaoPrateleira key={p.id} p={p} podeComprar={!!loja.whatsapp} onAbrir={() => abrirProduto(p.id)} />)}
+          </Prateleira>
+        ))}
 
-        {grupos.map((g) => (
+        {!agrupar && grupos.map((g) => (
           <section key={g.id} className="cat-secao">
             {g.nome && <div className="cat-secao-topo"><h2>{g.nome}</h2><span className="cat-traco" aria-hidden="true" /></div>}
-            <div className="cat-grade">{(agrupar && g.id !== 'sem' ? g.lista.slice(0, POR_GRUPO) : g.lista).map(cartao)}</div>
-            {agrupar && g.id !== 'sem' && g.lista.length > POR_GRUPO && (
-              <div className="cat-ver-tudo"><button className="cat-botao pequeno sec" onClick={() => escolherCategoria(g.id)}>{t('Ver tudo')} ({g.lista.length})</button></div>
-            )}
+            <div className="cat-grade">{g.lista.map(cartao)}</div>
           </section>
         ))}
       </main>
@@ -435,6 +439,75 @@ function Vazio({ titulo, texto, botao, aoTocar }) {
 }
 
 // cartão de produto: foto em fundo neutro com o botão de compra rápida no canto, nome e preço embaixo
+// fileira que desliza para o lado, com título, link "Ver tudo" e setas no computador (como nas lojas da Apple)
+function Prateleira({ titulo, acao, grande, children }) {
+  const trilho = useRef(null)
+  const [pontas, setPontas] = useState({ ini: true, fim: false })
+  const medir = () => {
+    const el = trilho.current
+    if (el) setPontas({ ini: el.scrollLeft < 8, fim: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 })
+  }
+  useEffect(() => { medir(); window.addEventListener('resize', medir); return () => window.removeEventListener('resize', medir) }, [])
+  const andar = (lado) => {
+    const el = trilho.current
+    if (el) el.scrollBy({ left: lado * el.clientWidth * 0.8, behavior: semMovimento() ? 'auto' : 'smooth' })
+  }
+  return (
+    <section className={'cat-prat' + (grande ? ' grande' : '')}>
+      <div className="cat-prat-topo">
+        <h2>{titulo}</h2>
+        {acao}
+      </div>
+      <div className="cat-prat-trilho" ref={trilho} onScroll={medir}>{children}</div>
+      {!(pontas.ini && pontas.fim) && (
+        <div className="cat-prat-setas">
+          <button className="cat-prat-seta" onClick={() => andar(-1)} disabled={pontas.ini} aria-label={t('Anteriores')}><IconeSeta /></button>
+          <button className="cat-prat-seta" onClick={() => andar(1)} disabled={pontas.fim} aria-label={t('Próximos')}><IconeSeta /></button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+// cartão grande de "Veja o que há de novo.": categoria em cima, nome grande, preço e a foto embaixo (como a Apple)
+function CartaoNovo({ p, categoria, onAbrir }) {
+  const off = desconto(p.preco_antigo, p.preco)
+  return (
+    <button className="cat-novo" onClick={onAbrir}>
+      <span className="cat-novo-txt">
+        {off > 0 ? <span className="cat-novo-tag oferta">{t('{n}% off', { n: off })}</span> : categoria && <span className="cat-novo-tag">{categoria}</span>}
+        <b>{p.nome}</b>
+        {p.descricao && <span className="cat-novo-desc">{p.descricao}</span>}
+        <PrecoCartao p={p} />
+      </span>
+      <span className="cat-novo-foto">{p.fotos[0] ? <img src={miniatura(p.fotos[0])} alt="" loading="lazy" decoding="async" /> : <IconeSemFoto />}</span>
+    </button>
+  )
+}
+
+// cartão das fileiras de categoria: foto, cores, nome, preço e o botão azul "Comprar" (como a iPlace)
+function CartaoPrateleira({ p, podeComprar, onAbrir }) {
+  const cores = coresDoProduto(p)
+  const off = desconto(p.preco_antigo, p.preco)
+  return (
+    <article className="cat-pcard">
+      <button className="cat-pcard-abrir" onClick={onAbrir}>
+        <span className="cat-pcard-foto">{p.fotos[0] ? <img src={miniatura(p.fotos[0])} alt="" loading="lazy" decoding="async" /> : <IconeSemFoto />}</span>
+        {off > 0 ? <span className="cat-novo-tag oferta">{t('{n}% off', { n: off })}</span> : p.destaque ? <span className="cat-novo-tag">{t('Destaque')}</span> : null}
+        {cores.length > 0 && (
+          <span className="cat-cores" role="img" aria-label={t('Cores: {cores}', { cores: cores.map((c) => c.nome).join(', ') })}>
+            {cores.slice(0, 6).map((c) => <i key={c.nome} style={{ background: c.cor }} title={c.nome} />)}
+            {cores.length > 6 && <small>+{cores.length - 6}</small>}
+          </span>
+        )}
+        <span className="cat-pcard-nome">{p.nome}</span>
+        <PrecoCartao p={p} />
+      </button>
+      {podeComprar && <button className="cat-pcard-comprar" onClick={onAbrir} tabIndex={-1} aria-hidden="true">{t('Comprar')}</button>}
+    </article>
+  )
+}
+
 function Cartao({ p, naSacola, podeComprar, onAbrir, onAdicionar }) {
   const off = desconto(p.preco_antigo, p.preco)
   const comOpcoes = variacoesDe(p).length > 0

@@ -181,21 +181,11 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
 .cat-secao { margin-top: 46px }
 .cat-secao-topo { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 26px }
 .cat-secao-topo h2 { font-size: 21px; font-weight: 600; letter-spacing: -.015em; line-height: 1.2 }
-.cat-ver-tudo { display: flex; justify-content: center; margin-top: 30px }
 
 
 .cat-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 12px }
 @media (min-width: 640px) { .cat-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 18px } }
 @media (min-width: 960px) { .cat-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px 22px } }
-/* destaques no celular: passam de lado, com o próximo aparecendo na borda */
-@media (max-width: 639px) {
-  :root:not([data-vitrine=lista]) .cat-carrossel {
-    display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-    margin: 0 calc(var(--lado) * -1); padding: 0 var(--lado); scroll-padding: 0 var(--lado)
-  }
-  :root:not([data-vitrine=lista]) .cat-carrossel::-webkit-scrollbar { display: none }
-  :root:not([data-vitrine=lista]) .cat-carrossel .cat-card { flex: 0 0 64%; scroll-snap-align: start }
-}
 
 /* ---------- cartão de produto: foto em fundo neutro, sem cantos, botão de compra rápida dentro da foto */
 .cat-card { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 12px }
@@ -590,7 +580,6 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
 }
 @media (prefers-reduced-motion: reduce) { .cat-atalho-foto, .cat-filtrar { transition: none } .cat-atalho:active .cat-atalho-foto, .cat-filtrar:active { transform: none } }
 @media (prefers-contrast: more) { .cat-filtrar, .cat-ferramentas .cat-procura { box-shadow: inset 0 0 0 1px var(--bd-forte) } }
-.cat-destaques .cat-etiqueta:not(.oferta) { display: none } /* em Destaques, a etiqueta "Destaque" seria repetida */
 /* preço no Pix e parcelas */
 .cat-card .cat-parcelas, .cat-rel .cat-parcelas { flex-basis: 100%; font-size: 12.5px; color: var(--mut) }
 .cat-total-pix { color: var(--txt) }
@@ -797,7 +786,7 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 @keyframes cat-revela { from { opacity: 0; transform: translateY(28px) } to { opacity: 1; transform: none } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .cat-secao-topo, .cat-card, .cat-atalho, .cat-ver-tudo, .cat-pd-rel .cat-rel {
+    .cat-secao-topo, .cat-card, .cat-atalho, .cat-prat-topo, .cat-pd-rel .cat-rel {
       animation: cat-revela linear both; animation-timeline: view(); animation-range: entry 0% entry 40%
     }
   }
@@ -1159,3 +1148,65 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 @media (max-width: 899px) { .cat-at-resumo.vazio { display: none } }
 @media (max-width: 639px) { .cat-at-passos { gap: 10px } .cat-at-passos li { white-space: normal; line-height: 1.3; font-size: 11px } .cat-at-passos li span { display: block; margin: 0 0 2px } }
 @media (max-width: 639px) { .cat-at-grade.reparos { grid-template-columns: 1fr } }
+
+/* ===== página inicial em fileiras, no jeito da Apple e da iPlace ===== */
+.cat-prat { margin-top: 44px }
+.cat-prat-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 16px }
+.cat-prat-topo h2 { margin: 0; font-family: var(--fonte-titulo); font-size: 24px; font-weight: 600; letter-spacing: .007em; line-height: 1.17 }
+.cat-prat.grande .cat-prat-topo h2 { font-size: 28px; letter-spacing: .004em; line-height: 1.14 }
+.cat-prat-link { display: inline-flex; align-items: center; gap: 2px; flex: none; padding: 0; border: 0; background: none; color: #0066cc; font: inherit; font-size: 15px; cursor: pointer }
+.cat-prat-link svg { width: 13px; height: 13px; stroke-width: 2 }
+@media (hover: hover) { .cat-prat-link:hover { text-decoration: underline; text-underline-offset: 2px } }
+:root[data-tema=escuro] .cat-prat-link { color: #2997ff }
+@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-prat-link { color: #2997ff } }
+/* a fileira passa de lado; o espaço em cima e embaixo deixa a sombra dos cartões aparecer */
+.cat-prat-trilho {
+  display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+  margin: 0 calc(var(--lado) * -1); padding: 20px var(--lado) 34px; scroll-padding: 0 var(--lado)
+}
+.cat-prat-trilho::-webkit-scrollbar { display: none }
+.cat-prat-trilho > * { flex: none; scroll-snap-align: start }
+.cat-prat-setas { display: none }
+@media (hover: hover) and (pointer: fine) {
+  .cat-prat-setas { display: flex; justify-content: flex-end; gap: 14px; margin-top: -14px }
+  .cat-prat-seta { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--txt) 8%, transparent);
+    color: color-mix(in srgb, var(--txt) 64%, transparent); cursor: pointer; transition: background .2s var(--suave), opacity .2s var(--suave) }
+  .cat-prat-seta svg { width: 16px; height: 16px; stroke-width: 2 }
+  .cat-prat-seta:first-child svg { transform: rotate(180deg) }
+  .cat-prat-seta:hover:not(:disabled) { background: color-mix(in srgb, var(--txt) 14%, transparent) }
+  .cat-prat-seta:disabled { opacity: .35; cursor: default }
+}
+/* cartões brancos com sombra suave que cresce ao passar o mouse (como a Apple) */
+.cat-novo, .cat-pcard { border-radius: 18px; background: var(--card); box-shadow: 2px 4px 12px rgba(0, 0, 0, .08); transition: box-shadow .3s cubic-bezier(0, 0, .5, 1), transform .3s cubic-bezier(0, 0, .5, 1) }
+:root[data-tema=escuro] .cat-novo, :root[data-tema=escuro] .cat-pcard { background: #1d1d1f; box-shadow: none }
+@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-novo, :root:not([data-tema=claro]) .cat-pcard { background: #1d1d1f; box-shadow: none } }
+@media (hover: hover) { .cat-novo:hover, .cat-pcard:hover { box-shadow: 2px 4px 16px rgba(0, 0, 0, .16); transform: scale(1.01) } }
+.cat-novo { display: flex; flex-direction: column; width: min(78vw, 300px); height: 420px; padding: 0; border: 0; overflow: hidden; text-align: left; color: var(--txt); font: inherit; cursor: pointer }
+.cat-novo-txt { display: flex; flex-direction: column; gap: 6px; padding: 26px 26px 0 }
+.cat-novo-txt b { font-family: var(--fonte-titulo); font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: .004em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.cat-novo-desc { font-size: 14px; line-height: 1.43; color: var(--mut); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.cat-novo-tag { font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--mut) }
+.cat-novo-tag.oferta { color: #b64400 }
+:root[data-tema=escuro] .cat-novo-tag.oferta { color: #ff791b }
+@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-novo-tag.oferta { color: #ff791b } }
+.cat-novo-foto { flex: 1; min-height: 0; display: grid; place-items: center; padding: 18px 22px 24px; color: var(--mut) }
+.cat-novo-foto img { width: 100%; height: 100%; object-fit: contain }
+.cat-pcard { display: flex; flex-direction: column; width: min(64vw, 240px); padding: 18px 18px 20px }
+.cat-pcard-abrir { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1; padding: 0; border: 0; background: none; text-align: left; color: var(--txt); font: inherit; cursor: pointer }
+.cat-pcard-foto { display: grid; place-items: center; width: 100%; aspect-ratio: 1; margin-bottom: 10px; color: var(--mut) }
+.cat-pcard-foto img { width: 100%; height: 100%; object-fit: contain }
+.cat-pcard-nome { font-size: 15px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.cat-pcard .cat-cores { margin: 0 }
+.cat-pcard-comprar { align-self: flex-start; margin-top: 14px; min-height: 32px; padding: 0 18px; border: 0; border-radius: 980px; background: #0071e3; color: #fff; font: inherit; font-size: 14px; cursor: pointer; transition: background .2s var(--suave) }
+@media (hover: hover) { .cat-pcard-comprar:hover { background: #0077ed } }
+.cat-novo:active, .cat-pcard:active { transform: scale(.99) }
+@media (min-width: 768px) {
+  .cat-prat { margin-top: 56px }
+  .cat-prat-topo h2 { font-size: 28px }
+  .cat-prat.grande .cat-prat-topo h2 { font-size: 32px }
+  .cat-prat-trilho { gap: 20px }
+  .cat-novo { width: 340px; height: 480px }
+  .cat-novo-txt b { font-size: 26px }
+  .cat-pcard { width: 260px }
+}
+@media (prefers-reduced-motion: reduce) { .cat-novo, .cat-pcard, .cat-prat-seta { transition: none } .cat-novo:hover, .cat-pcard:hover, .cat-novo:active, .cat-pcard:active { transform: none } }
