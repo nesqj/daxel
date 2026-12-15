@@ -84,6 +84,7 @@ const EN = {
   'Comprar': 'Buy',
   'Anteriores': 'Previous',
   'Condição': 'Condition',
+  'Comprar {categoria}': 'Buy {categoria}',
   'Escolha sua cor favorita.': 'Pick your favorite color.',
   'Como você prefere o seu?': 'How would you like yours?',
   'Quanto espaço você precisa?': 'How much space do you need?',

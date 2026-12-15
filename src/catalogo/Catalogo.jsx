@@ -265,7 +265,17 @@ function Vitrine({ cat, endereco }) {
   const comIcones = capas.some((c) => c.desenho)
   const nomeCategoria = (id) => categorias.find((c) => c.id === id)?.nome
 
-  const cartao = (p) => (
+  // botão Filtrar: na página inicial fica junto da busca; nas outras, na linha do título, ao lado da contagem
+  const botaoFiltrar = (
+    <button type="button" className="cat-filtrar" onClick={() => setFiltrosAbertos(true)} aria-haspopup="dialog">
+      <IconeFiltro />
+      <span>{t('Filtrar')}</span>
+      {totalFiltros > 0 && <span className="cat-filtrar-num" aria-label={t('{n} filtro(s) ativo(s)', { n: totalFiltros })}>{totalFiltros}</span>}
+    </button>
+  )
+  // grade (vitrine em grade): cartões iguais aos das fileiras da página inicial, como a loja da Apple
+  const emGrade = visual.vitrine !== 'lista'
+  const cartao = (p) => emGrade ? <CartaoPrateleira key={p.id} p={p} podeComprar={!!loja.whatsapp} onAbrir={() => abrirProduto(p.id)} /> : (
     <Cartao key={p.id} p={p} naSacola={qtdDoProduto(p.id)} podeComprar={!!loja.whatsapp}
       onAbrir={() => abrirProduto(p.id)} onAdicionar={() => adicionarRapido(p)} />
   )
@@ -350,11 +360,7 @@ function Vitrine({ cat, endereco }) {
                 onKeyDown={(e) => { if (e.key === 'Escape') { fecharBusca(); e.currentTarget.blur() } }} />
               {busca && <button type="button" className="cat-procura-limpar" onClick={() => { fecharBusca(); campoBusca.current?.focus() }} aria-label={t('Limpar busca')}><IconeX /></button>}
             </label>
-            <button type="button" className="cat-filtrar" onClick={() => setFiltrosAbertos(true)} aria-haspopup="dialog">
-              <IconeFiltro />
-              <span>{t('Filtrar')}</span>
-              {totalFiltros > 0 && <span className="cat-filtrar-num" aria-label={t('{n} filtro(s) ativo(s)', { n: totalFiltros })}>{totalFiltros}</span>}
-            </button>
+            {inicio && botaoFiltrar}
           </div>
         )}
 
@@ -372,14 +378,17 @@ function Vitrine({ cat, endereco }) {
             botao={t('Ver todos os produtos')} aoTocar={() => { fecharBusca(); escolherCategoria(null) }} />
         )}
 
-        {/* página de categoria ou de busca: título e a barra de ordenar */}
-        {!inicio && filtrados.length > 0 && (
+        {/* página de categoria ou de busca, no jeito da loja da Apple: título grande à esquerda ("Comprar iPhone")
+            e, embaixo, quantos produtos há e o botão Filtrar */}
+        {!inicio && achados.length > 0 && (
           <div className="cat-pagina-topo">
-            <h2>{busca.trim() ? t('Resultados para "{busca}"', { busca: busca.trim() }) : todos ? t('Todos os produtos') : catEscolhida.nome}</h2>
-            <span className="cat-traco" aria-hidden="true" />
+            <h2>{busca.trim() ? t('Resultados para "{busca}"', { busca: busca.trim() }) : todos ? t('Todos os produtos') : t('Comprar {categoria}', { categoria: catEscolhida.nome })}</h2>
+            <div className="cat-pagina-barra">
+              <p className="cat-contagem">{t('{n} produto(s)', { n: filtrados.length })}</p>
+              {produtos.length > 0 && botaoFiltrar}
+            </div>
           </div>
         )}
-        {!inicio && filtrados.length > 0 && <p className="cat-contagem">{t('{n} produto(s)', { n: filtrados.length })}</p>}
 
         {/* página inicial no jeito da Apple e da iPlace: "Veja o que há de novo." com cartões grandes
             e uma fileira por categoria, que desliza para o lado (com setas no computador) */}
@@ -407,7 +416,7 @@ function Vitrine({ cat, endereco }) {
         {!agrupar && grupos.map((g) => (
           <section key={g.id} className="cat-secao">
             {g.nome && <div className="cat-secao-topo"><h2>{g.nome}</h2><span className="cat-traco" aria-hidden="true" /></div>}
-            <div className="cat-grade">{g.lista.map(cartao)}</div>
+            <div className={emGrade ? 'cat-grade-apple' : 'cat-grade'}>{g.lista.map(cartao)}</div>
           </section>
         ))}
       </main>

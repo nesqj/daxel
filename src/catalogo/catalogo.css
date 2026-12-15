@@ -1356,3 +1356,25 @@ button.cat-banner-meio:active { transform: scale(.995) }
 @media (hover: hover) { .cat-pd-info .cat-compartilhar:hover { color: #0066cc; text-decoration: underline; text-underline-offset: 2px } }
 :root[data-tema=escuro] .cat-pd-info .cat-compartilhar { color: #2997ff }
 @media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-pd-info .cat-compartilhar { color: #2997ff } }
+
+/* página de categoria no jeito da loja da Apple: título grande à esquerda; embaixo, a contagem e o Filtrar */
+.cat-conteudo .cat-pagina-topo { align-items: stretch; text-align: left; padding-top: 28px }
+.cat-conteudo .cat-pagina-topo h2 { max-width: none; font-size: 32px; font-weight: 600; letter-spacing: .004em; line-height: 1.125 }
+.cat-pagina-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--bd) }
+.cat-pagina-barra .cat-contagem { margin: 0; font-size: 14px; color: var(--mut) }
+.cat-pagina-barra .cat-filtrar { height: 40px; padding: 0 14px; border-radius: 980px; font-size: 14px }
+@media (min-width: 1000px) {
+  .cat-conteudo .cat-pagina-topo { padding-top: 48px }
+  .cat-conteudo .cat-pagina-topo h2 { font-size: 48px; letter-spacing: -.003em; line-height: 1.08349 }
+  .cat-pagina-barra { margin-top: 28px }
+}
+/* fora da página inicial, a barra de cima só tem a busca do celular (o Filtrar foi para a linha do título) */
+.cat-ferramentas:not(.no-inicio):not(:has(.cat-procura)) { display: none }
+@media (min-width: 1000px) { .cat-ferramentas:not(.no-inicio) { display: none } }
+/* grade de produtos com os cartões das fileiras: 2 colunas no celular, 3 no tablet, 4 no computador */
+.cat-grade-apple { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px }
+.cat-grade-apple .cat-pcard { width: auto; padding: 14px 14px 16px }
+.cat-grade-apple .cat-pcard-nome { font-size: 14px }
+@media (min-width: 768px) { .cat-grade-apple { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 28px } .cat-grade-apple .cat-pcard { padding: 20px 20px 22px } .cat-grade-apple .cat-pcard-nome { font-size: 15px } }
+@media (min-width: 1200px) { .cat-grade-apple { grid-template-columns: repeat(4, minmax(0, 1fr)) } }
+.cat-pagina-topo + .cat-secao { margin-top: 0 }
