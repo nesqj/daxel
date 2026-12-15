@@ -1409,3 +1409,29 @@ button.cat-banner-meio:active { transform: scale(.995) }
 .cat-sacola-troca button { border: 0; background: none; padding: 6px; font: inherit; font-size: 14px; color: #0066cc; cursor: pointer }
 :root[data-tema=escuro] .cat-sacola-troca button { color: #2997ff }
 @media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-sacola-troca button { color: #2997ff } }
+
+/* termos e políticas: página própria e o texto (também dentro das linhas da página do produto) */
+.cat-politica { max-width: 760px; padding-top: 28px; padding-bottom: 32px }
+.cat-politica-nav { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 0 28px; padding-bottom: 2px }
+.cat-politica-nav::-webkit-scrollbar { display: none }
+.cat-politica-nav button {
+  flex: none; min-height: 36px; padding: 0 16px; border: 1px solid var(--bd-forte); border-radius: 980px; background: var(--bg); color: var(--txt);
+  font: inherit; font-size: 14px; cursor: pointer; transition: background-color .15s, border-color .15s, transform .1s ease-out
+}
+.cat-politica-nav button:active { transform: scale(.97) }
+@media (hover: hover) { .cat-politica-nav button:hover { border-color: var(--mut) } }
+.cat-politica-nav button.on { background: var(--txt); border-color: var(--txt); color: var(--bg); font-weight: 600 }
+.cat-politica-titulo { margin: 0; font-family: var(--fonte-titulo); font-size: 40px; font-weight: 600; letter-spacing: -.009em; line-height: 1.1 }
+.cat-politica-loja { margin: 8px 0 28px; font-size: 15px; color: var(--mut) }
+.cat-politica-texto h3 { margin: 28px 0 8px; font-size: 19px; font-weight: 600; line-height: 1.25; color: var(--txt) }
+.cat-politica-texto h3:first-child { margin-top: 0 }
+.cat-politica-texto p { margin: 0 0 14px; font-size: 16px; line-height: 1.6; color: var(--txt-2); white-space: pre-line; overflow-wrap: anywhere }
+.cat-pd-sanfona .cat-politica-texto { padding-bottom: 8px }
+.cat-pd-sanfona .cat-politica-texto h3 { margin: 14px 0 4px; font-size: 14px }
+.cat-pd-sanfona .cat-politica-texto h3:first-child { margin-top: 0 }
+.cat-pd-sanfona .cat-politica-texto p { margin: 0 0 8px; font-size: 14px; line-height: 1.5 }
+@media (min-width: 768px) {
+  .cat-politica-titulo { font-size: 48px }
+  .cat-politica-texto h3 { font-size: 21px }
+  .cat-politica-texto p { font-size: 17px }
+}

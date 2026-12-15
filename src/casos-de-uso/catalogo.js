@@ -3,8 +3,9 @@
 // As telas nunca falam com o banco direto: sempre passam por aqui.
 import { t } from '../i18n.js'
 import {
-  aparencia, informacoes, condicoesPreco, iconeValido, MODELOS_CATEGORIAS, LIMITES_INFO, porOrdem, MAX_FOTOS, MAX_BANNERS, LUGARES_BANNER, bannersDe, bannersCompletos, linkBannerValido, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, limparVariacoes, corValida, enderecoValido, fotoPequena, instagramValido, lerInstagram, lerPreco, lerWhatsapp, whatsappValido,
+  aparencia, informacoes, condicoesPreco, condicoesDaLoja, iconeValido, MODELOS_CATEGORIAS, LIMITES_INFO, porOrdem, MAX_FOTOS, MAX_BANNERS, LUGARES_BANNER, bannersDe, bannersCompletos, linkBannerValido, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, limparVariacoes, corValida, enderecoValido, fotoPequena, instagramValido, lerInstagram, lerPreco, lerWhatsapp, whatsappValido,
 } from '../dominio/catalogo.js'
+import { POLITICAS, MAX_POLITICA, textoPadraoPolitica } from '../dominio/politicas.js'
 
 const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2))
 
@@ -204,6 +205,15 @@ export function salvarLoja(dados, form, logo, banners) {
   }
   if (!info.entrega) info.entrega_info = ''
   const precos = condicoesPreco(form)
+  // termos e políticas: texto igual ao pronto (com os dados novos da loja) é guardado vazio, para seguir o pronto
+  const lojaNova = { ...dados.loja, nome, whatsapp, idioma: form.idioma, ...info, ...precos }
+  const seminovos = condicoesDaLoja(dados.produtos || []).some((c) => !/^novo$/i.test(c))
+  const politicas = {}
+  for (const { id, nome: titulo } of POLITICAS) {
+    const texto = String(form['pol_' + id] ?? '').replace(/\r\n/g, '\n').trim()
+    if (texto.length > MAX_POLITICA) return { erro: t('O texto de "{campo}" ficou longo demais. Use até {n} letras.', { campo: t(titulo), n: MAX_POLITICA }) }
+    politicas[id] = texto === textoPadraoPolitica(id, lojaNova, { seminovos }).trim() ? '' : texto
+  }
   const lojaId = dados.loja.id
   const antiga = dados.loja.logo
   const completosAntigos = bannersCompletos(dados.loja)
@@ -235,7 +245,7 @@ export function salvarLoja(dados, form, logo, banners) {
       const camposBanners = { banners: caminhosBanners, banners_celular: lista.map((b) => b.celular), banners_links: lista.map((b) => b.link), banners_lugar: lista.map((b) => b.lugar) }
       const usados = [...caminhosBanners, ...camposBanners.banners_celular]
       await R.salvarLoja(lojaId, {
-        nome, slug, descricao: form.descricao.trim(), cor: form.cor, whatsapp, instagram, idioma: form.idioma, logo: caminhoLogo, ...camposBanners, ...visual, ...info, ...precos,
+        nome, slug, descricao: form.descricao.trim(), cor: form.cor, whatsapp, instagram, idioma: form.idioma, logo: caminhoLogo, ...camposBanners, ...visual, ...info, ...precos, politicas,
       })
       // fotos que saíram (logo trocada, banners tirados ou trocados): apaga do depósito
       const sobras = [antiga !== caminhoLogo && antiga, ...bannersAntigos.filter((c) => !usados.includes(c))].filter(Boolean)

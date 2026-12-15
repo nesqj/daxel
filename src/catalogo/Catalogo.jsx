@@ -8,6 +8,7 @@ import { definirIdioma, idioma, t } from './textos.js'
 import { useFolhaMovel } from '../componentes/useFolhaMovel.js'
 import IconeCategoria from '../componentes/IconeCategoria.jsx'
 import Assistencia from './Assistencia.jsx'
+import { POLITICAS, politicaPorId, textoPolitica, blocosPolitica } from '../dominio/politicas.js'
 import { aparencia, bannersCompletos, ehAparelho, MAX_TEXTO_TROCA, condicoesDaLoja, ehGrupoDeCondicao, soNaCondicao, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, enderecoNoMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
 
 const chaveCache = (e) => 'daxel-cat-' + e
@@ -222,11 +223,15 @@ function Vitrine({ cat, endereco }) {
   const abrirLojas = () => escolherCategoria('lojas')
   // página "Assistência Técnica" (pedido de orçamento de reparo, no estilo da Müller Delivery): precisa do WhatsApp da loja
   const paginaAssistencia = categoria === 'assistencia' && !!loja?.whatsapp
+  // termos e políticas: páginas próprias (?c=politica-privacidade etc.), com links no rodapé
+  const politicaAberta = categoria?.startsWith('politica-') ? politicaPorId(categoria.slice(9)) : null
+  const abrirPolitica = (id) => escolherCategoria('politica-' + id)
   const abrirAssistencia = () => escolherCategoria('assistencia')
   const catEscolhida = categoria && !todos && categorias.find((c) => c.id === categoria)
-  const inicio = !busca.trim() && !catEscolhida && !todos && !paginaLojas && !paginaAssistencia // página inicial da loja (com a apresentação e os destaques)
+  const inicio = !busca.trim() && !catEscolhida && !todos && !paginaLojas && !paginaAssistencia && !politicaAberta // página inicial da loja (com a apresentação e os destaques)
   // condições vendidas na loja (o filtro só aparece com duas ou mais) e a escolhida, que vale fora da página inicial
   const condicoes = useMemo(() => condicoesDaLoja(produtos), [produtos])
+  const seminovos = condicoes.some((c) => !/^novo$/i.test(c)) // vende seminovos: a garantia pronta fala deles
   const condicaoAtiva = !inicio && condicoes.length > 1 ? condicao : ''
   const totalFiltros = (condicaoAtiva ? 1 : 0) + (!inicio && ordem !== 'loja' ? 1 : 0) // aparece no botão Filtrar
   const achados = filtrarProdutos(produtos, { busca, categoria: catEscolhida && !busca.trim() ? categoria : null }) // a busca procura na loja toda
@@ -339,7 +344,8 @@ function Vitrine({ cat, endereco }) {
       {inicio && banners.length > 0 && <Banners banners={banners} nome={loja.nome} onAbrir={abrirLinkBanner} />}
 
       {paginaAssistencia && !busca.trim() ? <Assistencia loja={loja} endereco={endereco} onWhats={() => contar(endereco, 'whats')} />
-        : paginaLojas && !busca.trim() ? <PaginaLojas loja={loja} endereco={endereco} /> : (
+        : paginaLojas && !busca.trim() ? <PaginaLojas loja={loja} endereco={endereco} />
+        : politicaAberta && !busca.trim() ? <PaginaPolitica politica={politicaAberta} loja={loja} seminovos={seminovos} onAbrir={abrirPolitica} /> : (
       <main className="cat-conteudo">
         {/* faixa de categorias com ícones: só na página inicial (dentro de uma categoria, o menu do topo já leva às outras) */}
         {capas.length > 0 && inicio && (
@@ -425,10 +431,10 @@ function Vitrine({ cat, endereco }) {
       </main>
       )}
 
-      <Rodape loja={loja} endereco={endereco} categorias={categorias} onCategoria={escolherCategoria} onInfo={() => abrirLojas()} onAssistencia={abrirAssistencia} />
+      <Rodape loja={loja} endereco={endereco} categorias={categorias} onPolitica={abrirPolitica} onCategoria={escolherCategoria} onInfo={() => abrirLojas()} onAssistencia={abrirAssistencia} />
 
       {produtoAberto && (
-        <DetalheProduto p={produtoAberto} condicao={condicaoAtiva}
+        <DetalheProduto p={produtoAberto} condicao={condicaoAtiva} seminovos={seminovos}
           troca={loja.aceita_troca && ehAparelho(produtoAberto, nomeCategoria(produtoAberto.categoria)) ? troca : undefined} mudarTroca={setTroca} loja={loja} endereco={endereco} fatos={fatos} categoria={nomeCategoria(produtoAberto.categoria)}
           relacionados={relacionadosDe(produtoAberto, produtos)} juntos={juntosDe(produtoAberto, produtos)} qtdNaSacola={(escolhas) => qtdDe(produtoAberto.id, escolhas)}
           onAdicionarJuntos={(lista) => lista.forEach((x) => mudarQtd(x.id, 1, x.escolhas))}
@@ -619,7 +625,7 @@ function Cartao({ p, naSacola, podeComprar, onAbrir, onAdicionar }) {
 // rodapé em colunas: a loja, navegar pelas categorias e contato
 // Rodapé no jeito do rodapé da Apple: a descrição da loja em letras pequenas no alto, as colunas de links
 // (no celular viram uma lista que abre ao tocar, com a setinha), outras formas de comprar e, no pé, o copyright
-function Rodape({ loja, endereco, categorias, onCategoria, onInfo, onAssistencia }) {
+function Rodape({ loja, endereco, categorias, onPolitica, onCategoria, onInfo, onAssistencia }) {
   const ano = new Date().getFullYear()
   const whats = loja.whatsapp && linkWhatsapp(loja.whatsapp)
   const insta = loja.instagram && `https://instagram.com/${loja.instagram}`
@@ -655,6 +661,7 @@ function Rodape({ loja, endereco, categorias, onCategoria, onInfo, onAssistencia
           <p>{t('Copyright © {ano} {loja}. Todos os direitos reservados.', { ano, loja: loja.nome })}</p>
           <ul className="cat-rodape-links">
             <li><button onClick={onInfo}>{t('Informações da loja')}</button></li>
+            {POLITICAS.map((p) => <li key={p.id}><button onClick={() => onPolitica(p.id)}>{t(p.curto)}</button></li>)}
             {whats && <li><a href={whats} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}
             {insta && <li><a href={insta} target="_blank" rel="noopener noreferrer">@{loja.instagram}</a></li>}
           </ul>
@@ -818,7 +825,7 @@ function perguntaDaVariacao(g) {
   return 'Escolha uma opção.'
 }
 
-function PaginaProduto({ p, condicao = '', troca, mudarTroca, loja, endereco, fatos, categoria, relacionados, juntos = [], qtdNaSacola, onAdicionar, onAdicionarJuntos, onTrocar, onVerSacola }) {
+function PaginaProduto({ p, condicao = '', troca, mudarTroca, seminovos, loja, endereco, fatos, categoria, relacionados, juntos = [], qtdNaSacola, onAdicionar, onAdicionarJuntos, onTrocar, onVerSacola }) {
   const [foto, setFoto] = useState(0)
   const vs = variacoesDe(p)
   // variação com uma opção só já vem escolhida
@@ -937,7 +944,6 @@ function PaginaProduto({ p, condicao = '', troca, mudarTroca, loja, endereco, fa
           </div>
         )}
         {/* entrega, retirada e pagamento no jeito da iPlace: linhas com o título e uma setinha; tocou, abre o texto */}
-        {(loja.entrega || loja.retirada || loja.pagamento) && (
           <div className="cat-pd-sanfona">
             {loja.entrega && (
               <details>
@@ -959,8 +965,13 @@ function PaginaProduto({ p, condicao = '', troca, mudarTroca, loja, endereco, fa
                 <p>{loja.pagamento}</p>
               </details>
             )}
+            {['garantia', 'trocas'].map((id) => (
+              <details key={id}>
+                <summary>{t(politicaPorId(id).nome)}<IconeSetaBaixo /></summary>
+                <TextoPolitica texto={textoPolitica(id, loja, { seminovos })} />
+              </details>
+            ))}
           </div>
-        )}
         <button className="cat-compartilhar" onClick={compartilhar}><IconeCompartilhar /> {copiado ? t('Link copiado!') : t('Compartilhar')}</button>
       </div>
 
@@ -1072,6 +1083,31 @@ function CompradosJuntos({ p, juntos, precoAgora, completo, onFaltaEscolher, onA
 // Informações da loja: horário, endereço (com mapa), entrega/retirada e pagamento
 // Página "Lojas", no jeito do localizador de lojas da iPlace: título grande, o cartão da loja (nome, endereço,
 // telefone, horário, entrega e pagamento, com os links) e, do lado (embaixo no celular), o mapa do endereço
+// texto de uma política: títulos e parágrafos
+function TextoPolitica({ texto }) {
+  return (
+    <div className="cat-politica-texto">
+      {blocosPolitica(texto).map((b, i) => (b.titulo ? <h3 key={i}>{b.titulo}</h3> : <p key={i}>{b.texto}</p>))}
+    </div>
+  )
+}
+
+// página de uma política (como as páginas legais da Apple): título grande, as outras políticas logo acima e o texto
+function PaginaPolitica({ politica, loja, seminovos, onAbrir }) {
+  return (
+    <main className="cat-conteudo cat-politica">
+      <nav className="cat-politica-nav" aria-label={t('Termos e políticas')}>
+        {POLITICAS.map((p) => (
+          <button key={p.id} className={p.id === politica.id ? 'on' : ''} aria-current={p.id === politica.id ? 'page' : undefined} onClick={() => onAbrir(p.id)}>{t(p.curto)}</button>
+        ))}
+      </nav>
+      <h1 className="cat-politica-titulo">{t(politica.nome)}</h1>
+      <p className="cat-politica-loja">{loja.nome}</p>
+      <TextoPolitica texto={textoPolitica(politica.id, loja, { seminovos })} />
+    </main>
+  )
+}
+
 function PaginaLojas({ loja, endereco }) {
   const whats = loja.whatsapp && linkWhatsapp(loja.whatsapp)
   const receber = [loja.entrega && (loja.entrega_info || t('Fazemos entrega.')), loja.retirada && t('Você também pode retirar o pedido.')].filter(Boolean).join(' ')

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { IDIOMAS, t } from '../i18n.js'
-import { COR_AUTOMATICA, CORES_SUGERIDAS, LIMITES_INFO, corAutomatica, MAX_BANNERS, MAX_BANNERS_TOTAL, bannersCompletos, aparencia, informacoes, condicoesPreco, PIX_DESCONTOS, PARCELAS, precoNoPix, valorDaParcela, moeda, corValida, enderecoValido, limparEndereco, mostrarWhatsapp } from '../dominio/catalogo.js'
+import { COR_AUTOMATICA, CORES_SUGERIDAS, LIMITES_INFO, corAutomatica, MAX_BANNERS, MAX_BANNERS_TOTAL, bannersCompletos, aparencia, informacoes, condicoesPreco, condicoesDaLoja, lerWhatsapp, PIX_DESCONTOS, PARCELAS, precoNoPix, valorDaParcela, moeda, corValida, enderecoValido, limparEndereco, mostrarWhatsapp } from '../dominio/catalogo.js'
 import { salvarLoja } from '../casos-de-uso/catalogo.js'
+import { POLITICAS, politicasDe } from '../dominio/politicas.js'
+import EditarPoliticas from './EditarPoliticas.jsx'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { linkDoCatalogo } from '../marca.js'
 import { abrirCatalogo, copiarLink } from '../componentes/LinkDoCatalogo.jsx'
@@ -21,7 +23,7 @@ const ABAS = [
 const CAMPOS_DA_ABA = {
   identidade: ['nome', 'descricao'],
   visual: ['cor', 'tema', 'formato_foto', 'vitrine', 'aviso'],
-  vendas: ['whatsapp', 'instagram', 'entrega', 'entrega_info', 'retirada', 'pagamento', 'horario', 'endereco_loja', 'pix_desconto', 'parcelas', 'aceita_troca'],
+  vendas: ['whatsapp', 'instagram', 'entrega', 'entrega_info', 'retirada', 'pagamento', 'horario', 'endereco_loja', 'pix_desconto', 'parcelas', 'aceita_troca', ...POLITICAS.map((p) => 'pol_' + p.id)],
   link: ['slug', 'idioma'],
 }
 
@@ -33,6 +35,8 @@ export default function Loja({ dados, executar, aoSalvar }) {
   const inicial = () => ({
     nome: l.nome, slug: l.slug, descricao: l.descricao, cor: l.cor,
     whatsapp: mostrarWhatsapp(l.whatsapp), instagram: l.instagram ? '@' + l.instagram : '', idioma: l.idioma, ...aparencia(l), ...informacoes(l), ...condicoesPreco(l),
+    // termos e políticas: um texto por política ('' = usa o texto pronto)
+    ...Object.fromEntries(Object.entries(politicasDe(l)).map(([id, texto]) => ['pol_' + id, texto])),
   })
   const [form, setForm] = useState(inicial)
   const [logo, setLogo] = useState(undefined) // undefined = não mexeu; null = tirar; File = nova
@@ -448,6 +452,11 @@ export default function Loja({ dados, executar, aoSalvar }) {
                   <input maxLength={LIMITES_INFO.endereco_loja} placeholder={t('Ex: Rua das Flores, 123 - Centro, Fortaleza - CE')} {...campo('endereco_loja')} />
                   <small className="pf-dica">{t('Coloque a cidade e o estado para o mapa achar a loja. Se você só vende online, deixe vazio.')}</small>
                 </label>
+              </Bloco>
+              <Bloco titulo={t('Termos e políticas')}>
+                <small className="pf-dica dx-info-dica">{t('Aparecem no rodapé do catálogo. Os textos prontos já usam o nome, o WhatsApp, o endereço e o jeito de vender da sua loja. Leia e ajuste ao seu jeito; em caso de dúvida, peça ajuda a um contador ou advogado.')}</small>
+                <EditarPoliticas form={form} setForm={setForm} loja={{ ...l, ...form, whatsapp: lerWhatsapp(form.whatsapp) }}
+                  seminovos={condicoesDaLoja(dados.produtos).some((c) => !/^novo$/i.test(c))} />
               </Bloco>
             </>}
 

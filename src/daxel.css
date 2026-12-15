@@ -444,3 +444,16 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .dx-banner-link select { width: 100%; min-width: 0; height: 36px; font-size: 13px; font-weight: 400 }
 @media (hover: hover) { .dx-banner-celular-foto:hover { border-color: var(--mut) } .dx-link-pequeno:hover { text-decoration: underline } }
 @media (prefers-reduced-motion: reduce) { .dx-banner-celular-foto:active { transform: none } }
+
+/* termos e políticas (Minha loja > Vendas) */
+.dx-politicas { display: grid; gap: 8px }
+.dx-politica { border: 1px solid var(--bd); border-radius: 12px; background: var(--bg) }
+.dx-politica summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 10px 14px; cursor: pointer; list-style: none; font-weight: 600 }
+.dx-politica summary::-webkit-details-marker { display: none }
+.dx-politica summary::after { content: ''; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin: -4px 2px 0 0; transition: transform .2s }
+.dx-politica[open] summary::after { transform: rotate(-135deg); margin-top: 4px }
+.dx-politica summary span { flex: 1 }
+.dx-politica summary small { font-size: 12px; font-weight: 500; color: var(--mut); padding: 2px 8px; border-radius: 980px; background: var(--poco, rgba(127, 127, 127, .12)) }
+.dx-politica summary small.proprio { color: var(--azul, #0071e3) }
+.dx-politica textarea { display: block; width: calc(100% - 28px); margin: 0 14px; min-height: 260px; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical }
+.dx-politica-pe { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 14px 14px }
