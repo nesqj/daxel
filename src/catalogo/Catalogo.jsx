@@ -195,7 +195,6 @@ function Vitrine({ cat, endereco }) {
   // cada item: { id, qtd, escolhas } — escolhas é a opção de cada variação, na ordem (ex.: ['M', 'Azul'])
   const itens = sacola.map((i) => ({ ...i, escolhas: i.escolhas || [], p: porId.get(i.id) })).filter((i) => i.p && escolhaValida(i.p, i.escolhas))
   const qtdNaSacola = itens.reduce((s, i) => s + i.qtd, 0)
-  const totalSacola = itens.filter((i) => i.p.preco != null).reduce((s, i) => s + precoComEscolhas(i.p, i.escolhas) * i.qtd, 0)
   const mesmo = (i, id, escolhas) => i.id === id && (i.escolhas || []).join('|') === escolhas.join('|')
   const mudarQtd = (id, d, escolhas = []) => {
     if (d > 0) navigator.vibrate?.(8) // toque leve no celular ao pôr na sacolinha (onde o aparelho deixa)
@@ -410,15 +409,6 @@ function Vitrine({ cat, endereco }) {
       )}
 
       <Rodape loja={loja} endereco={endereco} fatos={fatos} categorias={categorias} onCategoria={escolherCategoria} onInfo={() => abrirLojas()} />
-
-      {/* sacolinha com itens: barra no pé da tela com a quantidade e o total */}
-      {qtdNaSacola > 0 && !sacolaAberta && !produtoAberto && (
-        <button className="cat-barra-sacola" onClick={() => setSacolaAberta(true)}>
-          <span className="cat-bs-icone"><IconeSacola /><span key={qtdNaSacola} className="cat-qtd">{qtdNaSacola}</span></span>
-          <span className="cat-bs-txt"><b>{t('Ver sacolinha')}</b><small>{t('{n} item(ns)', { n: qtdNaSacola })}</small></span>
-          {totalSacola > 0 && <b className="cat-bs-total">{valor(totalSacola)}</b>}
-        </button>
-      )}
 
       {produtoAberto && (
         <DetalheProduto p={produtoAberto} loja={loja} endereco={endereco} fatos={fatos} categoria={nomeCategoria(produtoAberto.categoria)}

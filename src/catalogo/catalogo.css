@@ -269,23 +269,7 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
 /* ---------- rodapé em colunas */
 
 /* ---------- barra da sacolinha (no pé da tela, celular) */
-.cat-barra-sacola {
-  position: fixed; z-index: 15; left: var(--lado); right: var(--lado); bottom: calc(14px + env(safe-area-inset-bottom));
-  display: flex; align-items: center; gap: 12px; padding: 8px 22px 8px 8px; min-height: 58px; border: none; border-radius: 999px;
-  background: var(--txt); color: var(--bg); text-align: left; box-shadow: 0 10px 30px #0000003a, 0 2px 6px #0000001f;
-  -webkit-tap-highlight-color: transparent; touch-action: manipulation; animation: cat-sobe .38s cubic-bezier(.32, .72, 0, 1);
-  transition: transform .1s ease-out, filter .15s
-}
-.cat-barra-sacola:active { transform: scale(.98) }
-@media (hover: hover) { .cat-barra-sacola:hover { filter: brightness(1.15) } }
 @keyframes cat-sobe { from { transform: translateY(140%) } }
-.cat-bs-icone { position: relative; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 14%, transparent); flex: none }
-.cat-bs-icone svg { width: 20px; height: 20px }
-.cat-bs-icone .cat-qtd { position: absolute; top: -3px; right: -4px; background: var(--loja); color: var(--loja-txt) }
-.cat-bs-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25 }
-.cat-bs-txt b { font-size: 14.5px; font-weight: 600 }
-.cat-bs-txt small { font-size: 12px; opacity: .7 }
-.cat-bs-total { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums }
 
 /* ---------- menu do celular: gaveta pela esquerda */
 .cat-menu { position: fixed; inset: 0; z-index: 25 }
@@ -474,7 +458,6 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
   .cat-secao { margin-top: 64px }
   .cat-secao-topo { margin-bottom: 34px }
   .cat-secao-topo h2 { font-size: 24px }
-  .cat-barra-sacola { left: auto; right: var(--lado); width: 360px; bottom: 24px }
 }
 @media (min-width: 1000px) {
   .cat-cab-in { height: 76px }
@@ -486,13 +469,13 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
 }
 
 /* ---------- toque e movimento */
-.cat-botao, .cat-icone, .cat-menu-pc button, .cat-menu-lista button, .cat-qtd-botoes button, .cat-fechar, .cat-barra-sacola, .cat-mais, .cat-var-ops button { -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+.cat-botao, .cat-icone, .cat-menu-pc button, .cat-menu-lista button, .cat-qtd-botoes button, .cat-fechar, .cat-mais, .cat-var-ops button { -webkit-tap-highlight-color: transparent; touch-action: manipulation }
 @media (prefers-reduced-motion: reduce) {
   .cat-folha, .cat-fundo.lado .cat-folha, .cat-menu-painel { animation: cat-esmaece .2s ease !important }
-  .cat-barra-sacola, .cat-qtd, .cat-mais-n, .cat-var.falta .cat-var-ops { animation: none !important }
+  .cat-qtd, .cat-mais-n, .cat-var.falta .cat-var-ops { animation: none !important }
   .cat-foto img, .cat-menu-pc button::after, .cat-pontos button { transition: none !important }
   .cat-card:hover .cat-foto img, .cat-rel:hover .cat-foto img { transform: none !important }
-  .cat-botao:active, .cat-icone:active, .cat-mais:active, .cat-barra-sacola:active, .cat-card-abrir:active .cat-foto, .cat-var-ops button:active, .cat-qtd-botoes button:active, .cat-fechar:active { transform: none !important }
+  .cat-botao:active, .cat-icone:active, .cat-mais:active, .cat-card-abrir:active .cat-foto, .cat-var-ops button:active, .cat-qtd-botoes button:active, .cat-fechar:active { transform: none !important }
 }
 /* menos transparência: barras e selos sólidos */
 @media (prefers-reduced-transparency: reduce) {
@@ -870,7 +853,7 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 
 /* ---------- rodapé no padrão Apple: cinza-claro, letras de 12 px, nota no alto, colunas de links,
    "outras formas de comprar" e o copyright no pé. No celular as colunas viram uma lista que abre ao tocar. */
-.cat-rodape { background: var(--rodape); color: var(--rodape-txt); font-size: 12px; line-height: 1.33337; letter-spacing: -.01em; padding-bottom: calc(96px + env(safe-area-inset-bottom)) }
+.cat-rodape { background: var(--rodape); color: var(--rodape-txt); font-size: 12px; line-height: 1.33337; letter-spacing: -.01em; padding-bottom: calc(24px + env(safe-area-inset-bottom)) }
 .cat-rodape-in { max-width: calc(980px + var(--lado) * 2); padding-top: 17px; padding-bottom: 21px }
 .cat-rodape a, .cat-rodape li button { color: var(--rodape-txt); text-decoration: none; background: none; border: none; padding: 0; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer }
 .cat-rodape-nota { margin: 0; padding: 17px 0 11px; border-bottom: 1px solid var(--bd); white-space: pre-line; overflow-wrap: anywhere }
