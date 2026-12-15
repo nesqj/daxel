@@ -1067,3 +1067,5 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 }
 .cat-menu-entrar svg { width: 22px; height: 22px; stroke-width: 1.4 }
 .cat-menu-entrar:active { opacity: .6 }
+/* menu do celular: todos os itens com a mesma letra das categorias (mesmo tamanho, peso e espaçamento) */
+.cat-menu-mais a, .cat-menu-mais button, .cat-menu-entrar { font-weight: 600; letter-spacing: normal }
