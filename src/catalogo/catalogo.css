@@ -1039,3 +1039,15 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
   .cat-banner-pontos button, .cat-banner .cat-banner-pontos button { width: 22px; height: 25px }
   .cat-banner-pontos i { width: 8px; height: 8px }
 }
+
+/* bolinhas de cor da página do produto: borda e anel feitos com "border" (contorno liso) em vez de sombras
+   empilhadas, que deixavam a beirada serrilhada; medidas inteiras para o círculo ficar bem no meio */
+.cat-var-ops .cat-var-cor, .cat-var-ops .cat-var-cor.on, .cat-var.falta .cat-var-ops .cat-var-cor {
+  width: 46px; height: 46px; display: grid; place-items: center; box-sizing: border-box;
+  border: 2px solid transparent; box-shadow: none; transition: border-color .2s var(--suave)
+}
+.cat-var-ops .cat-var-cor.on { border-color: var(--loja) }
+.cat-var.falta .cat-var-ops .cat-var-cor { border-color: color-mix(in srgb, var(--bad) 60%, transparent) }
+@media (hover: hover) { .cat-var-ops .cat-var-cor:not(.on):hover { border-color: transparent } }
+.cat-var-cor i { width: 36px; height: 36px; box-sizing: border-box; box-shadow: none; border: 1px solid color-mix(in srgb, var(--txt) 16%, transparent); background-clip: border-box }
+.cat-var-cor small { top: calc(100% + 2px) }
