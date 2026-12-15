@@ -590,7 +590,6 @@ function ColunaRodape({ titulo, children }) {
 function Menu({ loja, endereco, categorias, atual, onEscolher, onInfo, onFechar }) {
   const painel = useRef(null)
   const [saindo, setSaindo] = useState(false)
-  const [sub, setSub] = useState(false) // lista de categorias aberta
   // ao fechar: sai junto com a animação (e, por garantia, fecha mesmo se a animação não avisar)
   useEffect(() => { if (!saindo) return; const id = setTimeout(onFechar, 300); return () => clearTimeout(id) }, [saindo]) // eslint-disable-line react-hooks/exhaustive-deps
   const fechar = () => { if (semMovimento()) onFechar(); else setSaindo(true) }
@@ -607,16 +606,14 @@ function Menu({ loja, endereco, categorias, atual, onEscolher, onInfo, onFechar 
     <div className={'cat-menu' + (saindo ? ' saindo' : '')} onClick={fechar} onAnimationEnd={(e) => { if (saindo && e.target === painel.current) onFechar() }}>
       <nav ref={painel} tabIndex={-1} className="cat-menu-painel" aria-label={t('Menu')} onClick={(e) => e.stopPropagation()}>
         <div className="cat-menu-topo">
-          {sub
-            ? <><button className="cat-icone cat-menu-voltar" onClick={() => setSub(false)} aria-label={t('Voltar')}><IconeVoltar /></button><b className="cat-menu-titulo">{t('Categorias')}</b></>
-            : <button className="cat-icone" onClick={fechar} aria-label={t('Fechar')}><IconeX /></button>}
+          <button className="cat-icone" onClick={fechar} aria-label={t('Fechar')}><IconeX /></button>
         </div>
 
-        {!sub ? (
-          <div className="cat-menu-tela" key="principal">
+        {/* as categorias ficam direto na frente (sem "Início": tocar no nome da loja já volta para o começo) */}
+        <div className="cat-menu-tela">
             <ul className="cat-menu-lista">
-              <li><button className={!atual ? 'on' : ''} onClick={() => onEscolher(null)}>{t('Início')}</button></li>
-              {categorias.length > 0 && <li><button onClick={() => setSub(true)}>{t('Categorias')}<IconeSeta /></button></li>}
+              {categorias.map((c) => <li key={c.id}><button className={atual === c.id ? 'on' : ''} onClick={() => onEscolher(c.id)}>{c.nome}<IconeSeta /></button></li>)}
+              <li><button className={atual === 'todos' ? 'on' : ''} onClick={() => onEscolher('todos')}>{t('Todos os produtos')}<IconeSeta /></button></li>
             </ul>
             <div className="cat-menu-links">
               {temInformacoes(loja) && <button onClick={onInfo}>{t('Informações da loja')}</button>}
@@ -634,15 +631,7 @@ function Menu({ loja, endereco, categorias, atual, onEscolher, onInfo, onFechar 
                 {insta && <a {...insta} aria-label="Instagram"><IconeInsta /></a>}
               </div>
             )}
-          </div>
-        ) : (
-          <div className="cat-menu-tela entra" key="categorias">
-            <ul className="cat-menu-lista">
-              {categorias.map((c) => <li key={c.id}><button className={atual === c.id ? 'on' : ''} onClick={() => onEscolher(c.id)}>{c.nome}<IconeSeta /></button></li>)}
-            </ul>
-            <button className="cat-botao sec cat-menu-todos" onClick={() => onEscolher('todos')}>{t('Ver todos os produtos')}</button>
-          </div>
-        )}
+        </div>
       </nav>
     </div>
   )
