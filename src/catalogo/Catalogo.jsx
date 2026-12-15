@@ -425,7 +425,7 @@ function Vitrine({ cat, endereco }) {
       </main>
       )}
 
-      <Rodape loja={loja} endereco={endereco} fatos={fatos} categorias={categorias} onCategoria={escolherCategoria} onInfo={() => abrirLojas()} onAssistencia={abrirAssistencia} />
+      <Rodape loja={loja} endereco={endereco} categorias={categorias} onCategoria={escolherCategoria} onInfo={() => abrirLojas()} onAssistencia={abrirAssistencia} />
 
       {produtoAberto && (
         <DetalheProduto p={produtoAberto} condicao={condicaoAtiva}
@@ -616,10 +616,10 @@ function Cartao({ p, naSacola, podeComprar, onAbrir, onAdicionar }) {
   )
 }
 
-// rodapé em colunas: a loja, navegar pelas categorias, como comprar e contato
+// rodapé em colunas: a loja, navegar pelas categorias e contato
 // Rodapé no jeito do rodapé da Apple: a descrição da loja em letras pequenas no alto, as colunas de links
 // (no celular viram uma lista que abre ao tocar, com a setinha), outras formas de comprar e, no pé, o copyright
-function Rodape({ loja, endereco, fatos, categorias, onCategoria, onInfo, onAssistencia }) {
+function Rodape({ loja, endereco, categorias, onCategoria, onInfo, onAssistencia }) {
   const ano = new Date().getFullYear()
   const whats = loja.whatsapp && linkWhatsapp(loja.whatsapp)
   const insta = loja.instagram && `https://instagram.com/${loja.instagram}`
@@ -631,13 +631,6 @@ function Rodape({ loja, endereco, fatos, categorias, onCategoria, onInfo, onAssi
           {categorias.length > 0 && (
             <ColunaRodape titulo={t('Categorias')}>
               {categorias.map((c) => <li key={c.id}><button onClick={() => onCategoria(c.id)}>{c.nome}</button></li>)}
-              <li><button onClick={() => onCategoria('todos')}>{t('Todos os produtos')}</button></li>
-            </ColunaRodape>
-          )}
-          {fatos.length > 0 && (
-            <ColunaRodape titulo={t('Como comprar')}>
-              {fatos.map((f) => <li key={f.id}><button onClick={onInfo}>{f.titulo}</button></li>)}
-              <li><button onClick={onInfo}>{t('Ver todas as informações')}</button></li>
             </ColunaRodape>
           )}
           {(whats || insta || loja.endereco_loja) && (

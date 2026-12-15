@@ -125,8 +125,6 @@ const EN = {
   'Escolher opções de {nome}': 'Choose options for {nome}',
   'Adicionar {nome} à sacolinha': 'Add {nome} to bag',
   'Escolher opções': 'Choose options',
-  'Como comprar': 'How to buy',
-  'Ver todas as informações': 'See all store info',
   'Contato': 'Contact',
   'Mapa do catálogo': 'Catalog map',
   'Como chegar': 'Directions',
