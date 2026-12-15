@@ -951,4 +951,17 @@ export default {
   'Ocultar "{nome}" do catálogo': 'Hide "{nome}" from the catalog',
   'Mostrar no catálogo': 'Show in the catalog',
   'Ocultar do catálogo': 'Hide from the catalog',
+  // painel da plataforma
+  '(foi apagado)': '(deleted)',
+  'Ao tocar, abre': 'When tapped, opens',
+  'Celular': 'Phone',
+  'Computador': 'Computer',
+  'Confira os banners e tente de novo.': 'Check the banners and try again.',
+  'Foto em pé': 'Portrait photo',
+  'Nada (só a foto)': 'Nothing (photo only)',
+  'No celular, você pode pôr uma foto em pé (por exemplo, 1080 × 1350); sem ela, aparece a do computador.': 'On phones, you can use a portrait photo (for example, 1080 × 1350); without it, the computer one is shown.',
+  'Opcional': 'Optional',
+  'Pôr uma foto do celular no banner {n}': 'Add a phone photo to banner {n}',
+  'Todos os produtos': 'All products',
+  'Trocar a foto do celular do banner {n}': 'Change the phone photo of banner {n}',
 }

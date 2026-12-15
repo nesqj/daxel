@@ -154,31 +154,32 @@ a { color: inherit }
 .cat-procura input::placeholder { color: var(--placeholder) }
 .cat-procura input::-webkit-search-cancel-button { filter: grayscale(1) }
 
-/* banner: foto de capa da loja, de ponta a ponta, embaixo do cabeçalho */
-/* mesmo formato da foto recomendada (1800 × 800): a foto aparece inteira, sem cortar textos */
-.cat-banner { width: 100%; aspect-ratio: 9 / 4; max-height: 640px; background: var(--poco); overflow: hidden }
-.cat-banner img { width: 100%; height: 100%; object-fit: cover; animation: cat-esmaece .4s ease }
-/* até 3 banners lado a lado: o dedo arrasta e cada um para inteiro na tela */
-.cat-banner { position: relative }
-/* computador: o banner fica na largura do conteúdo da loja (alinhado ao menu de cima), com cantos arredondados,
-   e aparece sempre inteiro (sem cortar em cima e embaixo) */
-@media (min-width: 1000px) {
-  .cat-banner { width: calc(100% - var(--lado) * 2); max-width: var(--largura); max-height: none; margin: 24px auto 0; border-radius: 16px }
-}
+/* banner: foto de capa da loja, de ponta a ponta (como nas lojas grandes), embaixo do cabeçalho.
+   A altura segue o formato da primeira foto (--banner-proporcao), então ela aparece inteira, sem cortar textos;
+   as outras se encaixam inteiras no mesmo espaço. No computador, a altura tem limite: foto muito alta fica no meio de uma faixa. */
+.cat-banner { position: relative; width: 100%; aspect-ratio: var(--banner-proporcao, 9 / 4); max-height: min(640px, 80vh); background: var(--poco); overflow: hidden }
+.cat-banner picture { display: block; width: 100%; height: 100% }
+.cat-banner img { display: block; width: 100%; height: 100%; object-fit: contain; animation: cat-esmaece .4s ease }
+@media (min-width: 1000px) { .cat-banner { max-height: 560px } }
+.cat-banner-item { flex: 0 0 100%; min-width: 0; height: 100%; padding: 0; border: none; background: none; scroll-snap-align: start; scroll-snap-stop: always; display: block }
+button.cat-banner-item { cursor: pointer; -webkit-tap-highlight-color: transparent }
+button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-offset: -4px }
 .cat-banner-trilho {
   display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch
 }
 .cat-banner-trilho::-webkit-scrollbar { display: none }
-.cat-banner-trilho img { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always }
-/* pontinhos: o da vez fica comprido; área de toque maior que o pontinho */
-.cat-banner-pontos { position: absolute; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center }
-.cat-banner-pontos button { display: grid; place-items: center; height: 28px; padding: 0 3px; background: none; border: none; cursor: pointer }
-.cat-banner-pontos i {
-  display: block; width: 7px; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, .6);
-  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .25); transition: width .3s cubic-bezier(.2, .8, .2, 1), background-color .3s
+/* pontinhos numa pílula branca no pé do banner (como na iPlace): o da vez fica escuro */
+.cat-banner-pontos { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; pointer-events: none }
+.cat-banner-pilula {
+  display: flex; align-items: center; padding: 0 8px; border-radius: 999px; pointer-events: auto;
+  background: rgba(255, 255, 255, .88); box-shadow: 0 2px 10px rgba(0, 0, 0, .12); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px)
 }
-.cat-banner-pontos .ativo i { width: 20px; background: #fff }
+.cat-banner-pontos button { display: grid; place-items: center; width: 22px; height: 30px; padding: 0; background: none; border: none; cursor: pointer }
+.cat-banner-pontos i { display: block; width: 7px; height: 7px; border-radius: 50%; background: #c7c7cc; transition: background-color .3s, transform .3s cubic-bezier(.2, .8, .2, 1) }
+.cat-banner-pontos .ativo i { background: #1d1d1f; transform: scale(1.15) }
+@media (min-width: 1000px) { .cat-banner-pontos { bottom: 14px } .cat-banner-pilula { padding: 2px 12px } .cat-banner-pontos button { width: 26px } }
+@media (prefers-reduced-transparency: reduce) { .cat-banner-pilula { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none } }
 @media (prefers-reduced-motion: reduce) { .cat-banner-pontos i { transition: none } }
 /* setas: só a seta, sem fundo (uma sombra leve deixa ela visível em banner claro); só em telas grandes com mouse */
 .cat-banner-seta { display: none }

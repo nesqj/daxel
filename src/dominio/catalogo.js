@@ -107,6 +107,15 @@ export const MAX_FOTOS = 5
 // Aceita o formato antigo (um banner só) para catálogos guardados no celular antes da mudança.
 export const MAX_BANNERS = 3
 export const bannersDe = (l = {}) => (Array.isArray(l.banners) ? l.banners : l.banner ? [l.banner] : []).filter(Boolean).slice(0, MAX_BANNERS)
+// para onde o banner leva ao ser tocado: '' (nada), 'todos' (todos os produtos), 'c:<categoria>' ou 'p:<produto>'
+export const linkBannerValido = (v) => v === '' || v === 'todos' || /^[cp]:[a-z0-9-]{1,40}$/.test(v)
+// cada banner completo: a foto do computador (deitada), a do celular (em pé, opcional) e o destino do toque.
+// banners_celular e banners_links andam na mesma ordem dos banners ('' = não tem).
+export function bannersCompletos(l = {}) {
+  const cel = Array.isArray(l.banners_celular) ? l.banners_celular : []
+  const links = Array.isArray(l.banners_links) ? l.banners_links : []
+  return bannersDe(l).map((foto, i) => ({ foto, celular: typeof cel[i] === 'string' ? cel[i] : '', link: linkBannerValido(links[i] || '') ? links[i] || '' : '' }))
+}
 
 // ---------- busca de produtos
 export function filtrarProdutos(produtos, { busca = '', categoria = null } = {}) {

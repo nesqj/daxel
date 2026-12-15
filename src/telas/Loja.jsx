@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { IDIOMAS, t } from '../i18n.js'
-import { COR_AUTOMATICA, CORES_SUGERIDAS, LIMITES_INFO, corAutomatica, MAX_BANNERS, bannersDe, aparencia, informacoes, condicoesPreco, PIX_DESCONTOS, PARCELAS, precoNoPix, valorDaParcela, moeda, corValida, enderecoValido, limparEndereco, mostrarWhatsapp } from '../dominio/catalogo.js'
+import { COR_AUTOMATICA, CORES_SUGERIDAS, LIMITES_INFO, corAutomatica, MAX_BANNERS, bannersCompletos, aparencia, informacoes, condicoesPreco, PIX_DESCONTOS, PARCELAS, precoNoPix, valorDaParcela, moeda, corValida, enderecoValido, limparEndereco, mostrarWhatsapp } from '../dominio/catalogo.js'
 import { salvarLoja } from '../casos-de-uso/catalogo.js'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { linkDoCatalogo } from '../marca.js'
@@ -37,10 +37,13 @@ export default function Loja({ dados, executar, aoSalvar }) {
   const [form, setForm] = useState(inicial)
   const [logo, setLogo] = useState(undefined) // undefined = não mexeu; null = tirar; File = nova
   const [previa, setPrevia] = useState('')
-  // banners (fotos de capa do catálogo, até 3): undefined = não mexeu; ou a lista nova, cada um { caminho } ou { arquivo, previa }
+  // banners (fotos de capa do catálogo, até 3): undefined = não mexeu; ou a lista nova.
+  // Cada um: a foto do computador ({ caminho } ou { arquivo, previa }), celular (a foto em pé, no mesmo formato, ou null) e link (para onde leva)
   const [banners, setBanners] = useState(undefined)
   const refBanner = useRef(null)
   const trocandoBanner = useRef(null) // posição do banner sendo trocado (null = acrescentar um novo)
+  const refCelular = useRef(null)
+  const trocandoCelular = useRef(0) // posição do banner que recebe a foto do celular
   const previasBanner = useRef([])
   const [salvando, setSalvando] = useState(false)
   const [aba, setAba] = useState('identidade')
@@ -57,7 +60,12 @@ export default function Loja({ dados, executar, aoSalvar }) {
   useEffect(() => () => previasBanner.current.forEach((u) => URL.revokeObjectURL(u)), [])
 
   const logoNaTela = logo === null ? '' : logo ? previa : urlArquivo(l.logo)
-  const listaBanners = banners ?? bannersDe(l).map((c) => ({ caminho: c }))
+  const listaBanners = banners ?? bannersCompletos(l).map((b) => ({ caminho: b.foto, celular: b.celular ? { caminho: b.celular } : null, link: b.link }))
+  // para onde o banner pode levar: todos os produtos, uma categoria ou um produto
+  const destinosBanner = [
+    ...dados.categorias.map((c) => ({ v: 'c:' + c.id, nome: c.nome, grupo: 'c' })),
+    ...dados.produtos.map((pr) => ({ v: 'p:' + pr.id, nome: pr.nome, grupo: 'p' })),
+  ]
   const verBanner = (b) => b.previa || urlArquivo(b.caminho)
   // arrastar uma miniatura para outra posição muda a ordem dos banners
   const ordenarBanners = useOrdenarArrastando(listaBanners.length, (de, para) => {
@@ -99,10 +107,26 @@ export default function Loja({ dados, executar, aoSalvar }) {
     if (!f || !f.type.startsWith('image/')) return
     const previa = URL.createObjectURL(f)
     previasBanner.current.push(previa)
-    const novo = { arquivo: f, previa }
     const i = trocandoBanner.current
-    setBanners(i == null ? [...listaBanners, novo].slice(0, MAX_BANNERS) : listaBanners.map((b, k) => (k === i ? novo : b)))
+    // trocar a foto do computador mantém a do celular e o destino
+    setBanners(i == null ? [...listaBanners, { arquivo: f, previa, celular: null, link: '' }].slice(0, MAX_BANNERS)
+      : listaBanners.map((b, k) => (k === i ? { ...b, caminho: undefined, arquivo: f, previa } : b)))
   }
+  function escolherCelular(e) {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f || !f.type.startsWith('image/')) return
+    const previa = URL.createObjectURL(f)
+    previasBanner.current.push(previa)
+    const i = trocandoCelular.current
+    setBanners(listaBanners.map((b, k) => (k === i ? { ...b, celular: { arquivo: f, previa } } : b)))
+  }
+  function abrirEscolhaCelular(i) {
+    trocandoCelular.current = i
+    refCelular.current?.click()
+  }
+  const tirarCelular = (i) => setBanners(listaBanners.map((b, k) => (k === i ? { ...b, celular: null } : b)))
+  const mudarLink = (i, v) => setBanners(listaBanners.map((b, k) => (k === i ? { ...b, link: v } : b)))
   function abrirEscolhaBanner(i) {
     trocandoBanner.current = i
     refBanner.current?.click()
@@ -124,7 +148,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
     if (problemas.nome) return mostrarCampo('identidade', refNome)
     if (problemas.slug) return mostrarCampo('link', refEndereco)
     setSalvando(true)
-    const ok = await executar(salvarLoja(dados, form, logo, banners?.map((b) => b.arquivo || b.caminho)), t('Loja salva.'))
+    const ok = await executar(salvarLoja(dados, form, logo, banners?.map((b) => ({ foto: b.arquivo || b.caminho, celular: b.celular ? b.celular.arquivo || b.celular.caminho : '', link: b.link || '' }))), t('Loja salva.'))
     setSalvando(false)
     if (ok) { setLogo(undefined); setBanners(undefined); setErros({}); aoSalvar?.() }
   }
@@ -228,6 +252,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
                 <div className="dx-banners">
                   {listaBanners.map((b, i) => (
                     <div key={b.caminho || b.previa} className="dx-banner-mini" {...ordenarBanners.item(i)}>
+                      <span className="dx-banner-rotulo">{t('Computador')}</span>
                       <button type="button" className="dx-banner-mini-foto" {...ordenarBanners.alca(i)} onClick={() => abrirEscolhaBanner(i)} aria-label={t('Trocar banner {n}', { n: i + 1 })} title={t('Trocar')}>
                         <img src={verBanner(b)} alt="" draggable={false} />
                       </button>
@@ -237,6 +262,28 @@ export default function Loja({ dados, executar, aoSalvar }) {
                         <button type="button" onClick={() => abrirEscolhaBanner(i)} aria-label={t('Trocar banner {n}', { n: i + 1 })} title={t('Trocar')}><IconeLapis /></button>
                         <button type="button" className="bad" onClick={() => tirarBanner(i)} aria-label={t('Tirar banner {n}', { n: i + 1 })} title={t('Tirar')}><IconeLixo /></button>
                       </div>
+                      {/* foto em pé só para o celular (opcional): sem ela, o celular mostra a do computador */}
+                      <div className="dx-banner-celular">
+                        <button type="button" className={'dx-banner-celular-foto' + (b.celular ? '' : ' vazio')} onClick={() => abrirEscolhaCelular(i)}
+                          aria-label={b.celular ? t('Trocar a foto do celular do banner {n}', { n: i + 1 }) : t('Pôr uma foto do celular no banner {n}', { n: i + 1 })}>
+                          {b.celular ? <img src={verBanner(b.celular)} alt="" /> : <IconeMais />}
+                        </button>
+                        <span>
+                          <b>{t('Celular')}</b>
+                          <small>{b.celular ? t('Foto em pé') : t('Opcional')}</small>
+                          {b.celular && <button type="button" className="dx-link-pequeno" onClick={() => tirarCelular(i)}>{t('Tirar')}</button>}
+                        </span>
+                      </div>
+                      <label className="dx-banner-link">
+                        <span>{t('Ao tocar, abre')}</span>
+                        <select value={b.link || ''} onChange={(e) => mudarLink(i, e.target.value)}>
+                          <option value="">{t('Nada (só a foto)')}</option>
+                          <option value="todos">{t('Todos os produtos')}</option>
+                          {destinosBanner.some((d) => d.grupo === 'c') && <optgroup label={t('Categorias')}>{destinosBanner.filter((d) => d.grupo === 'c').map((d) => <option key={d.v} value={d.v}>{d.nome}</option>)}</optgroup>}
+                          {destinosBanner.some((d) => d.grupo === 'p') && <optgroup label={t('Produtos')}>{destinosBanner.filter((d) => d.grupo === 'p').map((d) => <option key={d.v} value={d.v}>{d.nome}</option>)}</optgroup>}
+                          {b.link && !['todos', ...destinosBanner.map((d) => d.v)].includes(b.link) && <option value={b.link}>{t('(foi apagado)')}</option>}
+                        </select>
+                      </label>
                     </div>
                   ))}
                   {listaBanners.length < MAX_BANNERS && (
@@ -247,7 +294,8 @@ export default function Loja({ dados, executar, aoSalvar }) {
                   )}
                 </div>
                 <input ref={refBanner} type="file" accept="image/*" hidden onChange={escolherBanner} />
-                <small className="pf-dica">{t('Aparecem no topo do catálogo. Com mais de um, eles passam sozinhos, um de cada vez (até {n}); arraste para mudar a ordem. Use fotos deitadas, de boa qualidade (por exemplo, 1800 × 800).', { n: MAX_BANNERS })}</small>
+                <input ref={refCelular} type="file" accept="image/*" hidden onChange={escolherCelular} />
+                <small className="pf-dica">{t('Aparecem no topo do catálogo. Com mais de um, eles passam sozinhos, um de cada vez (até {n}); arraste para mudar a ordem. Use fotos deitadas, de boa qualidade (por exemplo, 1800 × 800).', { n: MAX_BANNERS })} {t('No celular, você pode pôr uma foto em pé (por exemplo, 1080 × 1350); sem ela, aparece a do computador.')}</small>
               </Bloco>
 
               <Bloco titulo={t('Cor da loja')} area="cor">

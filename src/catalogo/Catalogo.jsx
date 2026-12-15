@@ -7,7 +7,7 @@ import { buscarCatalogo, configurado, registrar, urlFoto } from './dados.js'
 import { definirIdioma, idioma, t } from './textos.js'
 import { useFolhaMovel } from '../componentes/useFolhaMovel.js'
 import IconeCategoria from '../componentes/IconeCategoria.jsx'
-import { aparencia, bannersDe, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
+import { aparencia, bannersCompletos, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
 
 const chaveCache = (e) => 'daxel-cat-' + e
 const chaveSacola = (e) => 'daxel-sacola-' + e
@@ -229,7 +229,14 @@ function Vitrine({ cat, endereco }) {
       .concat({ id: 'sem', nome: t('Outros'), lista: filtrados.filter((p) => !p.categoria) }).filter((g) => g.lista.length)
     : [{ id: 'todos', nome: '', lista: ordenar(filtrados, ordem) }]
   const fatos = fatosDaLoja(loja)
-  const banners = bannersDe(loja).map((c) => urlFoto(c)).filter(Boolean)
+  // cada banner: a foto do computador, a do celular (se tiver) e para onde leva ao ser tocado
+  const banners = bannersCompletos(loja).map((b) => ({ foto: urlFoto(b.foto), celular: b.celular ? urlFoto(b.celular) : '', link: b.link })).filter((b) => b.foto)
+  function abrirLinkBanner(link) {
+    if (link === 'todos') return escolherCategoria('todos')
+    const [tipo, id] = [link.slice(0, 1), link.slice(2)]
+    if (tipo === 'c' && categorias.some((c) => c.id === id)) return escolherCategoria(id)
+    if (tipo === 'p' && porId.has(id)) return abrirProduto(id)
+  }
   const produtoAberto = aberto && porId.get(aberto)
   // foto de cada categoria: a do primeiro produto dela que tem foto
   const capas = categorias.map((c) => ({ ...c, foto: produtos.find((p) => p.categoria === c.id && p.fotos[0])?.fotos[0], desenho: iconeDaCategoria(c) }))
@@ -328,7 +335,7 @@ function Vitrine({ cat, endereco }) {
       </div>
 
       {/* página inicial: banner (foto de capa escolhida pela loja) */}
-      {inicio && banners.length > 0 && <Banners fotos={banners} nome={loja.nome} />}
+      {inicio && banners.length > 0 && <Banners banners={banners} nome={loja.nome} onAbrir={abrirLinkBanner} />}
 
       <main className="cat-conteudo">
         {capas.length > 0 && (
@@ -958,11 +965,14 @@ const IconeWhats = () => (
 // o cliente também arrasta com o dedo (a rolagem do próprio aparelho: acompanha o dedo e pode ser interrompida)
 // ou toca nos pontinhos. Mexeu, a passagem automática para de vez: quem manda passa a ser o cliente.
 // Com "reduzir movimento" ligado no aparelho, nada passa sozinho.
-function Banners({ fotos, nome }) {
+function Banners({ banners, nome, onAbrir }) {
   const trilho = useRef(null)
   const [atual, setAtual] = useState(0)
   const [parado, setParado] = useState(false)
-  const n = fotos.length
+  // altura do banner: segue o formato da primeira foto que aparece (a do celular no celular), para nunca cortar;
+  // as outras se encaixam inteiras dentro desse espaço
+  const [proporcao, setProporcao] = useState(null)
+  const n = banners.length
 
   function irPara(i) {
     const el = trilho.current
@@ -980,15 +990,28 @@ function Banners({ fotos, nome }) {
     if (el && el.clientWidth) setAtual(Math.min(n - 1, Math.round(el.scrollLeft / el.clientWidth)))
   }
   const mexeu = () => setParado(true)
+  // a foto do celular troca pela do computador (e vice-versa) quando a tela muda de tamanho: mede de novo
+  const mediu = (e) => { const { naturalWidth: w, naturalHeight: h } = e.currentTarget; if (w && h) setProporcao(w / h) }
 
   return (
-    <section className="cat-banner" aria-label={nome} aria-roledescription={n > 1 ? t('carrossel') : undefined}>
+    <section className="cat-banner" aria-label={nome} aria-roledescription={n > 1 ? t('carrossel') : undefined}
+      style={proporcao ? { '--banner-proporcao': proporcao } : undefined}>
       <div ref={trilho} className="cat-banner-trilho" onScroll={n > 1 ? aoRolar : undefined}
         onPointerDown={n > 1 ? mexeu : undefined} onWheel={n > 1 ? mexeu : undefined}>
-        {fotos.map((f, i) => (
-          <img key={f} src={f} alt="" decoding="async" fetchPriority={i === 0 ? 'high' : 'low'} loading={i === 0 ? 'eager' : 'lazy'}
-            aria-hidden={i !== atual || undefined} />
-        ))}
+        {banners.map((b, i) => {
+          const foto = (
+            <picture>
+              {b.celular && <source media="(max-width: 767px)" srcSet={b.celular} />}
+              <img src={b.foto} alt="" decoding="async" fetchPriority={i === 0 ? 'high' : 'low'} loading={i === 0 ? 'eager' : 'lazy'} onLoad={i === 0 ? mediu : undefined} draggable={false} />
+            </picture>
+          )
+          const escondido = i !== atual || undefined
+          // banner com destino: tocar leva à categoria, ao produto ou a todos os produtos
+          return b.link
+            ? <button key={b.foto} type="button" className="cat-banner-item" onClick={() => onAbrir(b.link)} aria-hidden={escondido} tabIndex={escondido ? -1 : undefined}
+                aria-label={t('Banner {n} de {total}', { n: i + 1, total: n })}>{foto}</button>
+            : <div key={b.foto} className="cat-banner-item" aria-hidden={escondido}>{foto}</div>
+        })}
       </div>
       {/* setas dos lados (só no computador; no celular o dedo arrasta): a do fim volta para o primeiro */}
       {n > 1 && (
@@ -999,10 +1022,12 @@ function Banners({ fotos, nome }) {
       )}
       {n > 1 && (
         <div className="cat-banner-pontos">
-          {fotos.map((f, i) => (
-            <button key={f} type="button" className={i === atual ? 'ativo' : ''} aria-label={t('Banner {n} de {total}', { n: i + 1, total: n })}
-              aria-current={i === atual || undefined} onClick={() => { mexeu(); irPara(i) }}><i /></button>
-          ))}
+          <div className="cat-banner-pilula">
+            {banners.map((b, i) => (
+              <button key={b.foto} type="button" className={i === atual ? 'ativo' : ''} aria-label={t('Banner {n} de {total}', { n: i + 1, total: n })}
+                aria-current={i === atual || undefined} onClick={() => { mexeu(); irPara(i) }}><i /></button>
+            ))}
+          </div>
         </div>
       )}
     </section>
