@@ -795,3 +795,39 @@ a { color: inherit }
 @media (prefers-reduced-motion: reduce) { .cat-pd-preco.muda .cat-bp-valor { animation: none } .cat-var-cor i { transition: none } }
 /* a folha do produto não tem folga embaixo: a barra fixa fica colada no pé da tela (ela mesma respeita a área do gesto do iPhone) */
 .cat-folha.cat-detalhe { padding-bottom: 0 }
+
+/* ---------- topo no jeito das lojas grandes (iPlace): marca à esquerda; no computador, busca no meio e categorias embaixo */
+.cat-cab-in { grid-template-columns: minmax(0, 1fr) auto; gap: 8px }
+.cat-cab-esq { gap: 2px }
+.cat-cab-esq .cat-marca { justify-content: flex-start; max-width: 100%; padding-left: 2px }
+.cat-cab-esq .cat-marca-logo { height: 38px; max-width: 160px }
+.cat-cab-esq .cat-marca > span:last-child { font-size: 19px }
+.cat-cab-busca, .cat-cab-info, .cat-menu-pc { display: none }
+@media (min-width: 1000px) {
+  .cat-cab-in { grid-template-columns: minmax(0, 1fr) minmax(0, 480px) minmax(0, 1fr); gap: 32px; height: 84px }
+  .cat-cab-esq .cat-marca-logo { height: 50px; max-width: 220px }
+  .cat-cab-esq .cat-marca > span:last-child { font-size: 22px }
+  .cat-cab-busca { display: flex; height: 40px; padding: 0 8px 0 14px; color: var(--mut) }
+  .cat-cab-busca input { font-size: 15px }
+  .cat-cab-busca .cat-procura-limpar { width: 30px; height: 30px }
+  .cat-cab-acoes { gap: 10px }
+  .cat-cab-info {
+    display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 12px; border: none; border-radius: 10px; background: none;
+    color: var(--txt); font-size: 15px; white-space: nowrap; transition: background-color .15s
+  }
+  .cat-cab-info svg { width: 18px; height: 18px; stroke-width: 1.4 }
+  /* linha das categorias */
+  .cat-menu-pc { display: block; padding: 0 }
+  .cat-menu-pc-in {
+    max-width: calc(var(--largura) + var(--lado) * 2); margin: 0 auto; padding: 0 var(--lado); display: flex; align-items: center; gap: 40px;
+    height: 48px; overflow-x: auto; scrollbar-width: none
+  }
+  .cat-menu-pc-in::-webkit-scrollbar { display: none }
+  .cat-menu-pc button { font-size: 15px; font-weight: 500; letter-spacing: -.005em; text-transform: none; padding: 12px 0 }
+  .cat-menu-pc button::after { bottom: 4px; height: 2px; border-radius: 1px }
+  .cat-menu-pc-traco { flex: none; width: 1px; height: 18px; background: var(--bd-forte) }
+}
+@media (min-width: 1000px) and (hover: hover) { .cat-cab-info:hover { background: var(--campo) } }
+@media (prefers-reduced-motion: reduce) { .cat-cab-info { transition: none } }
+@media (min-width: 1000px) { .cat-ferramentas { justify-content: center } } /* no computador a busca fica no topo; aqui sobra só o Filtrar */
+.cat-procura:has(.cat-procura-limpar) input::-webkit-search-cancel-button, .cat-cab-busca input::-webkit-search-cancel-button, .cat-ferramentas .cat-procura input::-webkit-search-cancel-button { -webkit-appearance: none; display: none }

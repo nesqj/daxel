@@ -39,7 +39,6 @@ const EN = {
   'Escolha: {nome}': 'Choose: {nome}',
   'A partir de {preco}': 'From {preco}',
   'Destaques': 'Featured',
-  'Informações': 'Info',
   'Informações da loja': 'Store info',
   'Horário de atendimento': 'Opening hours',
   'Endereço': 'Address',
@@ -84,7 +83,6 @@ const EN = {
   'Compartilhar produto': 'Share product',
   'Você também pode gostar': 'You may also like',
   'Menu': 'Menu',
-  'Produtos': 'Products',
   'Todos os produtos': 'All products',
   'Voltar': 'Back',
   'Fale conosco': 'Contact us',
@@ -106,6 +104,7 @@ const EN = {
   '{n}% de desconto no Pix': '{n}% off with Pix',
   'ou {valor} nas outras formas': 'or {valor} with other methods',
   'Adicionar': 'Add',
+  'Busca': 'Search',
   'No Pix ({n}% de desconto)': 'With Pix ({n}% off)',
 }
 
