@@ -345,7 +345,7 @@ function Vitrine({ cat, endereco }) {
 
       {paginaAssistencia && !busca.trim() ? <Assistencia loja={loja} endereco={endereco} onWhats={() => contar(endereco, 'whats')} />
         : paginaLojas && !busca.trim() ? <PaginaLojas loja={loja} endereco={endereco} />
-        : politicaAberta && !busca.trim() ? <PaginaPolitica politica={politicaAberta} loja={loja} seminovos={seminovos} onAbrir={abrirPolitica} /> : (
+        : politicaAberta && !busca.trim() ? <PaginaPolitica politica={politicaAberta} loja={loja} endereco={endereco} seminovos={seminovos} onAbrir={abrirPolitica} /> : (
       <main className="cat-conteudo">
         {/* faixa de categorias com ícones: só na página inicial (dentro de uma categoria, o menu do topo já leva às outras) */}
         {capas.length > 0 && inicio && (
@@ -1095,17 +1095,42 @@ function TextoPolitica({ texto }) {
 }
 
 // página de uma política (como as páginas legais da Apple): título grande, as outras políticas logo acima e o texto
-function PaginaPolitica({ politica, loja, seminovos, onAbrir }) {
+// No jeito das páginas legais da Apple: uma barra própria no alto ("Termos e políticas" à esquerda e as páginas à direita),
+// o título grande, a primeira frase maior, as seções bem espaçadas numa coluna estreita e, no fim, um quadro para tirar dúvidas
+function PaginaPolitica({ politica, loja, endereco, seminovos, onAbrir }) {
+  const blocos = blocosPolitica(textoPolitica(politica.id, loja, { seminovos }))
+  const abertura = blocos[0]?.texto ? blocos[0] : null
+  const resto = abertura ? blocos.slice(1) : blocos
+  const whats = loja.whatsapp && linkWhatsapp(loja.whatsapp)
   return (
-    <main className="cat-conteudo cat-politica">
-      <nav className="cat-politica-nav" aria-label={t('Termos e políticas')}>
-        {POLITICAS.map((p) => (
-          <button key={p.id} className={p.id === politica.id ? 'on' : ''} aria-current={p.id === politica.id ? 'page' : undefined} onClick={() => onAbrir(p.id)}>{t(p.curto)}</button>
-        ))}
+    <main className="cat-politica">
+      <nav className="cat-politica-barra" aria-label={t('Termos e políticas')}>
+        <div className="cat-politica-barra-in">
+          <span className="cat-politica-barra-nome">{t('Termos e políticas')}</span>
+          <ul>
+            {POLITICAS.map((p) => (
+              <li key={p.id}>
+                <button className={p.id === politica.id ? 'on' : ''} aria-current={p.id === politica.id ? 'page' : undefined} onClick={() => onAbrir(p.id)}>{t(p.curto)}</button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </nav>
-      <h1 className="cat-politica-titulo">{t(politica.nome)}</h1>
-      <p className="cat-politica-loja">{loja.nome}</p>
-      <TextoPolitica texto={textoPolitica(politica.id, loja, { seminovos })} />
+      <article className="cat-politica-corpo">
+        <p className="cat-politica-loja">{loja.nome}</p>
+        <h1 className="cat-politica-titulo">{t(politica.nome)}</h1>
+        {abertura && <p className="cat-politica-abertura">{abertura.texto}</p>}
+        <div className="cat-politica-texto">
+          {resto.map((b, i) => (b.titulo ? <h2 key={i}>{b.titulo}</h2> : <p key={i}>{b.texto}</p>))}
+        </div>
+        {whats && (
+          <aside className="cat-politica-duvida">
+            <h2>{t('Ainda tem dúvidas?')}</h2>
+            <p>{t('Fale com a {loja} e tire suas dúvidas antes de comprar.', { loja: loja.nome })}</p>
+            <a href={whats} onClick={() => contar(endereco, 'whats')} target="_blank" rel="noopener noreferrer">{t('Falar no WhatsApp')} <IconeSeta /></a>
+          </aside>
+        )}
+      </article>
     </main>
   )
 }

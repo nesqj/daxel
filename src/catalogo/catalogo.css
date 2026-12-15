@@ -1410,28 +1410,45 @@ button.cat-banner-meio:active { transform: scale(.995) }
 :root[data-tema=escuro] .cat-sacola-troca button { color: #2997ff }
 @media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-sacola-troca button { color: #2997ff } }
 
-/* termos e políticas: página própria e o texto (também dentro das linhas da página do produto) */
-.cat-politica { max-width: 760px; padding-top: 28px; padding-bottom: 32px }
-.cat-politica-nav { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 0 28px; padding-bottom: 2px }
-.cat-politica-nav::-webkit-scrollbar { display: none }
-.cat-politica-nav button {
-  flex: none; min-height: 36px; padding: 0 16px; border: 1px solid var(--bd-forte); border-radius: 980px; background: var(--bg); color: var(--txt);
-  font: inherit; font-size: 14px; cursor: pointer; transition: background-color .15s, border-color .15s, transform .1s ease-out
+/* termos e políticas: página no jeito das páginas legais da Apple */
+.cat-politica { padding-bottom: 72px }
+.cat-politica-barra { border-bottom: 1px solid var(--bd) }
+.cat-politica-barra-in { max-width: 1024px; margin: 0 auto; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px }
+.cat-politica-barra-nome { flex: none; font-size: 21px; font-weight: 600; letter-spacing: .011em; color: var(--txt) }
+.cat-politica-barra ul { display: flex; gap: 22px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none }
+.cat-politica-barra ul::-webkit-scrollbar { display: none }
+.cat-politica-barra button { flex: none; padding: 6px 0; border: 0; background: none; font: inherit; font-size: 12px; letter-spacing: -.01em; color: var(--txt); cursor: pointer; white-space: nowrap; opacity: .88 }
+@media (hover: hover) { .cat-politica-barra button:hover { color: #0066cc; opacity: 1 } }
+.cat-politica-barra button.on { color: var(--mut); opacity: 1; cursor: default }
+.cat-politica-corpo { max-width: 692px; margin: 0 auto; padding: 56px 22px 0 }
+.cat-politica-loja { margin: 0 0 8px; font-size: 17px; font-weight: 600; color: var(--mut) }
+.cat-politica-titulo { margin: 0; font-family: var(--fonte-titulo); font-size: 40px; font-weight: 600; line-height: 1.1; letter-spacing: 0; color: var(--txt) }
+.cat-politica-abertura { margin: 24px 0 0; font-size: 21px; line-height: 1.38; letter-spacing: .011em; color: var(--txt) }
+.cat-politica-texto { margin-top: 8px }
+.cat-politica-texto h2, .cat-politica-texto h3 { margin: 44px 0 10px; font-size: 24px; font-weight: 600; line-height: 1.17; letter-spacing: .009em; color: var(--txt) }
+.cat-politica-texto p { margin: 0 0 16px; font-size: 17px; line-height: 1.53; letter-spacing: -.022em; color: var(--txt); white-space: pre-line; overflow-wrap: anywhere }
+.cat-politica-duvida { margin-top: 56px; padding: 28px; border-radius: 18px; background: var(--poco) }
+.cat-politica-duvida h2 { margin: 0; font-size: 21px; font-weight: 600; color: var(--txt) }
+.cat-politica-duvida p { margin: 6px 0 12px; font-size: 17px; line-height: 1.47; color: var(--txt-2) }
+.cat-politica-duvida a { display: inline-flex; align-items: center; gap: 2px; font-size: 17px; color: #0066cc; text-decoration: none }
+.cat-politica-duvida a svg { width: 14px; height: 14px; stroke-width: 2 }
+@media (hover: hover) { .cat-politica-duvida a:hover { text-decoration: underline; text-underline-offset: 2px } }
+:root[data-tema=escuro] .cat-politica-duvida a, :root[data-tema=escuro] .cat-politica-barra button:hover { color: #2997ff }
+@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-politica-duvida a, :root:not([data-tema=claro]) .cat-politica-barra button:hover { color: #2997ff } }
+@media (max-width: 734px) {
+  .cat-politica-barra-in { flex-direction: column; align-items: stretch; gap: 0; padding: 10px 16px 4px }
+  .cat-politica-barra-nome { font-size: 19px }
+  .cat-politica-barra ul { gap: 18px; padding: 4px 0 6px }
+  .cat-politica-barra button { font-size: 14px }
+  .cat-politica-corpo { padding: 36px 16px 0 }
+  .cat-politica-titulo { font-size: 32px; line-height: 1.125 }
+  .cat-politica-abertura { font-size: 19px; line-height: 1.42 }
+  .cat-politica-texto h2, .cat-politica-texto h3 { margin-top: 36px; font-size: 21px; line-height: 1.19 }
+  .cat-politica-texto p { font-size: 17px }
+  .cat-politica-duvida { padding: 22px }
 }
-.cat-politica-nav button:active { transform: scale(.97) }
-@media (hover: hover) { .cat-politica-nav button:hover { border-color: var(--mut) } }
-.cat-politica-nav button.on { background: var(--txt); border-color: var(--txt); color: var(--bg); font-weight: 600 }
-.cat-politica-titulo { margin: 0; font-family: var(--fonte-titulo); font-size: 40px; font-weight: 600; letter-spacing: -.009em; line-height: 1.1 }
-.cat-politica-loja { margin: 8px 0 28px; font-size: 15px; color: var(--mut) }
-.cat-politica-texto h3 { margin: 28px 0 8px; font-size: 19px; font-weight: 600; line-height: 1.25; color: var(--txt) }
-.cat-politica-texto h3:first-child { margin-top: 0 }
-.cat-politica-texto p { margin: 0 0 14px; font-size: 16px; line-height: 1.6; color: var(--txt-2); white-space: pre-line; overflow-wrap: anywhere }
+@media (min-width: 1068px) { .cat-politica-titulo { font-size: 48px; line-height: 1.08 } }
 .cat-pd-sanfona .cat-politica-texto { padding-bottom: 8px }
 .cat-pd-sanfona .cat-politica-texto h3 { margin: 14px 0 4px; font-size: 14px }
 .cat-pd-sanfona .cat-politica-texto h3:first-child { margin-top: 0 }
 .cat-pd-sanfona .cat-politica-texto p { margin: 0 0 8px; font-size: 14px; line-height: 1.5 }
-@media (min-width: 768px) {
-  .cat-politica-titulo { font-size: 48px }
-  .cat-politica-texto h3 { font-size: 21px }
-  .cat-politica-texto p { font-size: 17px }
-}

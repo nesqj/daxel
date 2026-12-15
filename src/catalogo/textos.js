@@ -91,6 +91,8 @@ const EN = {
   'Garantia': 'Warranty',
   'Termos de compra': 'Terms of purchase',
   'Termos e políticas': 'Terms and policies',
+  'Ainda tem dúvidas?': 'Still have questions?',
+  'Fale com a {loja} e tire suas dúvidas antes de comprar.': 'Talk to {loja} and get your answers before buying.',
   'Troque seu aparelho atual e economize no novo.': 'Trade in your current device and save on the new one.',
   'Sem Buyback': 'No Buyback',
   'Com Buyback': 'With Buyback',
