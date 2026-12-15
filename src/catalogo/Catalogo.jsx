@@ -3,7 +3,8 @@
 // sacolinha (gaveta lateral no computador) e rodapé com as informações da loja.
 // O pedido vai pelo WhatsApp da loja, com a mensagem já escrita.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { buscarCatalogo, configurado, registrar, urlFoto } from './dados.js'
+import { buscarCatalogo, configurado, registrar, urlFoto as urlFotoDaLoja } from './dados.js'
+import { ligarPreviaDoEditor, PREVIA_DO_EDITOR } from './previaEditor.js'
 import { definirIdioma, idioma, t } from './textos.js'
 import { useFolhaMovel } from '../componentes/useFolhaMovel.js'
 import IconeCategoria from '../componentes/IconeCategoria.jsx'
@@ -16,13 +17,15 @@ const chaveCache = (e) => 'daxel-cat-' + e
 const chaveSacola = (e) => 'daxel-sacola-' + e
 const ler = (k) => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
 const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* sem espaço */ } }
+// no editor da loja (prévia ao vivo), a logo e os banners ainda não salvos chegam como endereço pronto do aparelho (blob:)
+const urlFoto = (caminho) => (/^(blob|data):/.test(caminho || '') ? caminho : urlFotoDaLoja(caminho))
 // foto pequena (cartões, sacolinha); se ela não existir, usa a grande
 const miniatura = (caminho) => urlFoto(fotoPequena(caminho)) || urlFoto(caminho) || undefined
 const semMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default function Catalogo({ endereco }) {
   // última versão guardada aparece na hora; a nova chega logo depois
-  const [cat, setCat] = useState(() => ler(chaveCache(endereco)))
+  const [salvo, setCat] = useState(() => ler(chaveCache(endereco)))
   const [estado, setEstado] = useState('carregando') // 'carregando' | 'ok' | 'naoExiste' | 'erro'
 
   async function carregar() {
@@ -34,10 +37,14 @@ export default function Catalogo({ endereco }) {
       setEstado('ok')
       gravar(chaveCache(endereco), novo)
     } catch {
-      setEstado(() => (cat ? 'ok' : 'erro'))
+      setEstado(() => (salvo ? 'ok' : 'erro'))
     }
   }
   useEffect(() => { carregar() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // dentro do editor de Minha loja: o que o lojista muda (e ainda não salvou) aparece aqui na hora
+  const [rascunho, setRascunho] = useState(null)
+  useEffect(() => (PREVIA_DO_EDITOR ? ligarPreviaDoEditor(setRascunho) : undefined), [])
+  const cat = salvo && rascunho ? { ...salvo, loja: { ...salvo.loja, ...rascunho } } : salvo
 
   if (cat) { definirIdioma(cat.loja.idioma); COND = condicoesPreco(cat.loja) }
   if (!cat && estado === 'carregando') return <div id="carregando" />
@@ -86,7 +93,7 @@ function PrecoCartao({ p }) {
 // Visita e produto contam uma vez por visita. Quem está com o painel aberto neste aparelho (o lojista) não conta.
 const ehDono = () => { try { return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)) } catch { return false } }
 function contar(endereco, evento, produto = '') {
-  if (ehDono()) return
+  if (ehDono() || PREVIA_DO_EDITOR) return
   if (evento === 'visita' || evento === 'produto') {
     const k = `daxel-contou-${endereco}-${evento}-${produto}`
     try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1') } catch { /* sem acesso: conta assim mesmo */ }
@@ -291,13 +298,13 @@ function Vitrine({ cat, endereco }) {
   return (
     <>
       {/* aviso do lojista (prazos, feriados, promoções): faixa fina no alto */}
-      {loja.aviso && <div className="cat-anuncio" role="note"><span>{loja.aviso}</span></div>}
+      {loja.aviso && <div className="cat-anuncio" role="note" data-secao="aviso"><span>{loja.aviso}</span></div>}
 
       {/* cabeçalho fixo, no jeito das lojas grandes:
           celular: menu e marca à esquerda, busca e sacolinha à direita;
           computador: marca à esquerda, campo de busca no meio, informações e sacolinha à direita e, embaixo, as categorias */}
       <div className="cat-fixo">
-        <header className="cat-cab">
+        <header className="cat-cab" data-secao="cabecalho">
           <div className="cat-cab-in">
             <div className="cat-cab-esq">
               <button className="cat-icone cat-so-celular" onClick={() => setMenuAberto(true)} aria-label={t('Menu')} aria-expanded={menuAberto}><IconeMenu /></button>
@@ -347,7 +354,7 @@ function Vitrine({ cat, endereco }) {
       {paginaAssistencia && !busca.trim() ? <Assistencia loja={loja} endereco={endereco} onWhats={() => contar(endereco, 'whats')} />
         : paginaLojas && !busca.trim() ? <PaginaLojas loja={loja} endereco={endereco} />
         : politicaAberta && !busca.trim() ? <PaginaPolitica politica={politicaAberta} loja={loja} endereco={endereco} seminovos={seminovos} onAbrir={abrirPolitica} /> : (
-      <main className="cat-conteudo">
+      <main className="cat-conteudo" data-secao="produtos">
         {/* faixa de categorias com ícones: só na página inicial (dentro de uma categoria, o menu do topo já leva às outras) */}
         {capas.length > 0 && inicio && (
           <nav className="cat-atalhos" aria-label={t('Categorias')}>
@@ -631,7 +638,7 @@ function Rodape({ loja, endereco, categorias, onPolitica, onCategoria, onInfo, o
   const whats = loja.whatsapp && linkWhatsapp(loja.whatsapp)
   const insta = loja.instagram && `https://instagram.com/${loja.instagram}`
   return (
-    <footer className="cat-rodape">
+    <footer className="cat-rodape" data-secao="rodape">
       <div className="cat-rodape-in">
         {loja.descricao && <p className="cat-rodape-nota">{loja.descricao}</p>}
         <nav className="cat-rodape-colunas" aria-label={t('Mapa do catálogo')}>
@@ -648,7 +655,7 @@ function Rodape({ loja, endereco, categorias, onPolitica, onCategoria, onInfo, o
               {loja.endereco_loja && <li><a href={linkMapa(loja.endereco_loja)} target="_blank" rel="noopener noreferrer">{t('Como chegar')}</a></li>}
             </ColunaRodape>
           )}
-          <ColunaRodape titulo={t('Termos e políticas')}>
+          <ColunaRodape titulo={t('Termos e políticas')} secao="politicas">
             {POLITICAS.map((p) => <li key={p.id}><button onClick={() => onPolitica(p.id)}>{t(p.curto)}</button></li>)}
           </ColunaRodape>
         </nav>
@@ -676,10 +683,10 @@ function Rodape({ loja, endereco, categorias, onPolitica, onCategoria, onInfo, o
 }
 
 // coluna do rodapé: no computador fica sempre aberta; no celular, o título abre e fecha a lista (como na Apple)
-function ColunaRodape({ titulo, children }) {
+function ColunaRodape({ titulo, secao, children }) {
   const [aberta, setAberta] = useState(false)
   return (
-    <div className={'cat-rodape-col' + (aberta ? ' aberta' : '')}>
+    <div className={'cat-rodape-col' + (aberta ? ' aberta' : '')} data-secao={secao}>
       <h3><button type="button" aria-expanded={aberta} onClick={() => setAberta((a) => !a)}>{titulo}<IconeSetaBaixo /></button></h3>
       <ul>{children}</ul>
     </div>
@@ -1145,7 +1152,7 @@ function PaginaPolitica({ politica, loja, endereco, seminovos, onAbrir }) {
   const resto = abertura ? blocos.slice(1) : blocos
   const whats = loja.whatsapp && linkWhatsapp(loja.whatsapp)
   return (
-    <main className="cat-politica">
+    <main className="cat-politica" data-secao="politicas">
       <nav className="cat-politica-barra" aria-label={t('Termos e políticas')}>
         <div className="cat-politica-barra-in">
           <span className="cat-politica-barra-nome">{t('Termos e políticas')}</span>
@@ -1423,8 +1430,8 @@ function BannerMeio({ b, nome, onAbrir }) {
     </picture>
   )
   return b.link
-    ? <button className="cat-banner-meio" onClick={() => onAbrir(b.link)}>{foto}</button>
-    : <div className="cat-banner-meio">{foto}</div>
+    ? <button className="cat-banner-meio" data-secao="banners-meio" onClick={() => onAbrir(b.link)}>{foto}</button>
+    : <div className="cat-banner-meio" data-secao="banners-meio">{foto}</div>
 }
 
 function Banners({ banners, nome, onAbrir }) {
@@ -1456,7 +1463,7 @@ function Banners({ banners, nome, onAbrir }) {
   const mediu = (e) => { const { naturalWidth: w, naturalHeight: h } = e.currentTarget; if (w && h) setProporcao(w / h) }
 
   return (
-    <section className="cat-banner" aria-label={nome} aria-roledescription={n > 1 ? t('carrossel') : undefined}
+    <section className="cat-banner" data-secao="banners-topo" aria-label={nome} aria-roledescription={n > 1 ? t('carrossel') : undefined}
       style={proporcao ? { '--banner-proporcao': proporcao } : undefined}>
       <div ref={trilho} className="cat-banner-trilho" onScroll={n > 1 ? aoRolar : undefined}
         onPointerDown={n > 1 ? mexeu : undefined} onWheel={n > 1 ? mexeu : undefined}>

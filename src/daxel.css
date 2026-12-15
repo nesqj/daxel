@@ -604,3 +604,152 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .dx-olho.fechado { color: var(--warn) }
 
 /* banner: rótulo "Computador", foto do celular (em pé) e para onde o banner leva */
+
+/* ---------- Minha loja: editor no jeito do editor de temas da Shopify (tela toda) */
+.tela-registro form.dx-editor {
+  position: fixed; inset: 0; z-index: 150; margin: 0; padding: 0; border: 0; border-radius: 0; gap: 0;
+  display: grid; grid-template-rows: 52px minmax(0, 1fr); align-items: stretch; flex-wrap: nowrap; background: var(--bg); color: var(--txt)
+}
+body:has(.dx-editor) { overflow: hidden }
+.dx-editor .dx-ed-icone {
+  width: 34px; height: 34px; min-height: 0; padding: 0; flex: none; display: grid; place-items: center; border: 0; border-radius: 8px;
+  background: none; color: var(--mut); transition: background-color .15s, color .15s
+}
+.dx-editor .dx-ed-icone:hover:not(:disabled) { background: var(--campo); color: var(--txt); filter: none }
+.dx-editor .dx-ed-icone.on { background: var(--campo); color: var(--txt) }
+.dx-editor .dx-ed-icone:disabled { opacity: .35; cursor: default }
+.dx-editor .dx-ed-icone:active:not(:disabled) { transform: scale(.94) }
+.dx-editor .dx-ed-so-celular { display: none }
+
+/* barra do alto: sair e o nome à esquerda, a página no meio, aparelho, desfazer/refazer e Salvar à direita */
+.dx-ed-topo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 0 10px; border-bottom: 1px solid var(--bd); background: var(--card) }
+.dx-ed-topo-esq { display: flex; align-items: center; gap: 8px; min-width: 0 }
+.dx-ed-loja { display: flex; align-items: center; gap: 10px; min-width: 0 }
+.dx-ed-loja b { font-size: 14px; font-weight: 600; color: var(--txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.dx-ed-selo { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; color: #4ade80; background: rgba(74, 222, 128, .12) }
+:root[data-theme="light"] .dx-ed-selo { color: #0f7b3f; background: rgba(15, 123, 63, .1) }
+.dx-ed-selo i { width: 6px; height: 6px; border-radius: 50%; background: currentColor }
+.tela-registro .dx-ed-pagina { position: relative; flex: none; flex-direction: row; align-items: center; gap: 0; color: var(--txt) }
+.dx-ed-pagina svg { position: absolute; pointer-events: none; color: var(--mut) }
+.dx-ed-pagina svg:first-child { left: 10px }
+.dx-ed-pagina svg:last-child { right: 9px }
+.tela-registro form.dx-editor .dx-ed-pagina select {
+  appearance: none; -webkit-appearance: none; min-height: 0; height: 34px; padding: 0 32px 0 33px; min-width: 190px; border-radius: 8px;
+  border: 1px solid var(--bd); background: var(--campo); color: var(--txt); font-size: 13px; font-weight: 500; cursor: pointer
+}
+.dx-ed-topo-dir { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0 }
+.dx-ed-grupo { display: flex; gap: 2px; padding-right: 6px; margin-right: 2px; border-right: 1px solid var(--bd) }
+.tela-registro form .dx-ed-salvar {
+  height: 34px; min-height: 0; padding: 0 16px; border-radius: 8px; border: 0; background: var(--txt); color: var(--bg);
+  font-size: 13px; font-weight: 600; transition: background-color .15s, color .15s
+}
+.tela-registro form .dx-ed-salvar:disabled { background: var(--campo); color: var(--mut); cursor: default; filter: none }
+.dx-ed-salvar:active:not(:disabled) { transform: scale(.97) }
+
+/* corpo: trilho de ícones, coluna das seções, a loja no meio e, com uma seção aberta, os ajustes à direita */
+.dx-ed-corpo { display: grid; grid-template-columns: 52px 260px minmax(0, 1fr); min-height: 0 }
+.dx-editor.com-ajustes .dx-ed-corpo { grid-template-columns: 52px 260px minmax(0, 1fr) 300px }
+.dx-ed-trilho { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; border-right: 1px solid var(--bd); background: var(--card) }
+.dx-ed-lado { min-height: 0; overflow-y: auto; padding: 14px 8px 28px; border-right: 1px solid var(--bd); background: var(--card); overscroll-behavior: contain }
+.dx-ed-titulo { margin: 0 8px 10px; font-size: 14px; font-weight: 600; color: var(--txt) }
+.dx-ed-grupo-secoes { padding: 8px 0 6px; border-top: 1px solid var(--bd) }
+.dx-ed-grupo-secoes h3 { margin: 4px 8px 4px; font-size: 12px; font-weight: 600; color: var(--mut) }
+.dx-ed-grupo-secoes ul { list-style: none; margin: 0; padding: 0 }
+.tela-registro .dx-editor .dx-ed-secao {
+  width: 100%; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 8px;
+  background: none; color: var(--txt); font-size: 13px; font-weight: 500; text-align: left; transition: background-color .15s
+}
+.dx-ed-secao > svg:first-child { color: var(--mut); flex: none }
+.dx-ed-secao > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.dx-ed-secao > svg:last-child { width: 14px; height: 14px; flex: none; color: var(--mut); opacity: 0; transition: opacity .15s }
+.tela-registro .dx-editor .dx-ed-secao:hover { background: var(--campo); filter: none }
+.dx-ed-secao:hover > svg:last-child, .dx-ed-secao.on > svg:last-child { opacity: 1 }
+.tela-registro .dx-editor .dx-ed-secao.on { background: color-mix(in srgb, var(--marca) 16%, transparent) }
+.dx-ed-secao.on > svg:first-child { color: var(--marca) }
+.dx-ed-marca { width: 7px; height: 7px; border-radius: 50%; background: var(--marca); flex: none }
+.dx-ed-marca.erro { background: var(--bad) }
+
+/* configurações do tema: sanfonas */
+.dx-ed-sanfona { border-top: 1px solid var(--bd) }
+.dx-ed-sanfona:last-child { border-bottom: 1px solid var(--bd) }
+.tela-registro .dx-editor .dx-ed-sanfona > button {
+  width: 100%; display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 8px; border: 0; border-radius: 0;
+  background: none; color: var(--txt); font-size: 13px; font-weight: 600; text-align: left
+}
+.tela-registro .dx-editor .dx-ed-sanfona > button:hover { filter: none; color: var(--txt) }
+.dx-ed-sanfona > button > span { flex: 1 }
+.dx-ed-sanfona > button > svg { color: var(--mut); transition: transform .25s cubic-bezier(.32, .72, 0, 1) }
+.dx-ed-sanfona.aberta > button > svg { transform: rotate(180deg) }
+.dx-ed-sanfona-corpo { padding: 0 8px 14px; animation: dx-aba-entra .24s cubic-bezier(.32, .72, 0, 1) }
+.dx-ed-ver-loja, .dx-ed-voltar-editar { display: none !important }
+
+/* a loja no meio */
+.dx-ed-tela { position: relative; display: flex; justify-content: center; min-width: 0; min-height: 0; padding: 12px; background: var(--bg); overflow: hidden }
+.dx-ed-quadro {
+  width: 100%; height: 100%; max-width: 100%; overflow: hidden; border-radius: 10px; background: #fff;
+  box-shadow: 0 0 0 1px var(--bd), 0 6px 24px rgba(0, 0, 0, .18); transition: width .35s cubic-bezier(.32, .72, 0, 1)
+}
+.dx-ed-tela.celular .dx-ed-quadro { width: 390px; border-radius: 18px }
+.dx-ed-quadro iframe { display: block; width: 100%; height: 100%; border: 0 }
+.dx-editor.cheia .dx-ed-corpo { grid-template-columns: minmax(0, 1fr) }
+.dx-editor.cheia .dx-ed-trilho, .dx-editor.cheia .dx-ed-lado, .dx-editor.cheia .dx-ed-ajustes { display: none }
+
+/* os ajustes da seção, à direita */
+.dx-ed-ajustes { min-height: 0; overflow-y: auto; border-left: 1px solid var(--bd); background: var(--card); overscroll-behavior: contain }
+.dx-ed-ajustes-topo { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--bd); background: var(--card) }
+.dx-ed-ajustes-topo h2 { flex: 1; min-width: 0; margin: 0; font-size: 14px; font-weight: 600; color: var(--txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.dx-ed-ajustes-corpo { padding: 0 16px 40px; animation: dx-aba-entra .24s cubic-bezier(.32, .72, 0, 1) }
+
+/* campos dentro do editor: mais compactos, sem cartão (como os ajustes da Shopify) */
+.dx-editor .dx-bloco { display: flex; flex-direction: column; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--bd) }
+.dx-editor .dx-bloco:last-child { border-bottom: 0 }
+.dx-ed-sanfona-corpo .dx-bloco { padding: 6px 0 4px; border: 0 }
+.dx-editor .dx-bloco label { flex: none }
+.dx-editor .dx-bloco-titulo { font-size: 13px }
+.dx-editor .dx-bloco-dica { margin: 0 }
+.tela-registro form.dx-editor input:not(.cel):not([type=checkbox]):not([type=radio]):not([type=color]), .tela-registro form.dx-editor select, .tela-registro form.dx-editor textarea {
+  min-height: 40px; padding: 9px 12px; font-size: 14px
+}
+.dx-editor .dx-dois { grid-template-columns: minmax(0, 1fr) }
+.dx-editor .dx-opcoes { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)) }
+.dx-editor .dx-banner-mini { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 10px }
+.dx-editor .dx-logo-campo { flex-wrap: wrap }
+.dx-editor .dx-pf-botoes { flex-wrap: wrap }
+.dx-editor .dx-pf-botoes button { flex: 1 1 auto }
+
+/* celular e telas estreitas: uma coisa de cada vez (seções, ajustes ou a loja), como o editor da Shopify no celular */
+@media (max-width: 899px) {
+  .dx-ed-topo { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; padding: 0 6px }
+  .dx-ed-loja, .dx-editor .dx-ed-so-pc { display: none !important }
+  .dx-editor .dx-ed-so-celular { display: grid }
+  .tela-registro .dx-ed-pagina { justify-self: stretch; min-width: 0 }
+  .tela-registro form.dx-editor .dx-ed-pagina select { min-width: 0; width: 100%; padding-right: 26px }
+  .dx-ed-grupo { padding-right: 4px }
+  .dx-ed-corpo, .dx-editor.com-ajustes .dx-ed-corpo { display: flex; flex-direction: column; position: relative }
+  .dx-ed-trilho { flex-direction: row; justify-content: center; padding: 6px; border-right: 0; border-bottom: 1px solid var(--bd) }
+  .dx-ed-lado { flex: 1; border-right: 0; padding-bottom: 90px }
+  .dx-ed-tela { display: none }
+  .dx-ed-ajustes { position: absolute; inset: 0; z-index: 3; border-left: 0; animation: dx-ed-entra .3s cubic-bezier(.32, .72, 0, 1) }
+  .dx-ed-ver-loja {
+    display: inline-flex !important; position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4;
+    align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--bd-forte);
+    background: color-mix(in srgb, var(--card) 82%, transparent); color: var(--txt); font-weight: 600; font-size: 14px;
+    backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); box-shadow: 0 8px 24px rgba(0, 0, 0, .25)
+  }
+  .dx-editor.com-ajustes .dx-ed-ver-loja { display: none !important }
+  .dx-editor.vendo-loja .dx-ed-trilho, .dx-editor.vendo-loja .dx-ed-lado, .dx-editor.vendo-loja .dx-ed-ajustes { display: none }
+  /* vendo a loja: ela ocupa a tela e, embaixo, uma faixa própria com "Voltar a editar" (não cobre os botões da loja) */
+  .dx-editor.vendo-loja .dx-ed-tela { display: flex; flex-direction: column; flex: 1; padding: 0 }
+  .dx-editor.vendo-loja .dx-ed-quadro { flex: 1; min-height: 0; border-radius: 0; box-shadow: none; width: 100% }
+  .tela-registro .dx-editor.vendo-loja .dx-ed-voltar-editar {
+    display: inline-flex !important; align-self: center; align-items: center; gap: 6px; min-height: 40px; margin: 8px 0 calc(8px + env(safe-area-inset-bottom));
+    padding: 0 18px; border-radius: 999px; border: 0; background: var(--txt); color: var(--bg); font-weight: 600; font-size: 14px
+  }
+  .tela-registro form.dx-editor input:not(.cel):not([type=checkbox]):not([type=radio]):not([type=color]), .tela-registro form.dx-editor select, .tela-registro form.dx-editor textarea { font-size: 16px }
+}
+@keyframes dx-ed-entra { from { transform: translateX(24px); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) {
+  .dx-ed-quadro, .dx-ed-sanfona > button > svg { transition: none }
+  .dx-ed-ajustes, .dx-ed-ajustes-corpo, .dx-ed-sanfona-corpo { animation: none }
+}
+@media (prefers-reduced-transparency: reduce) { .dx-ed-ver-loja { background: var(--card) !important; backdrop-filter: none !important } }
