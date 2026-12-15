@@ -1345,24 +1345,30 @@ button.cat-banner-meio:active { transform: scale(.995) }
 .cat-var-escolhida { margin: 12px 0 0; font-size: 14px; color: var(--txt-2) }
 @media (min-width: 1000px) { .cat-pd-info .cat-var-nome { font-size: 21px; line-height: 1.25 } }
 /* entrega, retirada e pagamento: quadro cinza arredondado, uma linha por assunto */
-.cat-pd-receber { list-style: none; margin: 32px 0 0; padding: 4px 20px; border-radius: 18px; background: var(--poco) }
-.cat-pd-receber li { display: flex; gap: 14px; align-items: flex-start; padding: 16px 0 }
-.cat-pd-receber li + li { border-top: 1px solid var(--bd) }
-.cat-pd-receber svg { flex: none; width: 22px; height: 22px; color: var(--txt); margin-top: 1px }
-.cat-pd-receber span { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0 }
-.cat-pd-receber b { font-size: 15px; font-weight: 600 }
-.cat-pd-receber small { color: var(--txt-2); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere }
-.cat-pd-receber a { display: inline-flex; align-items: center; gap: 2px; margin-top: 2px; color: #0066cc; font-size: 14px; text-decoration: none }
-.cat-pd-receber a svg { width: 12px; height: 12px; margin: 0; color: currentColor; stroke-width: 2 }
-@media (hover: hover) { .cat-pd-receber a:hover { text-decoration: underline; text-underline-offset: 2px } }
-:root[data-tema=escuro] .cat-pd-receber a { color: #2997ff }
-@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-pd-receber a { color: #2997ff } }
 /* compartilhar: link azul discreto */
-.cat-pd-info .cat-compartilhar { margin-top: 20px; color: #0066cc; font-size: 14px; font-weight: 400; cursor: pointer }
-.cat-pd-info .cat-compartilhar svg { width: 16px; height: 16px }
-@media (hover: hover) { .cat-pd-info .cat-compartilhar:hover { color: #0066cc; text-decoration: underline; text-underline-offset: 2px } }
-:root[data-tema=escuro] .cat-pd-info .cat-compartilhar { color: #2997ff }
-@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-pd-info .cat-compartilhar { color: #2997ff } }
+.cat-pd-info .cat-compartilhar { margin-top: 14px; color: var(--txt); font-size: 14px; font-weight: 400; cursor: pointer }
+.cat-pd-info .cat-compartilhar svg { width: 16px; height: 16px; color: var(--mut) }
+@media (hover: hover) { .cat-pd-info .cat-compartilhar:hover { text-decoration: underline; text-underline-offset: 2px } }
+/* entrega, retirada e pagamento em linhas que abrem (como na iPlace) */
+.cat-pd-sanfona { margin-top: 28px; border-top: 1px solid var(--bd) }
+.cat-pd-sanfona details { border-bottom: 1px solid var(--bd) }
+.cat-pd-sanfona summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 12px 0;
+  font-size: 16px; font-weight: 600; color: var(--txt); cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent
+}
+.cat-pd-sanfona summary::-webkit-details-marker { display: none }
+.cat-pd-sanfona summary svg { flex: none; width: 16px; height: 16px; color: var(--txt); transition: transform .25s cubic-bezier(.32, .72, 0, 1) }
+.cat-pd-sanfona details[open] summary svg { transform: rotate(180deg) }
+.cat-pd-sanfona p { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: var(--txt-2); overflow-wrap: anywhere; white-space: pre-line }
+.cat-pd-sanfona details[open] > :last-child { margin-bottom: 16px }
+.cat-pd-sanfona details[open] p, .cat-pd-sanfona details[open] a { animation: cat-sanfona .3s ease }
+@keyframes cat-sanfona { from { opacity: 0; transform: translateY(-4px) } }
+.cat-pd-sanfona a { display: inline-flex; align-items: center; gap: 2px; color: #0066cc; font-size: 14px; text-decoration: none }
+.cat-pd-sanfona a svg { width: 12px; height: 12px; stroke-width: 2 }
+@media (hover: hover) { .cat-pd-sanfona a:hover { text-decoration: underline; text-underline-offset: 2px } }
+:root[data-tema=escuro] .cat-pd-sanfona a { color: #2997ff }
+@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-pd-sanfona a { color: #2997ff } }
+@media (prefers-reduced-motion: reduce) { .cat-pd-sanfona summary svg { transition: none } .cat-pd-sanfona details[open] p, .cat-pd-sanfona details[open] a { animation: none } }
 
 /* página de categoria no jeito da loja da Apple: título grande à esquerda; embaixo, a contagem e o Filtrar */
 .cat-conteudo .cat-pagina-topo { align-items: stretch; text-align: left; padding-top: 28px }

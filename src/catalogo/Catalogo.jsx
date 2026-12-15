@@ -943,20 +943,30 @@ function PaginaProduto({ p, condicao = '', troca, mudarTroca, loja, endereco, fa
             <p className="cat-descricao">{p.descricao}</p>
           </div>
         )}
-        {/* entrega e retirada no jeito da Apple: um quadro cinza com ícone, título e texto; a retirada leva ao mapa */}
+        {/* entrega, retirada e pagamento no jeito da iPlace: linhas com o título e uma setinha; tocou, abre o texto */}
         {(loja.entrega || loja.retirada || loja.pagamento) && (
-          <ul className="cat-pd-receber">
+          <div className="cat-pd-sanfona">
             {loja.entrega && (
-              <li><IconeCaminhao /><span><b>{t('Entrega')}</b><small>{loja.entrega_info || t('Consulte o prazo e o valor pelo WhatsApp.')}</small></span></li>
+              <details>
+                <summary>{t('Entrega')}<IconeSetaBaixo /></summary>
+                <p>{loja.entrega_info || t('Consulte o prazo e o valor pelo WhatsApp.')}</p>
+              </details>
             )}
             {loja.retirada && (
-              <li><IconeCaixa /><span><b>{t('Retirada')}</b>
-                <small>{loja.endereco_loja ? t('Grátis em {endereco}', { endereco: loja.endereco_loja }) : t('Grátis, na loja.')}</small>
+              <details>
+                <summary>{t('Retirada')}<IconeSetaBaixo /></summary>
+                <p>{loja.endereco_loja ? t('Grátis em {endereco}', { endereco: loja.endereco_loja }) : t('Grátis, na loja.')}</p>
+                {loja.horario && <p>{loja.horario}</p>}
                 {loja.endereco_loja && <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(enderecoNoMapa(loja.endereco_loja, loja.whatsapp))}`} target="_blank" rel="noopener noreferrer">{t('Como chegar')} <IconeSeta /></a>}
-              </span></li>
+              </details>
             )}
-            {loja.pagamento && <li><IconeCartao /><span><b>{t('Pagamento')}</b><small>{loja.pagamento}</small></span></li>}
-          </ul>
+            {loja.pagamento && (
+              <details>
+                <summary>{t('Pagamento')}<IconeSetaBaixo /></summary>
+                <p>{loja.pagamento}</p>
+              </details>
+            )}
+          </div>
         )}
         <button className="cat-compartilhar" onClick={compartilhar}><IconeCompartilhar /> {copiado ? t('Link copiado!') : t('Compartilhar')}</button>
       </div>
