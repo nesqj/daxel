@@ -1255,3 +1255,15 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 :root[data-tema=escuro] .cat-retirada a { color: #2997ff }
 @media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-retirada a { color: #2997ff } }
 .cat-retirada-nota { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--bd); font-size: 12px; line-height: 1.4; color: var(--mut) }
+/* fileiras: toda foto numa caixa de tamanho fixo, para nomes, preços e botões ficarem na mesma linha (como a Apple) */
+.cat-pcard-foto { position: relative; flex: none }
+.cat-pcard-foto img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain }
+.cat-pcard-abrir { justify-content: flex-start }
+.cat-pcard .cat-cores { min-height: 11px }
+.cat-novo-foto { position: relative }
+.cat-novo-foto img { position: absolute; inset: 18px 22px 24px; width: calc(100% - 44px); height: calc(100% - 42px); object-fit: contain }
+/* cartão grande: o nome é o destaque; o preço vem menor e mais leve */
+.cat-novo .cat-preco { margin-top: 4px; font-size: 15px; font-weight: 400; color: var(--txt) }
+.cat-novo .cat-preco b { font-size: 15px; font-weight: 400 }
+.cat-novo .cat-preco small { font-size: 13px }
+.cat-pcard .cat-novo-tag { min-height: 16px; line-height: 16px }

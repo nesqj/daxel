@@ -493,13 +493,13 @@ function CartaoPrateleira({ p, podeComprar, onAbrir }) {
     <article className="cat-pcard">
       <button className="cat-pcard-abrir" onClick={onAbrir}>
         <span className="cat-pcard-foto">{p.fotos[0] ? <img src={miniatura(p.fotos[0])} alt="" loading="lazy" decoding="async" /> : <IconeSemFoto />}</span>
-        {off > 0 ? <span className="cat-novo-tag oferta">{t('{n}% off', { n: off })}</span> : p.destaque ? <span className="cat-novo-tag">{t('Destaque')}</span> : null}
-        {cores.length > 0 && (
+        {off > 0 ? <span className="cat-novo-tag oferta">{t('{n}% off', { n: off })}</span> : p.destaque ? <span className="cat-novo-tag">{t('Destaque')}</span> : <span className="cat-novo-tag" aria-hidden="true" />}
+        {cores.length > 0 ? (
           <span className="cat-cores" role="img" aria-label={t('Cores: {cores}', { cores: cores.map((c) => c.nome).join(', ') })}>
             {cores.slice(0, 6).map((c) => <i key={c.nome} style={{ background: c.cor }} title={c.nome} />)}
             {cores.length > 6 && <small>+{cores.length - 6}</small>}
           </span>
-        )}
+        ) : <span className="cat-cores" aria-hidden="true" />}
         <span className="cat-pcard-nome">{p.nome}</span>
         <PrecoCartao p={p} />
       </button>
