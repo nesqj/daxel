@@ -83,9 +83,6 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .dx-form-folha .dx-salvar { margin-top: 14px; min-height: 50px; font-size: 15px; font-weight: 600 }
 .dx-form-folha .dv-rodape { margin-top: 8px }
 
-.dx-logo-grande { width: 96px; height: 96px; border-radius: 24px; display: grid; place-items: center; overflow: hidden; font-size: 36px; border: 1px solid var(--bd) }
-.dx-logo-grande img { width: 100%; height: 100%; object-fit: cover; background: #fff }
-
 .dx-pf-botoes { display: flex; gap: 8px; flex-wrap: wrap }
 .dx-pf-botoes button { flex: 1 1 140px; display: inline-flex; align-items: center; justify-content: center; gap: 6px }
 .dx-pf-campo { display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 500 }
@@ -366,7 +363,6 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .dx-ajuste input:checked + .trilho::after { left: 20px !important }
 @media (prefers-reduced-motion: reduce) { .pf-grupo label.chave.dx-ajuste:active { transform: none } }
 
-
 @media (min-width: 0px) { .pc-baixo.dx-pc-baixo { grid-template-columns: minmax(0, 1fr) } }
 
 /* logo em "Aparência do catálogo": caixa baixa, com a logo inteira (sem cortar) */
@@ -470,12 +466,7 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 
 /* topo: logo pequena com o lápis, nome e o link com o botão de copiar */
 .dx-loja-cabeca { display: flex; align-items: center; gap: 14px; margin-bottom: 2px }
-.tela-registro .dx-loja-logo { margin: 0; border-radius: 18px; flex: none; min-height: 0 }
-.dx-loja-logo .dx-logo-grande { width: 64px; height: 64px; border-radius: 18px; font-size: 26px }
-.dx-loja-logo .mc-lapis { width: 26px; height: 26px; right: -6px; bottom: -4px }
-.dx-loja-logo .mc-lapis svg { width: 14px; height: 14px }
-.dx-loja-logo:active .dx-logo-grande { transform: scale(.96) }
-.dx-loja-logo .dx-logo-grande { transition: transform .12s ease-out }
+
 .dx-loja-ident { display: flex; flex-direction: column; gap: 1px; min-width: 0 }
 .dx-loja-ident > b { font-size: 19px; font-weight: 700; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .dx-loja-link { display: flex; align-items: center; gap: 2px; min-width: 0; font-size: 13px }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { IDIOMAS, t } from '../i18n.js'
-import { COR_AUTOMATICA, CORES_SUGERIDAS, LIMITES_INFO, corAutomatica, MAX_BANNERS, bannersDe, aparencia, informacoes, corValida, enderecoValido, limparEndereco, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
+import { COR_AUTOMATICA, CORES_SUGERIDAS, LIMITES_INFO, corAutomatica, MAX_BANNERS, bannersDe, aparencia, informacoes, corValida, enderecoValido, limparEndereco, mostrarWhatsapp } from '../dominio/catalogo.js'
 import { salvarLoja } from '../casos-de-uso/catalogo.js'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { linkDoCatalogo } from '../marca.js'
@@ -153,9 +153,6 @@ export default function Loja({ dados, executar, aoSalvar }) {
   }
 
   const auto = corAutomatica(form.cor)
-  // na logo do topo, a cor automática aparece como a cor do texto do painel
-  const corNaTela = auto ? 'var(--txt)' : form.cor
-  const corLetra = auto ? 'var(--bg)' : corValida(form.cor) ? textoSobre(form.cor) : '#fff'
   const corPropria = corValida(form.cor) && !auto && !CORES_SUGERIDAS.includes(form.cor.toLowerCase())
   const indice = ABAS.findIndex((a) => a.id === aba)
 
@@ -171,14 +168,8 @@ export default function Loja({ dados, executar, aoSalvar }) {
       <h2>{t('Minha loja')}</h2>
       <form className="dx-loja-grade" onSubmit={salvar} noValidate>
         <div className="dx-loja-campos">
-          {/* topo: logo (toque para trocar), nome e o link do catálogo com o botão de copiar */}
+          {/* topo: nome e o link do catálogo com o botão de copiar (a logo fica na aba Identidade) */}
           <div className="dx-loja-cabeca">
-            <button type="button" className="mc-foto dx-loja-logo" onClick={() => refArquivo.current?.click()} aria-label={logoNaTela ? t('Trocar logo') : t('Escolher logo')}>
-              <span className="dx-logo-grande" style={{ background: corNaTela, color: corLetra }}>
-                {logoNaTela ? <img src={logoNaTela} alt="" /> : <b>{(form.nome || '?').trim()[0]?.toUpperCase()}</b>}
-              </span>
-              <span className="mc-lapis"><IconeLapis /></span>
-            </button>
             <input ref={refArquivo} type="file" accept="image/*" hidden onChange={escolherLogo} />
             <div className="dx-loja-ident">
               <b>{form.nome.trim() || t('Sua loja')}</b>
