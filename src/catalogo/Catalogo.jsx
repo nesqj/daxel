@@ -339,7 +339,8 @@ function Vitrine({ cat, endereco }) {
       {paginaAssistencia && !busca.trim() ? <Assistencia loja={loja} endereco={endereco} onWhats={() => contar(endereco, 'whats')} />
         : paginaLojas && !busca.trim() ? <PaginaLojas loja={loja} endereco={endereco} /> : (
       <main className="cat-conteudo">
-        {capas.length > 0 && (
+        {/* faixa de categorias com ícones: só na página inicial (dentro de uma categoria, o menu do topo já leva às outras) */}
+        {capas.length > 0 && inicio && (
           <nav className="cat-atalhos" aria-label={t('Categorias')}>
             {capas.map((c) => (
               <button key={c.id} className={'cat-atalho' + (comIcones ? ' desenho' : '') + (catEscolhida?.id === c.id && !busca.trim() ? ' on' : '')} aria-current={catEscolhida?.id === c.id && !busca.trim() ? 'page' : undefined}
