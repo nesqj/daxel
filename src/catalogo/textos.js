@@ -93,7 +93,7 @@ const EN = {
   'Menu': 'Menu',
   'Todos os produtos': 'All products',
   'Voltar': 'Back',
-  'Fale conosco': 'Contact us',
+  'Fale com a loja': 'Contact the store',
   'Ordenar por': 'Sort by',
   'Menor preço': 'Price, low to high',
   'Maior preço': 'Price, high to low',

@@ -607,20 +607,15 @@ function Menu({ loja, endereco, categorias, atual, onEscolher, onInfo, onFechar 
               {categorias.map((c) => <li key={c.id}><button className={atual === c.id ? 'on' : ''} onClick={() => onEscolher(c.id)}>{c.nome}<IconeSeta /></button></li>)}
               <li><button className={atual === 'todos' ? 'on' : ''} onClick={() => onEscolher('todos')}>{t('Todos os produtos')}<IconeSeta /></button></li>
             </ul>
-            <div className="cat-menu-links">
-              {temInformacoes(loja) && <button onClick={onInfo}>{t('Informações da loja')}</button>}
-              {whats && <a {...whats}>{t('Fale conosco')}</a>}
-            </div>
-            {(whats || insta) && (
-              <div className="cat-menu-contato">
-                {whats && <a {...whats}><IconeCelular /> {mostrarWhatsapp(loja.whatsapp)}</a>}
-                {insta && <a {...insta}><IconeArroba /> {loja.instagram}</a>}
-              </div>
-            )}
-            {(whats || insta) && (
-              <div className="cat-menu-redes">
-                {whats && <a {...whats} aria-label="WhatsApp"><IconeWhats /></a>}
-                {insta && <a {...insta} aria-label="Instagram"><IconeInsta /></a>}
+            {/* parte de baixo no jeito do menu da Apple: um título pequeno e cinza e links em texto, sem ícones */}
+            {(temInformacoes(loja) || whats || insta) && (
+              <div className="cat-menu-loja">
+                <p className="cat-menu-sub">{t('Fale com a loja')}</p>
+                <ul>
+                  {temInformacoes(loja) && <li><button onClick={onInfo}>{t('Informações da loja')}</button></li>}
+                  {whats && <li><a {...whats}>WhatsApp <small>{mostrarWhatsapp(loja.whatsapp)}</small></a></li>}
+                  {insta && <li><a {...insta}>Instagram <small>@{loja.instagram}</small></a></li>}
+                </ul>
               </div>
             )}
         </div>
@@ -1002,8 +997,6 @@ const IconeLocal = () => <Svg><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 
 const IconeCaixa = () => <Svg><path d="M3 7l9-4 9 4v10l-9 4-9-4z" /><path d="M3 7l9 4 9-4M12 11v10" /></Svg>
 const IconeCaminhao = () => <Svg><path d="M2 6h11v10H2zM13 9h4.5L21 12.5V16h-8" /><circle cx="6" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></Svg>
 const IconeCartao = () => <Svg><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h4" /></Svg>
-const IconeCelular = () => <Svg size={18}><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M11 18h2" /></Svg>
-const IconeArroba = () => <Svg size={18}><circle cx="12" cy="12" r="3.5" /><path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.3 6.7" /></Svg>
 const IconeSetaBaixo = () => <Svg size={14}><path d="M6 9l6 6 6-6" /></Svg>
 const IconeSeta = () => <Svg size={14}><path d="M9 6l6 6-6 6" /></Svg>
 const IconeX = () => <Svg><path d="M6 6l12 12M18 6L6 18" /></Svg>
@@ -1011,7 +1004,6 @@ const IconeFiltro = () => <Svg size={18}><path d="M4 7h10M18 7h2M4 17h4M12 17h8"
 const IconeSacola = () => <Svg><path d="M5.5 8.5h13v10.2a2.3 2.3 0 0 1-2.3 2.3H7.8a2.3 2.3 0 0 1-2.3-2.3z" /><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" /></Svg>
 const IconeLixo = () => <Svg size={16}><path d="M4 7h16" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></Svg>
 const IconeSemFoto = () => <Svg size={28}><rect x="3" y="5" width="18" height="15" rx="2" /><circle cx="9" cy="10.5" r="1.8" /><path d="M21 16l-5-5-8 9" /></Svg>
-const IconeInsta = () => <Svg><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r=".6" fill="currentColor" /></Svg>
 const IconeLupa = () => <Svg><circle cx="10.8" cy="10.8" r="6.3" /><path d="M19.5 19.5l-4.2-4.2" /></Svg>
 const IconeMenu = () => <Svg size={22}><path d="M4 7h16M4 12h16M4 17h16" /></Svg>
 const IconeSacolaMais = () => <Svg size={19}><path d="M5.5 8.5h13v10.2a2.3 2.3 0 0 1-2.3 2.3H7.8a2.3 2.3 0 0 1-2.3-2.3z" /><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" /><path d="M12 12v5M9.5 14.5h5" /></Svg>
