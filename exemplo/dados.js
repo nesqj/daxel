@@ -1,6 +1,6 @@
 // Modo de exemplo: o catálogo público lê a loja guardada no navegador (mesmo formato da função catalogo_publico)
 import { esperar, fotoDoArmazem, gravar, ler } from './armazem.js'
-import { informacoes } from '../src/dominio/catalogo.js'
+import { condicoesPreco, informacoes } from '../src/dominio/catalogo.js'
 import { bloqueada, completarCobranca } from './cobranca.js'
 
 export const configurado = true
@@ -14,7 +14,7 @@ export async function buscarCatalogo(endereco) {
   const produtos = d.produtos.filter((p) => p.loja_id === o.id)
   return {
     loja: { nome: o.nome, slug: o.slug, descricao: o.descricao, cor: o.cor, whatsapp: o.whatsapp, instagram: o.instagram, idioma: o.idioma, logo: o.logo, banners: o.banners || (o.banner ? [o.banner] : []),
-      tema: o.tema || 'auto', formato_foto: o.formato_foto || 'quadrada', vitrine: o.vitrine || 'grade', ...informacoes(o) },
+      tema: o.tema || 'auto', formato_foto: o.formato_foto || 'quadrada', vitrine: o.vitrine || 'grade', ...informacoes(o), ...condicoesPreco(o) },
     categorias: d.categorias.filter((c) => c.loja_id === o.id && produtos.some((p) => p.categoria_id === c.id))
       .sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome)).map((c) => ({ id: c.id, nome: c.nome })),
     produtos: produtos.sort((a, b) => (a.ordem || 0) - (b.ordem || 0) || a.nome.localeCompare(b.nome)).map((p) => ({

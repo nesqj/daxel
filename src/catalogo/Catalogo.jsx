@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { buscarCatalogo, configurado, registrar, urlFoto } from './dados.js'
 import { definirIdioma, idioma, t } from './textos.js'
 import { useFolhaMovel } from '../componentes/useFolhaMovel.js'
-import { aparencia, bannersDe, corAutomatica, corValida, desconto, escolhaValida, linkMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
+import { aparencia, bannersDe, condicoesPreco, precoNoPix, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
 
 const chaveCache = (e) => 'daxel-cat-' + e
 const chaveSacola = (e) => 'daxel-sacola-' + e
@@ -35,7 +35,7 @@ export default function Catalogo({ endereco }) {
   }
   useEffect(() => { carregar() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (cat) definirIdioma(cat.loja.idioma)
+  if (cat) { definirIdioma(cat.loja.idioma); COND = condicoesPreco(cat.loja) }
   if (!cat && estado === 'carregando') return <div id="carregando" />
   if (!cat && estado === 'naoExiste') return <Aviso titulo={t('Catálogo não encontrado')} texto={t('Confira se o link está certo ou fale com a loja.')} />
   if (!cat) return <Aviso titulo={t('Não foi possível abrir o catálogo')} texto={t('Confira a internet e tente de novo.')} botao={t('Tentar de novo')} aoTocar={() => { setEstado('carregando'); carregar() }} />
@@ -57,12 +57,26 @@ function Aviso({ titulo, texto, botao, aoTocar }) {
 const POR_GRUPO = 4
 const valor = (c) => moeda(c, idioma())
 const preco = (p) => (p.preco == null ? t('Consulte') : valor(p.preco))
+let COND = { pix_desconto: 0, parcelas: 1 } // desconto no Pix e parcelas da loja aberta
+// "ou 12x de R$ 84,00" (sobre o preço cheio); vazio se a loja não parcela
+const textoParcelas = (centavos) => (COND.parcelas > 1 && centavos > 0 ? t('ou {n}x de {valor}', { n: COND.parcelas, valor: valor(valorDaParcela(centavos, COND.parcelas)) }) : '')
 // no cartão: se alguma opção muda o preço, mostra o menor ("A partir de R$ 50,00");
 // em promoção, o preço normal aparece riscado ao lado
+// com desconto no Pix: "R$ 95,00 no Pix" em destaque; com parcelas: "ou 12x de R$ 8,34" embaixo
 function PrecoCartao({ p }) {
   if (p.preco == null) return <span className="cat-preco consulte">{t('Consulte')}</span>
-  if (temExtras(p)) return <span className="cat-preco"><small>{t('A partir de')}</small> {valor(precoMinimo(p))}</span>
-  return <span className="cat-preco">{preco(p)}{p.preco_antigo ? <s className="cat-antigo">{valor(p.preco_antigo)}</s> : null}</span>
+  const base = temExtras(p) ? precoMinimo(p) : p.preco
+  const pix = COND.pix_desconto > 0
+  const parcelas = textoParcelas(base)
+  return (
+    <span className="cat-preco">
+      {temExtras(p) && <small>{t('A partir de')}</small>}
+      <b>{valor(pix ? precoNoPix(base, COND.pix_desconto) : base)}</b>
+      {pix && <small>{t('no Pix')}</small>}
+      {!temExtras(p) && p.preco_antigo ? <s className="cat-antigo">{valor(p.preco_antigo)}</s> : null}
+      {parcelas && <small className="cat-parcelas">{parcelas}</small>}
+    </span>
+  )
 }
 
 // estatísticas da loja: conta visita, produto visto, pedido e toque no WhatsApp (só números, nada sobre a pessoa).
@@ -94,7 +108,6 @@ function Logo({ loja, classe = '' }) {
 function Vitrine({ cat, endereco }) {
   const { loja, categorias, produtos } = cat
   const [busca, setBusca] = useState('')
-  const [buscando, setBuscando] = useState(false) // celular: a busca abre no lugar da marca, na barra de cima
   const [categoria, setCategoria] = useState(() => new URLSearchParams(window.location.search).get('c'))
   const [aberto, setAberto] = useState(() => new URLSearchParams(window.location.search).get('p'))
   const [sacolaAberta, setSacolaAberta] = useState(false)
@@ -162,8 +175,15 @@ function Vitrine({ cat, endereco }) {
     window.addEventListener('popstate', voltar)
     return () => window.removeEventListener('popstate', voltar)
   }, [])
-  function abrirBusca() { setBuscando(true); requestAnimationFrame(() => campoBusca.current?.focus()) }
-  function fecharBusca() { setBusca(''); setBuscando(false) }
+  function abrirBusca() {
+    const c = campoBusca.current
+    if (!c) return
+    c.focus({ preventScroll: true })
+    window.scrollTo({ top: Math.max(0, c.getBoundingClientRect().top + window.scrollY - 90), behavior: semMovimento() ? 'auto' : 'smooth' })
+  }
+  function fecharBusca() { setBusca('') }
+  // ordenar (botão Filtrar): na página inicial, abre a lista com todos os produtos já na ordem escolhida
+  function mudarOrdem(o) { setOrdem(o); if (inicio) escolherCategoria('todos') }
 
   const porId = useMemo(() => new Map(produtos.map((p) => [p.id, p])), [produtos])
   // produto aberto (pelo toque ou por link): conta uma vez por visita
@@ -254,7 +274,7 @@ function Vitrine({ cat, endereco }) {
                 : <span>{loja.nome}</span>}
             </button>
             <div className="cat-cab-acoes">
-              <button className={'cat-icone' + (buscando ? ' on' : '')} onClick={() => (buscando ? fecharBusca() : abrirBusca())} aria-label={t('Buscar produtos...')} aria-expanded={buscando}><IconeLupa /></button>
+              <button className="cat-icone" onClick={abrirBusca} aria-label={t('Buscar produtos...')}><IconeLupa /></button>
               <button className="cat-icone cat-icone-sacola" onClick={() => setSacolaAberta(true)} aria-label={t('Sua sacolinha') + (qtdNaSacola ? ` (${qtdNaSacola})` : '')}>
                 <IconeSacola />{qtdNaSacola > 0 && <span key={qtdNaSacola} className="cat-qtd">{qtdNaSacola}</span>}
               </button>
@@ -278,19 +298,6 @@ function Vitrine({ cat, endereco }) {
             <div className="cat-mega-fim"><button className="cat-botao pequeno sec" onClick={() => { fecharMega(); escolherCategoria('todos') }}>{t('Ver todos os produtos')}</button></div>
           </div>
         )}
-        {/* busca: abre numa faixa logo abaixo do cabeçalho */}
-        {buscando && (
-          <div className="cat-busca">
-            <div className="cat-busca-in">
-              <label className="cat-procura">
-                <IconeLupa />
-                <input ref={campoBusca} type="search" placeholder={t('Buscar produtos...')} value={busca} onChange={(e) => setBusca(e.target.value)} aria-label={t('Buscar produtos...')}
-                  onKeyDown={(e) => { if (e.key === 'Escape') fecharBusca() }} />
-              </label>
-              <button className="cat-cancelar" onClick={fecharBusca}>{t('Cancelar')}</button>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* página inicial: banner (foto de capa escolhida pela loja) e o que a loja oferece */}
@@ -302,6 +309,39 @@ function Vitrine({ cat, endereco }) {
       )}
 
       <main className="cat-conteudo">
+        {capas.length > 1 && (
+          <nav className="cat-atalhos" aria-label={t('Categorias')}>
+            {capas.map((c) => (
+              <button key={c.id} className={'cat-atalho' + (catEscolhida?.id === c.id && !busca.trim() ? ' on' : '')} aria-current={catEscolhida?.id === c.id && !busca.trim() ? 'page' : undefined}
+                onClick={() => { fecharBusca(); escolherCategoria(catEscolhida?.id === c.id ? null : c.id) }}>
+                <span className="cat-atalho-foto">{c.foto ? <img src={miniatura(c.foto)} alt="" loading="lazy" decoding="async" /> : <IconeSemFoto />}</span>
+                <span className="cat-atalho-nome">{c.nome}</span>
+              </button>
+            ))}
+          </nav>
+        )}
+        {produtos.length > 0 && (
+          <div className="cat-ferramentas">
+            <label className="cat-procura">
+              <IconeLupa />
+              <input ref={campoBusca} type="search" enterKeyHint="search" placeholder={t('Buscar')} value={busca} onChange={(e) => setBusca(e.target.value)} aria-label={t('Buscar produtos...')}
+                onKeyDown={(e) => { if (e.key === 'Escape') { fecharBusca(); e.currentTarget.blur() } }} />
+              {busca && <button type="button" className="cat-procura-limpar" onClick={() => { fecharBusca(); campoBusca.current?.focus() }} aria-label={t('Limpar busca')}><IconeX /></button>}
+            </label>
+            <label className="cat-filtrar">
+              <IconeFiltro />
+              <span>{t('Filtrar')}</span>
+              <select value={inicio ? '' : ordem} onChange={(e) => mudarOrdem(e.target.value)} aria-label={t('Ordenar por')}>
+                {inicio && <option value="" disabled>{t('Ordenar por')}</option>}
+                <option value="loja">{t('Destaques')}</option>
+                <option value="menor">{t('Menor preço')}</option>
+                <option value="maior">{t('Maior preço')}</option>
+                <option value="nome">{t('Nome (A–Z)')}</option>
+              </select>
+            </label>
+          </div>
+        )}
+
         {produtos.length === 0 && <Vazio titulo={t('Este catálogo ainda não tem produtos.')} texto={t('Volte em breve para ver as novidades.')} />}
         {produtos.length > 0 && filtrados.length === 0 && (
           <Vazio titulo={t('Nenhum produto encontrado.')} texto={t('Tente outra palavra ou veja todas as categorias.')}
@@ -315,36 +355,7 @@ function Vitrine({ cat, endereco }) {
             <span className="cat-traco" aria-hidden="true" />
           </div>
         )}
-        {!inicio && filtrados.length > 0 && (
-          <div className="cat-barra-ordem">
-            <label className="cat-ordenar">
-              <span>{t('Ordenar por')}</span>
-              <select value={ordem} onChange={(e) => setOrdem(e.target.value)}>
-                <option value="loja">{t('Destaques')}</option>
-                <option value="menor">{t('Menor preço')}</option>
-                <option value="maior">{t('Maior preço')}</option>
-                <option value="nome">{t('Nome (A–Z)')}</option>
-              </select>
-              <IconeSeta />
-            </label>
-            <small>{t('{n} produto(s)', { n: filtrados.length })}</small>
-          </div>
-        )}
-
-        {/* categorias em quadros com foto (página inicial) */}
-        {agrupar && capas.length > 1 && (
-          <section className="cat-secao">
-            <div className="cat-secao-topo"><h2>{t('Categorias')}</h2><span className="cat-traco" aria-hidden="true" /></div>
-            <div className="cat-colecoes">
-              {capas.map((c) => (
-                <button key={c.id} className="cat-colecao" onClick={() => escolherCategoria(c.id)}>
-                  <span className="cat-foto">{c.foto ? <img src={miniatura(c.foto)} alt="" loading="lazy" decoding="async" /> : <IconeSemFoto />}</span>
-                  <span>{c.nome}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
+        {!inicio && filtrados.length > 0 && <p className="cat-contagem">{t('{n} produto(s)', { n: filtrados.length })}</p>}
 
         {destaques.length > 0 && (
           <section className="cat-secao cat-destaques">
@@ -420,6 +431,7 @@ function Vazio({ titulo, texto, botao, aoTocar }) {
 function Cartao({ p, naSacola, podeComprar, onAbrir, onAdicionar }) {
   const off = desconto(p.preco_antigo, p.preco)
   const comOpcoes = variacoesDe(p).length > 0
+  const cores = coresDoProduto(p)
   return (
     <article className="cat-card">
       <div className="cat-card-midia">
@@ -429,7 +441,6 @@ function Cartao({ p, naSacola, podeComprar, onAbrir, onAdicionar }) {
             {p.fotos.length > 1 && <span className="cat-mais-fotos">{p.fotos.slice(0, 4).map((f) => <i key={f} />)}</span>}
           </span>
         </button>
-        {off > 0 ? <span className="cat-selo">-{off}%</span> : p.destaque ? <span className="cat-selo neutro">{t('Destaque')}</span> : null}
         {podeComprar && (
           <button className={'cat-mais' + (naSacola ? ' tem' : '')} onClick={onAdicionar}
             aria-label={comOpcoes ? t('Escolher opções de {nome}', { nome: p.nome }) : t('Adicionar {nome} à sacolinha', { nome: p.nome })}
@@ -439,7 +450,14 @@ function Cartao({ p, naSacola, podeComprar, onAbrir, onAdicionar }) {
         )}
       </div>
       <button className="cat-card-abrir cat-card-txt" onClick={onAbrir}>
+        {off > 0 ? <span className="cat-etiqueta oferta">{t('{n}% off', { n: off })}</span> : p.destaque ? <span className="cat-etiqueta">{t('Destaque')}</span> : null}
         <span className="cat-nome">{p.nome}</span>
+        {cores.length > 0 && (
+          <span className="cat-cores" role="img" aria-label={t('Cores: {cores}', { cores: cores.map((c) => c.nome).join(', ') })}>
+            {cores.slice(0, 6).map((c) => <i key={c.nome} style={{ background: c.cor }} title={c.nome} />)}
+            {cores.length > 6 && <small>+{cores.length - 6}</small>}
+          </span>
+        )}
         {p.descricao && <span className="cat-desc">{p.descricao}</span>}
         <PrecoCartao p={p} />
       </button>
@@ -675,6 +693,12 @@ function PaginaProduto({ p, loja, endereco, fatos, categoria, relacionados, qtdN
             <span className="cat-promo"><s>{valor(precoAgora + p.preco_antigo - p.preco)}</s><span className="cat-selo solto">-{off}%</span></span>
           )}
         </div>
+        {p.preco != null && (COND.pix_desconto > 0 || COND.parcelas > 1) && (
+          <p className="cat-pd-condicoes">
+            {COND.pix_desconto > 0 && <span><b>{valor(precoNoPix(precoAgora, COND.pix_desconto))}</b> {t('no Pix ({n}% de desconto)', { n: COND.pix_desconto })}</span>}
+            {COND.parcelas > 1 && <span>{textoParcelas(precoAgora)}</span>}
+          </p>
+        )}
 
         {vs.map((g, i) => (
           <div key={g.nome} className={'cat-var' + (falta === i ? ' falta' : '')}>
@@ -767,6 +791,7 @@ function Sacola({ itens, loja, endereco, mudarQtd, esvaziar, onFechar }) {
   const mensagem = [
     t('Olá, {loja}! Quero fazer um pedido pelo catálogo:', { loja: loja.nome }), '', ...linhas, '',
     comPreco.length ? `*${t('Total')}: ${moeda(total, idioma())}*` + (semPreco ? ` ${t('+ itens sob consulta')}` : '') : '',
+    comPreco.length && COND.pix_desconto > 0 ? `${t('No Pix ({n}% de desconto)', { n: COND.pix_desconto })}: *${moeda(precoNoPix(total, COND.pix_desconto), idioma())}*` : '',
     textoReceber && `${t('Receber')}: *${textoReceber}*`,
     receber === 'entrega' ? `${t('Endereço para entrega')}: ` : '',
     `${window.location.origin}/${endereco}`,
@@ -825,6 +850,7 @@ function Sacola({ itens, loja, endereco, mudarQtd, esvaziar, onFechar }) {
             <span>{t('Total')}</span>
             <b>{moeda(total, idioma())}</b>
           </div>
+          {COND.pix_desconto > 0 && total > 0 && <small className="cat-obs cat-total-pix">{t('{valor} no Pix', { valor: moeda(precoNoPix(total, COND.pix_desconto), idioma()) })}</small>}
           {semPreco && <small className="cat-obs">{t('+ itens sob consulta')}</small>}
           <div className="cat-acoes">
             {modos.length > 0 && !receber
@@ -853,6 +879,7 @@ const IconeCelular = () => <Svg size={18}><rect x="7" y="3" width="10" height="1
 const IconeArroba = () => <Svg size={18}><circle cx="12" cy="12" r="3.5" /><path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.3 6.7" /></Svg>
 const IconeSeta = () => <Svg size={14}><path d="M9 6l6 6-6 6" /></Svg>
 const IconeX = () => <Svg><path d="M6 6l12 12M18 6L6 18" /></Svg>
+const IconeFiltro = () => <Svg size={18}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></Svg>
 const IconeSacola = () => <Svg><path d="M5 8h14l-1.2 12H6.2z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></Svg>
 const IconeLixo = () => <Svg size={16}><path d="M4 7h16" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></Svg>
 const IconeSemFoto = () => <Svg size={28}><rect x="3" y="5" width="18" height="15" rx="2" /><circle cx="9" cy="10.5" r="1.8" /><path d="M21 16l-5-5-8 9" /></Svg>

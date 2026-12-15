@@ -62,7 +62,6 @@ const EN = {
   'Fazemos entrega': 'We deliver',
   'Pagamento': 'Payment',
   'Atendimento': 'Opening hours',
-  'Cancelar': 'Cancel',
   'Categorias': 'Categories',
   'Início': 'Home',
   'Volte em breve para ver as novidades.': 'Come back soon to see what is new.',
@@ -95,6 +94,16 @@ const EN = {
   'Menor preço': 'Price, low to high',
   'Maior preço': 'Price, high to low',
   'Nome (A–Z)': 'Name (A–Z)',
+  'Buscar': 'Search',
+  'Filtrar': 'Filter',
+  'Limpar busca': 'Clear search',
+  '{n}% off': '{n}% off',
+  'Cores: {cores}': 'Colors: {cores}',
+  'no Pix': 'with Pix',
+  '{valor} no Pix': '{valor} with Pix',
+  'ou {n}x de {valor}': 'or {n}x of {valor}',
+  'no Pix ({n}% de desconto)': 'with Pix ({n}% off)',
+  'No Pix ({n}% de desconto)': 'With Pix ({n}% off)',
 }
 
 let IDIOMA = 'pt-BR'

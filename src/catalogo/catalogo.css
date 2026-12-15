@@ -64,7 +64,7 @@ h1, h2, h3 { margin: 0 }
 a { color: inherit }
 :focus-visible { outline: 2px solid var(--loja); outline-offset: 2px }
 /* largura da página: conteúdo centralizado com margem lateral */
-.cat-cab-in, .cat-busca-in, .cat-conteudo, .cat-rodape-in, .cat-rodape-fim {
+.cat-cab-in, .cat-conteudo, .cat-rodape-in, .cat-rodape-fim {
   width: 100%; max-width: calc(var(--largura) + var(--lado) * 2); margin: 0 auto; padding-left: var(--lado); padding-right: var(--lado)
 }
 /* tracinho na cor da loja embaixo dos títulos */
@@ -147,15 +147,12 @@ a { color: inherit }
 @media (hover: hover) { .cat-menu-pc button:hover::after { transform: scaleX(1) } }
 
 /* busca: faixa logo abaixo do cabeçalho */
-.cat-busca { border-top: 1px solid var(--bd); animation: cat-esmaece .18s ease }
-.cat-busca-in { display: flex; align-items: center; gap: 12px; height: 60px }
 .cat-procura { display: flex; flex: 1; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border-radius: 999px; background: var(--campo); border: 1px solid transparent; color: var(--mut); transition: border-color .15s }
 .cat-procura:focus-within { border-color: var(--bd-forte); color: var(--txt) }
 .cat-procura svg { width: 18px; height: 18px; flex: none }
 .cat-procura input { flex: 1; min-width: 0; border: none; background: none; outline: none; color: var(--txt); font: inherit; font-size: 16px; padding: 0 }
 .cat-procura input::placeholder { color: var(--placeholder) }
 .cat-procura input::-webkit-search-cancel-button { filter: grayscale(1) }
-.cat-cancelar { background: none; border: none; padding: 8px 2px; font-size: 14px; font-weight: 500; color: var(--txt) }
 
 /* banner: foto de capa da loja, de ponta a ponta, embaixo do cabeçalho */
 /* mesmo formato da foto recomendada (1800 × 800): a foto aparece inteira, sem cortar textos */
@@ -223,13 +220,6 @@ a { color: inherit }
 .cat-secao-topo h2 { font-size: 21px; font-weight: 600; letter-spacing: -.015em; line-height: 1.2 }
 .cat-ver-tudo { display: flex; justify-content: center; margin-top: 30px }
 
-/* categorias em quadros com foto */
-.cat-colecoes { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(var(--lado) * -1); padding: 0 var(--lado); scroll-padding: 0 var(--lado) }
-.cat-colecoes::-webkit-scrollbar { display: none }
-.cat-colecao { flex: 0 0 31%; min-width: 104px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0; background: none; border: none; scroll-snap-align: start; font-size: 13px; -webkit-tap-highlight-color: transparent }
-.cat-colecao > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.cat-colecao:active .cat-foto { transform: scale(.98); transition: transform .1s }
-@media (hover: hover) { .cat-colecao:hover .cat-foto img { transform: scale(1.04) } }
 
 .cat-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 12px }
 @media (min-width: 640px) { .cat-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 18px } }
@@ -572,8 +562,6 @@ a { color: inherit }
   .cat-secao { margin-top: 64px }
   .cat-secao-topo { margin-bottom: 34px }
   .cat-secao-topo h2 { font-size: 24px }
-  .cat-colecoes { justify-content: center; flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; gap: 18px }
-  .cat-colecao { flex: 0 0 calc((100% - 72px) / 5); min-width: 0; font-size: 14px }
   .cat-rodape { padding-bottom: 40px }
   .cat-rodape-in { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 40px; padding-top: 56px; padding-bottom: 48px }
   .cat-rodape-loja { grid-column: auto }
@@ -595,7 +583,7 @@ a { color: inherit }
   .cat-folha, .cat-fundo.lado .cat-folha, .cat-menu-painel { animation: cat-esmaece .2s ease !important }
   .cat-barra-sacola, .cat-qtd, .cat-mais-n, .cat-preco.grande.muda, .cat-var.falta .cat-var-ops { animation: none !important }
   .cat-foto img, .cat-menu-pc button::after, .cat-pontos button { transition: none !important }
-  .cat-card:hover .cat-foto img, .cat-colecao:hover .cat-foto img, .cat-rel:hover .cat-foto img { transform: none !important }
+  .cat-card:hover .cat-foto img, .cat-rel:hover .cat-foto img { transform: none !important }
   .cat-botao:active, .cat-icone:active, .cat-mais:active, .cat-barra-sacola:active, .cat-card-abrir:active .cat-foto, .cat-var-ops button:active, .cat-qtd-botoes button:active, .cat-fechar:active { transform: none !important }
 }
 /* menos transparência: barras e selos sólidos */
@@ -640,23 +628,9 @@ a { color: inherit }
 .cat-pagina-topo { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 34px 0 0; animation: cat-esmaece .25s ease }
 .cat-pagina-topo h2 { font-size: 30px; font-weight: 650; letter-spacing: -.025em; line-height: 1.1; overflow-wrap: anywhere; max-width: 720px }
 .cat-pagina-topo .cat-traco { margin-top: 16px }
-/* barra de ordenar e quantidade, entre linhas finas */
-.cat-barra-ordem { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 28px; padding: 6px 0; border-top: 1px solid var(--bd); border-bottom: 1px solid var(--bd) }
-.cat-barra-ordem > small { color: var(--mut); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap }
-.cat-ordenar { position: relative; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--mut); min-width: 0 }
-.cat-ordenar select {
-  appearance: none; -webkit-appearance: none; border: none; background: none; color: var(--txt); font: inherit; font-size: 13px; font-weight: 600;
-  padding: 10px 20px 10px 0; cursor: pointer; min-width: 0; text-overflow: ellipsis
-}
-.cat-ordenar select:focus-visible { outline: 2px solid var(--loja); outline-offset: 2px; border-radius: 4px }
-.cat-ordenar option { color: #131313; background: #fff }
-.cat-ordenar svg { position: absolute; right: 0; transform: rotate(90deg); pointer-events: none; color: var(--txt) }
-.cat-barra-ordem + .cat-secao { margin-top: 26px }
 @media (min-width: 700px) {
   .cat-pagina-topo { padding-top: 52px }
   .cat-pagina-topo h2 { font-size: 40px }
-  .cat-barra-ordem { margin-top: 40px }
-  .cat-barra-ordem + .cat-secao { margin-top: 34px }
 }
 @media (prefers-reduced-motion: reduce) { .cat-pagina-topo { animation: none } }
 
@@ -690,3 +664,79 @@ a { color: inherit }
 .cat-menu-voltar svg { width: 22px; height: 22px }
 .cat-menu-todos { width: 100%; margin-top: 30px; font-weight: 600; letter-spacing: .04em }
 .cat-mega-fim { max-width: calc(var(--largura) + var(--lado) * 2); margin: -14px auto 0; padding: 0 var(--lado) 30px }
+
+/* ---------- vitrine no estilo das lojas da Apple: atalhos das categorias, busca com Filtrar e cartões com foto arredondada */
+.cat-atalhos {
+  display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
+  margin: 0 calc(var(--lado) * -1); padding: 18px var(--lado) 6px; scroll-padding: 0 var(--lado)
+}
+.cat-atalhos::-webkit-scrollbar { display: none }
+.cat-atalho {
+  flex: none; width: 78px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0; background: none; border: none;
+  color: var(--mut); font: inherit; font-size: 12px; line-height: 1.25; scroll-snap-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .2s
+}
+.cat-atalho-foto {
+  width: 56px; height: 56px; border-radius: 16px; overflow: hidden; background: var(--poco); display: grid; place-items: center; color: var(--placeholder);
+  transition: transform .12s ease-out, box-shadow .2s
+}
+.cat-atalho-foto img { width: 100%; height: 100%; object-fit: cover }
+.cat-atalho-foto svg { width: 22px; height: 22px }
+.cat-atalho-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.cat-atalho.on { color: var(--txt); font-weight: 600 }
+.cat-atalho.on .cat-atalho-foto { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--txt) }
+.cat-atalho:active .cat-atalho-foto { transform: scale(.94) }
+.cat-atalho:focus-visible { outline: none }
+.cat-atalho:focus-visible .cat-atalho-foto { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--loja) }
+@media (hover: hover) { .cat-atalho:hover { color: var(--txt) } }
+
+.cat-ferramentas { display: flex; gap: 10px; margin-top: 14px }
+.cat-ferramentas .cat-procura { height: 46px; border-radius: 12px; padding: 0 6px 0 14px }
+.cat-procura-limpar { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: none; border-radius: 50%; background: none; color: var(--mut); padding: 0; cursor: pointer }
+.cat-procura-limpar svg { width: 16px; height: 16px }
+.cat-filtrar {
+  position: relative; flex: none; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px; border-radius: 12px;
+  background: var(--campo); color: var(--txt); font-size: 15px; font-weight: 500; cursor: pointer; transition: transform .12s ease-out
+}
+.cat-filtrar svg { width: 18px; height: 18px }
+.cat-filtrar select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; border: none }
+.cat-filtrar option { color: #131313; background: #fff }
+.cat-filtrar:has(select:focus-visible) { outline: 2px solid var(--loja); outline-offset: 2px }
+.cat-filtrar:active { transform: scale(.97) }
+.cat-contagem { margin: 8px 0 0; color: var(--mut); font-size: 13px; font-variant-numeric: tabular-nums }
+.cat-ferramentas + .cat-secao, .cat-ferramentas + .cat-vazio { margin-top: 30px }
+.cat-contagem + .cat-secao { margin-top: 18px }
+
+/* cartão: foto em fundo cinza claro com cantos redondos; embaixo etiqueta, nome forte, cores e preço */
+.cat-card .cat-foto { border-radius: 18px }
+.cat-card { gap: 14px }
+.cat-card-txt { gap: 5px; padding: 0 2px }
+.cat-etiqueta { font-size: 12px; font-weight: 600; color: var(--loja); line-height: 1.2 }
+.cat-etiqueta.oferta { color: var(--oferta) }
+.cat-card .cat-nome { font-size: 16px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em }
+.cat-cores { display: flex; align-items: center; gap: 6px; margin: 3px 0 2px }
+.cat-cores i { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--txt) 22%, transparent) }
+.cat-rel .cat-preco b { font-weight: inherit }
+.cat-cores small { font-size: 11px; color: var(--mut) }
+.cat-card .cat-preco { margin-top: 4px; font-size: 13px; font-weight: 400; color: var(--mut); gap: 0 6px }
+.cat-card .cat-preco b { font-size: 14.5px; font-weight: 600; color: var(--txt) }
+.cat-card .cat-preco small { font-size: 13px }
+.cat-card .cat-preco:has(.cat-antigo) b { color: var(--oferta) }
+.cat-card .cat-preco.consulte { color: var(--mut) }
+:root[data-vitrine=lista] .cat-card .cat-foto { border-radius: 14px }
+@media (hover: hover) { .cat-card-txt:hover .cat-nome { text-decoration: none } .cat-card:hover .cat-nome { color: var(--loja) } }
+@media (min-width: 960px) {
+  .cat-atalhos { justify-content: safe center; gap: 10px; padding-top: 26px }
+  .cat-atalho { width: 96px; font-size: 13px }
+  .cat-atalho-foto { width: 68px; height: 68px; border-radius: 18px }
+  .cat-ferramentas { max-width: 640px; margin: 18px auto 0 }
+  .cat-card .cat-nome { font-size: 17px }
+  .cat-card .cat-foto { border-radius: 22px }
+}
+@media (prefers-reduced-motion: reduce) { .cat-atalho-foto, .cat-filtrar { transition: none } .cat-atalho:active .cat-atalho-foto, .cat-filtrar:active { transform: none } }
+@media (prefers-contrast: more) { .cat-filtrar, .cat-ferramentas .cat-procura { box-shadow: inset 0 0 0 1px var(--bd-forte) } }
+.cat-destaques .cat-etiqueta:not(.oferta) { display: none } /* em Destaques, a etiqueta "Destaque" seria repetida */
+/* preço no Pix e parcelas */
+.cat-card .cat-parcelas, .cat-rel .cat-parcelas { flex-basis: 100%; font-size: 12.5px; color: var(--mut) }
+.cat-pd-condicoes { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 0; font-size: 14px; color: var(--mut) }
+.cat-pd-condicoes b { color: var(--txt); font-weight: 600 }
+.cat-total-pix { color: var(--txt) }

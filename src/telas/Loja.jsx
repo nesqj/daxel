@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { IDIOMAS, t } from '../i18n.js'
-import { COR_AUTOMATICA, CORES_SUGERIDAS, LIMITES_INFO, corAutomatica, MAX_BANNERS, bannersDe, aparencia, informacoes, corValida, enderecoValido, limparEndereco, mostrarWhatsapp } from '../dominio/catalogo.js'
+import { COR_AUTOMATICA, CORES_SUGERIDAS, LIMITES_INFO, corAutomatica, MAX_BANNERS, bannersDe, aparencia, informacoes, condicoesPreco, PIX_DESCONTOS, PARCELAS, precoNoPix, valorDaParcela, moeda, corValida, enderecoValido, limparEndereco, mostrarWhatsapp } from '../dominio/catalogo.js'
 import { salvarLoja } from '../casos-de-uso/catalogo.js'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { linkDoCatalogo } from '../marca.js'
@@ -21,7 +21,7 @@ const ABAS = [
 const CAMPOS_DA_ABA = {
   identidade: ['nome', 'descricao'],
   visual: ['cor', 'tema', 'formato_foto', 'vitrine', 'aviso'],
-  vendas: ['whatsapp', 'instagram', 'entrega', 'entrega_info', 'retirada', 'pagamento', 'horario', 'endereco_loja'],
+  vendas: ['whatsapp', 'instagram', 'entrega', 'entrega_info', 'retirada', 'pagamento', 'horario', 'endereco_loja', 'pix_desconto', 'parcelas'],
   link: ['slug', 'idioma'],
 }
 
@@ -32,7 +32,7 @@ export default function Loja({ dados, executar, aoSalvar }) {
   const l = dados.loja
   const inicial = () => ({
     nome: l.nome, slug: l.slug, descricao: l.descricao, cor: l.cor,
-    whatsapp: mostrarWhatsapp(l.whatsapp), instagram: l.instagram ? '@' + l.instagram : '', idioma: l.idioma, ...aparencia(l), ...informacoes(l),
+    whatsapp: mostrarWhatsapp(l.whatsapp), instagram: l.instagram ? '@' + l.instagram : '', idioma: l.idioma, ...aparencia(l), ...informacoes(l), ...condicoesPreco(l),
   })
   const [form, setForm] = useState(inicial)
   const [logo, setLogo] = useState(undefined) // undefined = não mexeu; null = tirar; File = nova
@@ -306,6 +306,30 @@ export default function Loja({ dados, executar, aoSalvar }) {
                 <label>{t('Instagram')}
                   <input placeholder="@sualoja" autoCapitalize="none" {...campo('instagram')} />
                 </label>
+              </Bloco>
+              <Bloco titulo={t('Preço no catálogo')} area="produtos">
+                <div className="dx-dois">
+                  <label>{t('Desconto no Pix')}
+                    <select value={form.pix_desconto} onChange={(e) => setForm({ ...form, pix_desconto: Number(e.target.value) })}>
+                      {(PIX_DESCONTOS.includes(form.pix_desconto) ? PIX_DESCONTOS : [...PIX_DESCONTOS, form.pix_desconto].sort((a, b) => a - b))
+                        .map((n) => <option key={n} value={n}>{n ? n + '%' : t('Sem desconto')}</option>)}
+                    </select>
+                  </label>
+                  <label>{t('Parcelas no cartão')}
+                    <select value={form.parcelas} onChange={(e) => setForm({ ...form, parcelas: Number(e.target.value) })}>
+                      {(PARCELAS.includes(form.parcelas) ? PARCELAS : [...PARCELAS, form.parcelas].sort((a, b) => a - b))
+                        .map((n) => <option key={n} value={n}>{n > 1 ? t('Até {n}x', { n }) : t('Não mostrar')}</option>)}
+                    </select>
+                  </label>
+                </div>
+                {/* exemplo com um preço de R$ 100,00, para o lojista ver o efeito */}
+                <small className="pf-dica">{form.pix_desconto || form.parcelas > 1
+                  ? t('Exemplo: um produto de {preco} aparece como {pix}', {
+                    preco: moeda(10000),
+                    pix: [form.pix_desconto ? t('{valor} no Pix', { valor: moeda(precoNoPix(10000, form.pix_desconto)) }) : moeda(10000),
+                      form.parcelas > 1 && t('ou {n}x de {valor}', { n: form.parcelas, valor: moeda(valorDaParcela(10000, form.parcelas)) })].filter(Boolean).join(' '),
+                  })
+                  : t('Mostre ao lado do preço o valor com desconto no Pix e em quantas vezes dá para parcelar.')}</small>
               </Bloco>
               <Bloco titulo={t('Entrega e pagamento')} area="fatos">
                 <label className="chave dx-ajuste">

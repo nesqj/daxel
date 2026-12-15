@@ -902,4 +902,15 @@ export default {
   'Ver prévia': 'Preview',
   'Visual': 'Look',
   'É assim que o cliente vê o catálogo.': 'This is how customers see the catalog.',
+  // painel da plataforma
+  'Preço no catálogo': 'Prices in the catalog',
+  'Desconto no Pix': 'Pix discount',
+  'Sem desconto': 'No discount',
+  'Parcelas no cartão': 'Card installments',
+  'Até {n}x': 'Up to {n}x',
+  'Não mostrar': 'Don\'t show',
+  'Exemplo: um produto de {preco} aparece como {pix}': 'Example: a {preco} product shows as {pix}',
+  '{valor} no Pix': '{valor} with Pix',
+  'ou {n}x de {valor}': 'or {n}x of {valor}',
+  'Mostre ao lado do preço o valor com desconto no Pix e em quantas vezes dá para parcelar.': 'Show, next to the price, the Pix discounted value and how many installments are available.',
 }

@@ -52,6 +52,28 @@ export function linkWhatsapp(numero, texto) {
 }
 
 // ---------- cores
+// bolinhas de cor no cartão: as opções da variação "Cor" que têm um nome de cor conhecido (ex.: "Azul", "Preto fosco")
+const NOMES_DE_COR = {
+  preto: '#1d1d1f', preta: '#1d1d1f', black: '#1d1d1f', grafite: '#3b3b3d', chumbo: '#4a4a4d', cinza: '#9a9a9f', gray: '#9a9a9f', grey: '#9a9a9f',
+  prata: '#d4d4d8', prateado: '#d4d4d8', prateada: '#d4d4d8', silver: '#d4d4d8', branco: '#f5f5f7', branca: '#f5f5f7', white: '#f5f5f7', 'off-white': '#f1ede4', creme: '#f1e6cf', gelo: '#eef1f3',
+  bege: '#d9c6a5', nude: '#e3bfa6', caramelo: '#b5763a', marrom: '#7a4b2a', cafe: '#5b3a24', dourado: '#d4b26a', dourada: '#d4b26a', gold: '#d4b26a', titanio: '#b9b4ab',
+  vermelho: '#d6312b', vermelha: '#d6312b', red: '#d6312b', vinho: '#7b1f2c', bordo: '#7b1f2c', rosa: '#f2a7bd', pink: '#f2a7bd', 'rosa-claro': '#f7c9d6', pessego: '#f6b99a',
+  laranja: '#f0782a', orange: '#f0782a', coral: '#f27c66', amarelo: '#f5cf3b', amarela: '#f5cf3b', yellow: '#f5cf3b', mostarda: '#c99a1c',
+  verde: '#3a9a5b', green: '#3a9a5b', 'verde-agua': '#8fd3c1', menta: '#a8dcc4', oliva: '#6b6f3a', 'verde-militar': '#4b5320',
+  azul: '#2f6fd6', blue: '#2f6fd6', 'azul-claro': '#a9c9ef', 'azul-marinho': '#1f2a4a', marinho: '#1f2a4a', navy: '#1f2a4a', celeste: '#a9c9ef', turquesa: '#2bb3b1',
+  roxo: '#7a4fc9', roxa: '#7a4fc9', purple: '#7a4fc9', lilas: '#c3a8e6', lavanda: '#c9b8ea', violeta: '#8b5cf6',
+}
+const semAcento = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+export function corDoNome(nome) {
+  const n = semAcento(nome || '').replace(/\s+/g, '-')
+  if (NOMES_DE_COR[n]) return NOMES_DE_COR[n]
+  const [primeira, segunda] = n.split('-') // "Azul Marinho", "Preto fosco": tenta as duas primeiras palavras, depois a primeira
+  return NOMES_DE_COR[primeira + '-' + segunda] || NOMES_DE_COR[primeira] || null
+}
+export function coresDoProduto(p) {
+  const g = (Array.isArray(p?.variacoes) ? p.variacoes : []).find((v) => v && /^(cor|cores|colou?r)$/.test(semAcento(v.nome || '')) && Array.isArray(v.opcoes))
+  return g ? g.opcoes.map((o) => ({ nome: o, cor: corDoNome(o) })).filter((c) => c.cor) : []
+}
 export const corValida = (s) => /^#[0-9a-f]{6}$/i.test(s || '')
 // cor de texto legível sobre uma cor de fundo
 export function textoSobre(hex) {
@@ -198,6 +220,14 @@ export const informacoes = (l = {}) => ({
   aviso: l.aviso || '', horario: l.horario || '', endereco_loja: l.endereco_loja || '',
   entrega: !!l.entrega, retirada: !!l.retirada, entrega_info: l.entrega_info || '', pagamento: l.pagamento || '',
 })
+// preço no Pix e parcelas no cartão: valem para a loja toda e aparecem junto do preço no catálogo
+export const PIX_DESCONTOS = [0, 3, 5, 7, 8, 10, 12, 15, 20]
+export const PARCELAS = [1, 2, 3, 4, 5, 6, 10, 12, 18, 24]
+const inteiro = (v, min, max) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : min }
+export const condicoesPreco = (l = {}) => ({ pix_desconto: inteiro(l.pix_desconto, 0, 30), parcelas: inteiro(l.parcelas, 1, 24) })
+// em centavos: preço com o desconto do Pix (arredondado) e o valor de cada parcela (arredondado para cima, para a soma não ficar abaixo do preço)
+export const precoNoPix = (centavos, pct) => Math.round(centavos * (100 - pct) / 100)
+export const valorDaParcela = (centavos, n) => Math.ceil(centavos / n)
 // tem alguma informação para mostrar no "Informações da loja" do catálogo?
 export const temInformacoes = (l = {}) => !!(l.horario || l.endereco_loja || l.entrega || l.retirada || l.pagamento)
 // link do mapa para o endereço (abre no Google Maps do cliente)

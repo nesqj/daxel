@@ -3,7 +3,7 @@
 // As telas nunca falam com o banco direto: sempre passam por aqui.
 import { t } from '../i18n.js'
 import {
-  aparencia, informacoes, LIMITES_INFO, porOrdem, MAX_FOTOS, MAX_BANNERS, bannersDe, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, limparVariacoes, corValida, enderecoValido, fotoPequena, instagramValido, lerInstagram, lerPreco, lerWhatsapp, whatsappValido,
+  aparencia, informacoes, condicoesPreco, LIMITES_INFO, porOrdem, MAX_FOTOS, MAX_BANNERS, bannersDe, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, limparVariacoes, corValida, enderecoValido, fotoPequena, instagramValido, lerInstagram, lerPreco, lerWhatsapp, whatsappValido,
 } from '../dominio/catalogo.js'
 
 const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2))
@@ -179,6 +179,7 @@ export function salvarLoja(dados, form, logo, banners) {
     if (info[k].length > LIMITES_INFO[k]) return { erro: t('Texto muito longo em "{campo}". Use até {n} letras.', { campo: t(NOMES_INFO[k]), n: LIMITES_INFO[k] }) }
   }
   if (!info.entrega) info.entrega_info = ''
+  const precos = condicoesPreco(form)
   const lojaId = dados.loja.id
   const antiga = dados.loja.logo
   const bannersAntigos = bannersDe(dados.loja)
@@ -203,7 +204,7 @@ export function salvarLoja(dados, form, logo, banners) {
         }
       }
       await R.salvarLoja(lojaId, {
-        nome, slug, descricao: form.descricao.trim(), cor: form.cor, whatsapp, instagram, idioma: form.idioma, logo: caminhoLogo, banners: caminhosBanners, ...visual, ...info,
+        nome, slug, descricao: form.descricao.trim(), cor: form.cor, whatsapp, instagram, idioma: form.idioma, logo: caminhoLogo, banners: caminhosBanners, ...visual, ...info, ...precos,
       })
       // fotos que saíram (logo trocada, banners tirados ou trocados): apaga do depósito
       const sobras = [antiga !== caminhoLogo && antiga, ...bannersAntigos.filter((c) => !caminhosBanners.includes(c))].filter(Boolean)
