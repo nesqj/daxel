@@ -521,17 +521,24 @@ function MiniSacola({ itens, novo, qtd, juntos, onAbrir, onSacola, onFechar }) {
   }, [])
   // o item que acabou de entrar; aberta pelo ícone, o último posto na sacolinha
   const item = (novo && itens.find((i) => i.id === novo.id && i.escolhas.join('|') === (novo.escolhas || []).join('|'))) || itens[itens.length - 1]
-  const titulo = item ? t('Item adicionado à sacolinha') : t('A sua sacolinha está vazia')
+  const titulo = !item ? t('A sua sacolinha está vazia') : novo ? t('Item adicionado à sacolinha') : t('Sua sacolinha')
+  // todos os itens da sacolinha: o que acabou de entrar em cima, depois os outros do mais novo ao mais antigo
+  const lista = item ? [item, ...itens.filter((i) => i !== item).reverse()] : []
   return (
     <Folha rotulo={titulo} onFechar={onFechar} classe="cat-adicionado" fecharRef={fechar}>
       <h2 className="cat-adicionado-titulo">{titulo}</h2>
-      {item && (
-        <div className="cat-adicionado-item">
-          <span className="cat-adicionado-foto">{fotosDaEscolha(item.p, item.escolhas)[0] ? <img src={miniatura(fotosDaEscolha(item.p, item.escolhas)[0])} alt="" /> : <IconeSemFoto />}</span>
-          <span className="cat-adicionado-txt">
-            <b>{item.p.nome}</b>
-            {item.escolhas.length > 0 && textoEscolhas(item.p, item.escolhas).split(' · ').map((x) => <small key={x}>{x}</small>)}
-          </span>
+      {lista.length > 0 && (
+        <div className={'cat-adicionado-lista' + (lista.length > 1 ? ' varios' : '')}>
+          {lista.map((i) => (
+            <div key={i.id + '|' + i.escolhas.join('|')} className="cat-adicionado-item">
+              <span className="cat-adicionado-foto">{fotosDaEscolha(i.p, i.escolhas)[0] ? <img src={miniatura(fotosDaEscolha(i.p, i.escolhas)[0])} alt="" /> : <IconeSemFoto />}</span>
+              <span className="cat-adicionado-txt">
+                <b>{i.p.nome}</b>
+                {i.escolhas.length > 0 && textoEscolhas(i.p, i.escolhas).split(' · ').map((x) => <small key={x}>{x}</small>)}
+                {i.qtd > 1 && <small>{t('Quantidade: {n}', { n: i.qtd })}</small>}
+              </span>
+            </div>
+          ))}
         </div>
       )}
       <div className="cat-adicionado-botoes">

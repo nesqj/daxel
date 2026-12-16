@@ -100,6 +100,7 @@ const EN = {
   '{n}% de desconto': '{n}% off',
   'Formas de pagamento da loja': 'Store payment methods',
   'sem juros': 'interest-free',
+  'Quantidade: {n}': 'Quantity: {n}',
   '{n}x de {valor} no cartão': '{n}x of {valor} by card',
   '{valor} no cartão': '{valor} by card',
   'Ou': 'Or',
