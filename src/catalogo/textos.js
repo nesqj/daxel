@@ -152,6 +152,8 @@ const EN = {
   'Copyright © {ano} {loja}. Todos os direitos reservados.': 'Copyright © {ano} {loja}. All rights reserved.',
   'Adicionado!': 'Added!',
   'Frequentemente comprados juntos': 'Frequently bought together',
+  'Item adicionado à sacolinha': 'Item added to your bag',
+  'Ir para a sacolinha ({n})': 'Go to bag ({n})',
   'Selecionado': 'Selected',
   'Selecionar': 'Select',
   'Adicionar {n} item(ns) à sacolinha': 'Add {n} item(s) to bag',

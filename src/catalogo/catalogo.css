@@ -1525,3 +1525,40 @@ button.cat-banner-meio:active { transform: scale(.995) }
   .cat-fundo.lado .cat-sacola .cat-acoes { margin-top: 18px; padding: 12px 22px }
   .cat-fundo.lado .cat-sacola-mais { padding-bottom: 22px }
 }
+
+/* ---------- "Item adicionado à sacolinha" (como o da iPlace): gaveta estreita à direita no computador,
+   folha de baixo no celular; botão de contorno, botão cheio, "Continuar comprando" e os comprados juntos */
+.cat-adicionado { padding: 26px 22px 24px }
+.cat-adicionado-titulo { display: flex; align-items: center; gap: 8px; margin: 0 44px 20px 0; font-family: var(--fonte-titulo); font-size: 21px; font-weight: 600; letter-spacing: .011em; line-height: 1.2 }
+.cat-adicionado-titulo svg { flex: none; width: 22px; height: 22px; color: var(--ok, #1d8a4a) }
+.cat-adicionado-item { display: flex; gap: 16px; align-items: flex-start; padding-bottom: 22px }
+.cat-adicionado-foto { flex: none; width: 76px; height: 76px; display: grid; place-items: center; overflow: hidden; border-radius: 14px; background: var(--poco); color: var(--placeholder) }
+.cat-adicionado-foto img { width: 100%; height: 100%; object-fit: contain; padding: 4px; mix-blend-mode: var(--mistura-foto, normal) }
+.cat-adicionado-foto.pequena { width: 52px; height: 52px; border-radius: 10px }
+.cat-adicionado-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left }
+.cat-adicionado-txt b { font-family: var(--fonte-titulo); font-size: 17px; font-weight: 600; letter-spacing: -.022em; line-height: 1.25 }
+.cat-adicionado-txt small { color: var(--mut); font-size: 14px; letter-spacing: -.016em; line-height: 1.35 }
+.cat-adicionado-preco { margin-top: 6px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums }
+.cat-adicionado-botoes { display: flex; flex-direction: column; align-items: stretch; gap: 12px }
+.cat-adicionado-botoes .cat-botao { min-height: 50px; border-radius: 999px; font-size: 17px; letter-spacing: -.022em }
+.cat-adicionado-botoes .cat-botao.sec { background: none; color: var(--loja-link); box-shadow: inset 0 0 0 1px var(--loja-link) }
+@media (hover: hover) { .cat-adicionado-botoes .cat-botao.sec:hover { background: color-mix(in srgb, var(--loja-link) 8%, transparent) } }
+.cat-adicionado-botoes .cat-sacola-continuar { align-self: center }
+.cat-adicionado-juntos { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--bd) }
+.cat-adicionado-juntos h3 { margin: 0 0 8px; font-family: var(--fonte-titulo); font-size: 19px; font-weight: 600; letter-spacing: .012em }
+.cat-adicionado-juntos button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 0; border: 0; border-top: 1px solid var(--bd); background: none; font: inherit; color: var(--txt); cursor: pointer }
+.cat-adicionado-juntos button:first-of-type { border-top: 0 }
+.cat-adicionado-juntos button b { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block }
+.cat-adicionado-juntos button > svg { flex: none; color: var(--mut) }
+@media (hover: hover) { .cat-adicionado-juntos button:hover b { text-decoration: underline; text-underline-offset: 2px } }
+:root[data-tema=escuro] .cat-adicionado-botoes .cat-botao.sec { color: var(--loja-link-escuro); box-shadow: inset 0 0 0 1px var(--loja-link-escuro) }
+@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-adicionado-botoes .cat-botao.sec { color: var(--loja-link-escuro); box-shadow: inset 0 0 0 1px var(--loja-link-escuro) } }
+@media (min-width: 768px) {
+  /* computador: janelinha presa embaixo do ícone da sacolinha, sem escurecer a página (clicar fora fecha) */
+  .cat-fundo:has(> .cat-adicionado) { align-items: flex-start; justify-content: flex-end; padding: var(--pop-topo, 72px) var(--pop-direita, 24px) 24px 24px }
+  .cat-fundo:has(> .cat-adicionado)::before { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none }
+  .cat-folha.cat-adicionado { max-width: 400px; max-height: min(560px, calc(100vh - var(--pop-topo, 72px) - 24px)); padding: 24px 26px; border-radius: 4px; border: 1px solid var(--bd-forte); box-shadow: 0 10px 30px rgba(0, 0, 0, .16); transform-origin: top right }
+  .cat-adicionado .cat-fechar { top: 14px; right: 14px }
+  .cat-adicionado-titulo { margin-right: 32px; font-size: 19px; letter-spacing: .012em }
+  .cat-adicionado-titulo svg { width: 20px; height: 20px }
+}

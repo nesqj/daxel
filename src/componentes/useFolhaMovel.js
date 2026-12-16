@@ -93,7 +93,13 @@ export function useFolhaMovel(onFechar, { lado = 'baixo', pegador } = {}) {
 
   // Esc fecha
   useEffect(() => {
-    const esc = (e) => { if (e.key === 'Escape') fechar() }
+    // com uma folha aberta por cima de outra (ex.: "Item adicionado" sobre o produto), o Esc fecha só a de cima
+    const esc = (e) => {
+      if (e.key !== 'Escape') return
+      const f = fundo.current, irmas = f?.classList[0] ? document.querySelectorAll('.' + f.classList[0]) : []
+      if (f && irmas.length > 1 && irmas[irmas.length - 1] !== f) return
+      fechar()
+    }
     window.addEventListener('keydown', esc)
     return () => window.removeEventListener('keydown', esc)
   }, [fechar])

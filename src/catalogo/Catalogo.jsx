@@ -2,7 +2,7 @@
 // categorias em abas, apresentação da loja, destaques, produtos por categoria, página do produto com relacionados,
 // sacolinha (gaveta lateral no computador) e rodapé com as informações da loja.
 // O pedido vai pelo WhatsApp da loja, com a mensagem já escrita.
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { buscarCatalogo, configurado, registrar, urlFoto as urlFotoDaLoja } from './dados.js'
 import { ligarPreviaDoEditor, PREVIA_DO_EDITOR } from './previaEditor.js'
 import { definirIdioma, idioma, t } from './textos.js'
@@ -120,6 +120,7 @@ function Vitrine({ cat, endereco }) {
   const [categoria, setCategoria] = useState(() => new URLSearchParams(window.location.search).get('c'))
   const [aberto, setAberto] = useState(() => new URLSearchParams(window.location.search).get('p'))
   const [sacolaAberta, setSacolaAberta] = useState(false)
+  const [adicionado, setAdicionado] = useState(null) // { id, escolhas }: abre o "Item adicionado à sacolinha"
   const [ordem, setOrdem] = useState('loja') // ordem dos produtos na página de categoria e na busca
   const [condicao, setCondicao] = useState('') // filtro por condição (Novo, Swap, Open Box, CPO); '' = todas
   const [filtrosAbertos, setFiltrosAbertos] = useState(false) // painel do botão Filtrar (ordem e condição)
@@ -230,7 +231,7 @@ function Vitrine({ cat, endereco }) {
   const qtdDe = (id, escolhas) => itens.find((i) => mesmo(i, id, escolhas))?.qtd || 0
   const qtdDoProduto = (id) => itens.filter((i) => i.id === id).reduce((s, i) => s + i.qtd, 0)
   // "+" do cartão: sem variação, já põe na sacolinha; com variação, abre o produto para escolher
-  const adicionarRapido = (p) => (variacoesDe(p).length ? abrirProduto(p.id) : mudarQtd(p.id, 1, []))
+  const adicionarRapido = (p) => { if (variacoesDe(p).length) abrirProduto(p.id); else { mudarQtd(p.id, 1, []); setAdicionado({ id: p.id, escolhas: [] }) } }
 
   // categoria do endereço que não existe mais (link antigo): mostra tudo
   // ?c=todos: página com todos os produtos (sem separar por categoria)
@@ -454,7 +455,7 @@ function Vitrine({ cat, endereco }) {
           troca={loja.aceita_troca && ehAparelho(produtoAberto, nomeCategoria(produtoAberto.categoria)) ? troca : undefined} mudarTroca={setTroca} loja={loja} endereco={endereco} fatos={fatos} categoria={nomeCategoria(produtoAberto.categoria)}
           relacionados={relacionadosDe(produtoAberto, produtos)} juntos={juntosDe(produtoAberto, produtos)} qtdNaSacola={(escolhas) => qtdDe(produtoAberto.id, escolhas)}
           onAdicionarJuntos={(lista) => lista.forEach((x) => mudarQtd(x.id, 1, x.escolhas))}
-          onAdicionar={(escolhas) => mudarQtd(produtoAberto.id, 1, escolhas)} onTrocar={trocarProduto} onFechar={fecharProduto}
+          onAdicionar={(escolhas) => { mudarQtd(produtoAberto.id, 1, escolhas); setAdicionado({ id: produtoAberto.id, escolhas }) }} onTrocar={trocarProduto} onFechar={fecharProduto}
           onVerSacola={() => { fecharProduto(); setSacolaAberta(true) }} />
       )}
       {menuAberto && <Menu loja={loja} endereco={endereco} categorias={categorias} atual={todos ? 'todos' : paginaAssistencia ? 'assistencia' : catEscolhida ? categoria : null}
@@ -464,8 +465,59 @@ function Vitrine({ cat, endereco }) {
           total={inicio ? produtos.length : filtrados.length}
           mudarOrdem={mudarOrdem} mudarCondicao={mudarCondicao} limpar={() => { setOrdem('loja'); setCondicao('') }} onFechar={() => setFiltrosAbertos(false)} />
       )}
-      {sacolaAberta && <Sacola itens={itens} loja={loja} endereco={endereco} troca={loja.aceita_troca ? troca : null} mudarTroca={setTroca} mudarQtd={mudarQtd} esvaziar={() => setSacola([])} onFechar={() => setSacolaAberta(false)} />}
+      {adicionado && produtos.some((x) => x.id === adicionado.id) && (
+        <ItemAdicionado p={produtos.find((x) => x.id === adicionado.id)} escolhas={adicionado.escolhas} qtd={qtdNaSacola}
+          juntos={juntosDe(produtos.find((x) => x.id === adicionado.id), produtos)}
+          onAbrir={(id) => { setAdicionado(null); if (produtoAberto) trocarProduto(id); else abrirProduto(id) }}
+          onSacola={(finalizar) => { setAdicionado(null); if (produtoAberto) fecharProduto(); setSacolaAberta(finalizar ? 'finalizar' : true) }}
+          onFechar={() => setAdicionado(null)} />
+      )}
+      {sacolaAberta && <Sacola finalizar={sacolaAberta === 'finalizar'} itens={itens} loja={loja} endereco={endereco} troca={loja.aceita_troca ? troca : null} mudarTroca={setTroca} mudarQtd={mudarQtd} esvaziar={() => setSacola([])} onFechar={() => setSacolaAberta(false)} />}
     </>
+  )
+}
+
+// "Item adicionado à sacolinha", no jeito da iPlace (no computador, uma janelinha embaixo do ícone da sacolinha): o produto com as opções escolhidas, "Ir para a sacolinha",
+// "Finalizar pedido", "Continuar comprando" e, embaixo, os produtos que costumam ir junto
+function ItemAdicionado({ p, escolhas, qtd, juntos, onAbrir, onSacola, onFechar }) {
+  const fechar = useRef(null)
+  // no computador, o painel desce logo abaixo do ícone da sacolinha do topo (como o da iPlace)
+  useLayoutEffect(() => {
+    const icone = document.querySelector('.cat-icone-sacola')?.getBoundingClientRect()
+    const fundo = document.querySelector('.cat-adicionado')?.parentElement
+    if (!icone || !fundo) return
+    fundo.style.setProperty('--pop-topo', Math.max(12, icone.bottom + 10) + 'px')
+    fundo.style.setProperty('--pop-direita', Math.max(12, window.innerWidth - icone.right - 16) + 'px')
+  }, [])
+  return (
+    <Folha rotulo={t('Item adicionado à sacolinha')} onFechar={onFechar} classe="cat-adicionado" fecharRef={fechar}>
+      <h2 className="cat-adicionado-titulo"><IconeCerto /> {t('Item adicionado à sacolinha')}</h2>
+      <div className="cat-adicionado-item">
+        <span className="cat-adicionado-foto">{p.fotos[0] ? <img src={miniatura(p.fotos[0])} alt="" /> : <IconeSemFoto />}</span>
+        <span className="cat-adicionado-txt">
+          <b>{p.nome}</b>
+          {escolhas.length > 0 && textoEscolhas(p, escolhas).split(' · ').map((x) => <small key={x}>{x}</small>)}
+          {p.preco != null && <span className="cat-adicionado-preco">{valor(precoComEscolhas(p, escolhas))}</span>}
+        </span>
+      </div>
+      <div className="cat-adicionado-botoes">
+        <button type="button" className="cat-botao sec" onClick={() => onSacola(false)}>{t('Ir para a sacolinha ({n})', { n: qtd })}</button>
+        <button type="button" className="cat-botao" onClick={() => onSacola(true)}>{t('Finalizar pedido')}</button>
+        <button type="button" className="cat-sacola-continuar" onClick={() => fechar.current?.()}>{t('Continuar comprando')}</button>
+      </div>
+      {juntos.length > 0 && (
+        <div className="cat-adicionado-juntos">
+          <h3>{t('Frequentemente comprados juntos')}</h3>
+          {juntos.map((x) => (
+            <button key={x.id} type="button" onClick={() => onAbrir(x.id)}>
+              <span className="cat-adicionado-foto pequena">{x.fotos[0] ? <img src={miniatura(x.fotos[0])} alt="" loading="lazy" /> : <IconeSemFoto />}</span>
+              <span className="cat-adicionado-txt"><b>{x.nome}</b>{x.preco != null && <small>{valor(precoMinimo(x))}</small>}</span>
+              <IconeSeta />
+            </button>
+          ))}
+        </div>
+      )}
+    </Folha>
   )
 }
 
@@ -753,7 +805,7 @@ function Folha({ rotulo, onFechar, children, classe = '', lado, fecharRef }) {
   useEffect(() => {
     document.body.classList.add('sem-rolar')
     folha.current?.focus({ preventScroll: true })
-    return () => document.body.classList.remove('sem-rolar')
+    return () => { if (!document.querySelector('.cat-fundo')) document.body.classList.remove('sem-rolar') }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div ref={fundo} className={'cat-fundo' + (lado === 'direita' ? ' lado' : '')} onClick={() => fechar()}>
@@ -1235,7 +1287,13 @@ function PaginaLojas({ loja, endereco }) {
   )
 }
 
-function Sacola({ itens, loja, endereco, troca, mudarTroca, mudarQtd, esvaziar, onFechar }) {
+function Sacola({ itens, loja, endereco, troca, mudarTroca, mudarQtd, esvaziar, onFechar, finalizar }) {
+  // veio do "Finalizar pedido": desce até a escolha de entrega e o total
+  useEffect(() => {
+    if (!finalizar) return
+    const id = setTimeout(() => document.querySelector('.cat-sacola .cat-sacola-fim')?.scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' }), 450)
+    return () => clearTimeout(id)
+  }, [finalizar])
   // como receber: com as duas opções o cliente escolhe; com uma só, ela já vale
   const modos = [loja.entrega && 'entrega', loja.retirada && 'retirada'].filter(Boolean)
   const [receber, setReceber] = useState(modos.length === 1 ? modos[0] : '')
