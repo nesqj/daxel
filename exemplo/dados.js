@@ -11,7 +11,7 @@ export async function buscarCatalogo(endereco) {
   const o = d.lojas.find((l) => l.slug === endereco && !l.suspensa)
   // loja bloqueada por falta de pagamento: catálogo fora do ar (como no banco)
   if (!o || bloqueada(completarCobranca(d), o.id)) return null
-  const produtos = d.produtos.filter((p) => p.loja_id === o.id)
+  const produtos = d.produtos.filter((p) => p.loja_id === o.id && !p.oculto)
   return {
     loja: { nome: o.nome, slug: o.slug, descricao: o.descricao, cor: o.cor, whatsapp: o.whatsapp, instagram: o.instagram, idioma: o.idioma, logo: o.logo, banners: o.banners || (o.banner ? [o.banner] : []), banners_celular: o.banners_celular || [], banners_links: o.banners_links || [], banners_lugar: o.banners_lugar || [],
       tema: o.tema || 'auto', formato_foto: o.formato_foto || 'quadrada', vitrine: o.vitrine || 'grade', ...informacoes(o), ...condicoesPreco(o), politicas: o.politicas || {} },

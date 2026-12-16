@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { idioma, t } from '../i18n.js'
 import { MAX_FOTOS, corDoNome, coresDasFotos, ehGrupoDeCor, desconto, ordenarVariacoes, fotoPequena, lerPreco, moeda, pixValido, precoNoPix, precoParaCampo } from '../dominio/catalogo.js'
 import { duplicarProduto, excluirProduto, salvarProduto } from '../casos-de-uso/catalogo.js'
@@ -18,6 +19,7 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
     emPromocao: produto?.promo_centavos != null,
     promo: precoParaCampo(produto?.promo_centavos),
     destaque: !!produto?.destaque,
+    oculto: !!produto?.oculto,
     pix: produto?.pix_desconto != null ? String(produto.pix_desconto) : '', // vazio = o da categoria
     categoria: produto?.categoria_id || '',
     descricao: produto?.descricao || '',
@@ -27,6 +29,7 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
       extras: Object.fromEntries(g.opcoes.map((o, i) => [o, g.extras?.[i] ? precoParaCampo(g.extras[i]) : ''])),
       comPreco: !!g.extras?.some((x) => x > 0),
     })),
+    capa: produto?.fotos?.[0] || '', // foto de capa (caminho ou, na foto nova, a prévia)
     fotos: (produto?.fotos || []).map((caminho) => ({ caminho, previa: urlArquivo(fotoPequena(caminho)), cor: coresDasFotos(produto?.variacoes || [])[caminho] || '' })),
   }))
   const [salvando, setSalvando] = useState(false)
@@ -51,17 +54,6 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
     setForm((f) => ({ ...f, fotos: f.fotos.filter((_, k) => k !== i) }))
   }
   // passa a foto para a esquerda (a primeira é a capa)
-  function adiantarFoto(i) {
-    setForm((f) => {
-      const l = [...f.fotos]
-      const grupo = (x) => (cores.includes(x.cor) ? x.cor : '')
-      let j = i - 1
-      while (j >= 0 && grupo(l[j]) !== grupo(l[i])) j--
-      if (j < 0) return f
-      ;[l[j], l[i]] = [l[i], l[j]]
-      return { ...f, fotos: l }
-    })
-  }
 
   async function salvar(e, fechar) {
     e.preventDefault()
@@ -69,7 +61,12 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
     // acréscimos na ordem das opções (só das variações com "preço diferente por opção" ligado)
     const variacoes = form.variacoes.map((g) => ({ ...g, extras: g.comPreco ? g.opcoes.map((o) => g.extras?.[o] ?? '') : undefined }))
     // fotos na ordem das fileiras (a capa é a primeira); cor que saiu da variação volta para "todas as cores"
-    const ok = await executar(salvarProduto(dados, produto, { ...form, variacoes, fotos: grupos.flatMap((g) => g.fotos.map(({ x }) => ({ ...x, cor: g.cor }))) }), produto ? t('Produto salvo.') : t('Produto cadastrado.'))
+    const emOrdem = grupos.flatMap((g) => g.fotos.map(({ x }) => ({ ...x, cor: g.cor })))
+    // a capa vai primeiro (a primeira foto gravada é a capa do produto)
+    const k = form.fotos[capa]
+    const ehCapa = (y) => !!k && y.caminho === k.caminho && y.previa === k.previa
+    const fotos = [...emOrdem.filter(ehCapa), ...emOrdem.filter((y) => !ehCapa(y))]
+    const ok = await executar(salvarProduto(dados, produto, { ...form, variacoes, fotos }), produto ? t('Produto salvo.') : t('Produto cadastrado.'))
     setSalvando(false)
     if (ok) fechar()
   }
@@ -96,29 +93,108 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
 
   // cores do produto (da variação "Cor"): cada foto pode ser de uma cor; no catálogo, escolher a cor mostra as fotos dela
   const cores = (form.variacoes.find((g) => ehGrupoDeCor(g))?.opcoes || []).filter(Boolean)
-  const mudarCorDaFoto = (i, cor) => setForm((f) => ({ ...f, fotos: f.fotos.map((x, k) => (k === i ? { ...x, cor } : x)) }))
   // as fotos ficam em grupos: uma fileira para cada cor e, por último, as que valem para todas as cores
   const grupoDe = (x) => (cores.includes(x.cor) ? x.cor : '')
   const grupos = [...cores, ''].map((cor) => ({ cor, fotos: form.fotos.map((x, i) => ({ x, i })).filter(({ x }) => grupoDe(x) === cor) }))
   // a capa é a primeira foto da primeira fileira que tiver fotos (a da primeira cor; sem cores com foto, a de todas)
-  const capa = grupos.find((g) => g.fotos.length)?.fotos[0]?.i
-  const fotoNaTela = ({ x, i }, k) => (
-    <div key={x.caminho || x.previa} className="dx-foto-item">
-      <img src={x.previa} alt="" />
+  const escolhida = form.fotos.findIndex((x) => (x.caminho || x.previa) === form.capa)
+  const capa = escolhida >= 0 ? escolhida : grupos.find((g) => g.fotos.length)?.fotos[0]?.i
+  // usar como capa: a foto vai para o começo (assim fica a primeira da fileira dela e a seta continua certa)
+  const usarComoCapa = (i) => setForm((f) => ({ ...f, capa: f.fotos[i].caminho || f.fotos[i].previa, fotos: [f.fotos[i], ...f.fotos.filter((_, k) => k !== i)] }))
+  // na fileira dela, a capa aparece primeiro
+  for (const g of grupos) g.fotos.sort((a, b) => Number(b.i === capa) - Number(a.i === capa))
+
+  // arrastar as fotos: muda a ordem e, soltando em outra fileira, muda a cor da foto.
+  // mouse: começa ao mexer um pouco; toque: segurar um instante (se mexer antes, é a página rolando)
+  const [arrasto, setArrasto] = useState(null) // { i, x, y, dx, dy, w, h, alvo: { cor, j, depois } }
+  function alvoEm(x, y) {
+    const grupo = document.elementFromPoint(x, y)?.closest('[data-cor]')
+    if (!grupo) return null
+    let j = null, depois = false, melhor = Infinity
+    for (const el of grupo.querySelectorAll('[data-i]')) {
+      const r = el.getBoundingClientRect()
+      const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2))
+      if (d < melhor) { melhor = d; j = Number(el.dataset.i); depois = x > r.left + r.width / 2 }
+    }
+    return { cor: grupo.dataset.cor, j, depois }
+  }
+  function soltarFoto(i, { cor, j, depois }) {
+    setForm((f) => {
+      if (j === i) return f
+      const foto = { ...f.fotos[i], cor }
+      const l = f.fotos.filter((_, k) => k !== i)
+      let pos
+      if (j == null) { // fileira sem fotos (ou fora das fotos): vai para o fim dela
+        let k = -1
+        l.forEach((x, n) => { if (grupoDe(x) === cor) k = n })
+        pos = k >= 0 ? k + 1 : l.length
+      } else pos = l.indexOf(f.fotos[j]) + (depois ? 1 : 0)
+      l.splice(pos, 0, foto)
+      // soltou antes da capa: ela vira a capa
+      const novaCapa = j === capa && !depois ? foto.caminho || foto.previa : f.capa
+      const c = l.findIndex((x) => (x.caminho || x.previa) === novaCapa)
+      if (c > 0) l.unshift(l.splice(c, 1)[0])
+      return { ...f, fotos: l, capa: novaCapa }
+    })
+  }
+  function pegarFoto(e, i) {
+    if (e.button > 0 || e.target.closest('button, label, select, input')) return
+    const r = e.currentTarget.getBoundingClientRect()
+    const ini = { x: e.clientX, y: e.clientY }
+    const toque = e.pointerType !== 'mouse'
+    let ativo = false, alvo = null
+    const comecar = (x, y) => {
+      ativo = true
+      setArrasto({ i, x, y, dx: ini.x - r.left, dy: ini.y - r.top, w: r.width, h: r.height, alvo: null })
+      navigator.vibrate?.(10)
+    }
+    const timer = toque ? setTimeout(() => comecar(ini.x, ini.y), 250) : null
+    const segurar = (ev) => { if (ativo) ev.preventDefault() } // não rolar a página enquanto arrasta
+    const mover = (ev) => {
+      if (!ativo) {
+        if (Math.hypot(ev.clientX - ini.x, ev.clientY - ini.y) < 6) return
+        if (toque) return acabar()
+        comecar(ev.clientX, ev.clientY)
+      }
+      alvo = alvoEm(ev.clientX, ev.clientY)
+      setArrasto((a) => a && { ...a, x: ev.clientX, y: ev.clientY, alvo })
+      if (ev.clientY < 80) window.scrollBy(0, -12)
+      else if (ev.clientY > window.innerHeight - 80) window.scrollBy(0, 12)
+    }
+    const soltar = () => { if (ativo && alvo) soltarFoto(i, alvo); acabar() }
+    function acabar() {
+      clearTimeout(timer)
+      window.removeEventListener('pointermove', mover)
+      window.removeEventListener('pointerup', soltar)
+      window.removeEventListener('pointercancel', acabar)
+      window.removeEventListener('touchmove', segurar)
+      if (ativo) setArrasto(null)
+    }
+    window.addEventListener('pointermove', mover)
+    window.addEventListener('pointerup', soltar)
+    window.addEventListener('pointercancel', acabar)
+    window.addEventListener('touchmove', segurar, { passive: false })
+  }
+  const alvo = arrasto?.alvo
+
+  const fotoNaTela = ({ x, i }) => (
+    <div key={x.caminho || x.previa} data-i={i} onPointerDown={(e) => pegarFoto(e, i)} onContextMenu={(e) => e.preventDefault()}
+      className={'dx-foto-item' + (arrasto?.i === i ? ' dx-arrastando' : '') + (alvo?.j === i && arrasto.i !== i ? (alvo.depois ? ' dx-solta-depois' : ' dx-solta-antes') : '')}>
+      <img src={x.previa} alt="" draggable={false} />
       {i === capa && <span className="dx-capa">{t('Capa')}</span>}
       <button type="button" className="dx-foto-x" onClick={() => tirarFoto(i)} aria-label={t('Tirar foto')}><IconeFechar /></button>
-      {k > 0 && <button type="button" className="dx-foto-mover" onClick={() => adiantarFoto(i)} aria-label={t('Mover para a esquerda')} title={t('Mover para a esquerda')}><IconeEsquerda /></button>}
-      {cores.length > 0 && (
-        <label className="dx-foto-trocar" title={t('Mudar a cor desta foto')}>
-          <span aria-hidden="true">{t('Mudar cor')}</span>
-          <select value={grupoDe(x)} onChange={(e) => mudarCorDaFoto(i, e.target.value)} aria-label={t('Cor da foto {n}', { n: k + 1 })}>
-            <option value="">{t('Todas as cores')}</option>
-            {cores.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-        </label>
+      {i !== capa && (
+        <span className="dx-foto-barra">
+          <button type="button" className="dx-foto-acao" onClick={() => usarComoCapa(i)}>{t('Usar como capa')}</button>
+        </span>
       )}
     </div>
   )
+  const fantasma = arrasto && createPortal(
+    <div className="dx-foto-fantasma" style={{ left: arrasto.x - arrasto.dx, top: arrasto.y - arrasto.dy, width: arrasto.w, height: arrasto.h }}>
+      <img src={form.fotos[arrasto.i]?.previa} alt="" />
+    </div>, document.body)
+  const soltaAqui = (cor) => (alvo && alvo.cor === cor && (alvo.j == null || alvo.j !== arrasto.i) ? ' dx-solta' : '')
   const botaoMais = (cor, vazio) => form.fotos.length < MAX_FOTOS && (
     <label className="dx-foto-add">
       <IconeFoto />
@@ -131,14 +207,14 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
   const partes = (fechar) => ({
     fotos: <>
         {cores.length === 0 ? (
-          <div className="dx-fotos">
+          <div className="dx-fotos" data-cor="">
             {grupos[0].fotos.map(fotoNaTela)}
             {botaoMais('', !form.fotos.length)}
           </div>
         ) : (
           <div className="dx-fotos-cores">
             {grupos.map((g) => (
-              <div key={g.cor || 'todas'} className="dx-fotos-grupo">
+              <div key={g.cor || 'todas'} className={'dx-fotos-grupo' + soltaAqui(g.cor)} data-cor={g.cor}>
                 <span className="dx-fotos-grupo-nome">
                   {g.cor ? <i className="dx-fotos-bolinha" style={{ background: corDoNome(g.cor) || 'var(--campo)' }} /> : null}
                   <b>{g.cor || t('Todas as cores')}</b>
@@ -152,9 +228,10 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
             ))}
           </div>
         )}
+        {fantasma}
         <small className="dv-nota">{cores.length
-          ? t('Até {n} fotos no total. Ponha as fotos de cada cor na fileira dela: no catálogo, ao escolher a cor, aparecem as fotos dela.', { n: MAX_FOTOS })
-          : t('Até {n} fotos. A primeira é a capa do produto.', { n: MAX_FOTOS })}</small>
+          ? t('Até {n} fotos no total. Arraste as fotos para mudar a ordem ou para a fileira de outra cor: no catálogo, ao escolher a cor, aparecem as fotos dela.', { n: MAX_FOTOS })
+          : t('Até {n} fotos. Arraste para mudar a ordem. A primeira é a capa do produto.', { n: MAX_FOTOS })}</small>
 
         </>,
     nome: <>
@@ -231,6 +308,15 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
         })()}
 
         </>,
+    status: <>
+        <select className="dx-status" value={form.oculto ? 'oculto' : 'ativo'} onChange={(e) => setForm({ ...form, oculto: e.target.value === 'oculto' })} aria-label={t('Status')}>
+          <option value="ativo">{t('Ativo')}</option>
+          <option value="oculto">{t('Oculto')}</option>
+        </select>
+        <small className="dv-nota">{form.oculto
+          ? t('Não aparece no catálogo. Continua aqui no painel, com fotos e preço, para mostrar de novo quando quiser.')
+          : t('Aparece no catálogo da loja.')}</small>
+        </>,
     destaque: <>
         <label className="chave">
           <input type="checkbox" checked={form.destaque} onChange={(e) => setForm({ ...form, destaque: e.target.checked })} />
@@ -249,7 +335,7 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
       <form className="dx-form dx-form-folha sp-produto" onSubmit={(e) => salvar(e, onFechar)}>
         <div className="sp-prod-cabeca">
           <button type="button" className="sp-prod-voltar" onClick={onFechar} aria-label={t('Voltar para Produtos')} title={t('Voltar para Produtos')}><IconeEsquerda /></button>
-          <h1>{produto ? (form.nome.trim() || produto.nome) : t('Adicionar produto')}</h1>
+          <h1>{produto ? (form.nome.trim() || produto.nome) : t('Adicionar produto')}{form.oculto && <span className="dx-selo-oculto">{t('Oculto')}</span>}</h1>
           <div className="sp-prod-acoes">
             {produto && <button type="button" className="sec" disabled={salvando} onClick={() => duplicar(onFechar)}>{t('Duplicar')}</button>}
             <button type="submit" disabled={salvando}>{salvando ? t('Salvando...') : t('Salvar')}</button>
@@ -263,6 +349,7 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
             <section className="sp-cartao"><h3>{t('Variações')}</h3>{p.variacoes}</section>
           </div>
           <div className="sp-prod-col">
+            <section className="sp-cartao"><h3>{t('Status')}</h3>{p.status}</section>
             <section className="sp-cartao"><h3>{t('Organização do produto')}</h3>{p.categoria}
               {produto?.sku && <label>SKU<input readOnly value={produto.sku} /></label>}
             </section>
@@ -287,6 +374,8 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
         <h2 className="notif-titulo">{produto ? (form.nome.trim() || produto.nome) : t('Novo produto')}</h2>
         <p className="notif-sub">{sub}</p>
 
+        <h3 className="dv-secao">{t('Status')}</h3>
+        {p.status}
         <h3 className="dv-secao">{t('Fotos')}</h3>
         {p.fotos}
         <h3 className="dv-secao">{t('Produto')}</h3>

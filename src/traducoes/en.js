@@ -1070,4 +1070,13 @@ export default {
   'Não parcela': 'No installments',
   '{n}% em todas as categorias': '{n}% in all categories',
   'De {a}% a {b}%, conforme a categoria': '{a}% to {b}%, by category',
+  'Usar como capa': 'Use as cover',
+  'Até {n} fotos no total. Arraste as fotos para mudar a ordem ou para a fileira de outra cor: no catálogo, ao escolher a cor, aparecem as fotos dela.': 'Up to {n} photos in total. Drag photos to reorder them or into another color\'s row: in the catalog, choosing a color shows its photos.',
+  'Até {n} fotos. Arraste para mudar a ordem. A primeira é a capa do produto.': 'Up to {n} photos. Drag to reorder. The first one is the product cover.',
+  'Status': 'Status',
+  'Ativo': 'Active',
+  'Oculto': 'Hidden',
+  'Ocultos': 'Hidden',
+  'Aparece no catálogo da loja.': 'Shown in the store catalog.',
+  'Não aparece no catálogo. Continua aqui no painel, com fotos e preço, para mostrar de novo quando quiser.': 'Not shown in the catalog. It stays here in the panel, with photos and price, so you can show it again any time.',
 }

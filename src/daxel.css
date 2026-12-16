@@ -795,11 +795,16 @@ body:has(.dx-editor) { overflow: hidden }
 .dx-fotos-grupo-nome small { color: var(--mut); font-size: 12px }
 .dx-fotos-bolinha { flex: none; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .45) }
 .dx-fotos-grupo .dx-foto-add { height: 96px }
-.dx-foto-trocar { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; justify-content: center; padding: 3px 6px; border-radius: 6px; background: #000b; color: #fff; font-size: 11px; font-weight: 600; opacity: 0; transition: opacity .15s; cursor: pointer }
-.dx-foto-item:hover .dx-foto-trocar, .dx-foto-trocar:focus-within { opacity: 1 }
-@media (hover: none) { .dx-foto-trocar { opacity: 1 } }
-.layout .dx-foto-trocar select { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; opacity: 0; cursor: pointer }
-.dx-foto-item:has(.dx-foto-trocar) .dx-capa { top: 6px; bottom: auto }
+/* pé da foto (aparece ao passar o mouse; no celular, sempre): "Capa" (usar como capa) e "Cor" (mudar a cor) */
+.dx-foto-barra { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; gap: 4px; opacity: 0; transition: opacity .15s }
+.dx-foto-item:hover .dx-foto-barra, .dx-foto-barra:focus-within { opacity: 1 }
+@media (hover: none) { .dx-foto-barra { opacity: 1 } }
+.layout .dx-foto-acao {
+  position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; height: 22px; margin: 0; padding: 0 4px;
+  border: 0; border-radius: 6px; background: #000b; color: #fff; font-size: 11px; font-weight: 600; box-shadow: none; filter: none; cursor: pointer
+}
+.layout .dx-foto-acao:hover { background: #000 }
+.dx-foto-item:has(.dx-foto-barra) .dx-capa { top: 6px; bottom: auto }
 /* cor ainda sem foto: só um botão fino "Adicionar fotos" (não ocupa o espaço de uma foto) */
 .dx-fotos-grupo .dx-fotos:not(:has(.dx-foto-item)) .dx-foto-add {
   flex: 0 0 auto; width: auto; height: 36px; display: inline-flex; flex-direction: row; align-items: center; gap: 6px; padding: 0 14px; font-size: 13px
@@ -817,3 +822,29 @@ body:has(.dx-editor) { overflow: hidden }
 .pg-quadro.aberto .pg-quadro-topo > svg { transform: rotate(-90deg) }
 .pg-quadro-corpo { display: flex; flex-direction: column; gap: 12px; margin-top: 14px }
 @media (prefers-reduced-motion: reduce) { .pg-quadro-topo > svg { transition: none } }
+
+/* arrastar as fotos: a foto vai junto com o mouse/dedo; a fileira de destino e o lugar onde ela vai entrar ficam marcados */
+.dx-fotos .dx-foto-item { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+.dx-foto-item img { pointer-events: none; border-radius: inherit }
+.dx-foto-item.dx-arrastando { opacity: .3 }
+.dx-solta-antes, .dx-solta-depois { overflow: visible }
+.dx-solta-antes::after, .dx-solta-depois::after { content: ''; position: absolute; top: 4px; bottom: 4px; width: 3px; border-radius: 3px; background: var(--marca); z-index: 2 }
+.dx-solta-antes::after { left: -7px }
+.dx-solta-depois::after { right: -7px }
+.dx-fotos-grupo { border-radius: 10px; transition: background-color .15s }
+.dx-fotos-grupo.dx-solta { background: color-mix(in srgb, var(--marca) 10%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--marca) 10%, transparent) }
+.dx-foto-fantasma {
+  position: fixed; z-index: 9999; pointer-events: none; border-radius: 12px; overflow: hidden; background: #fff;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .35); transform: scale(1.06) rotate(-2deg); cursor: grabbing
+}
+.dx-foto-fantasma img { width: 100%; height: 100%; object-fit: cover; display: block }
+body:has(.dx-foto-fantasma) { cursor: grabbing; user-select: none }
+@media (prefers-reduced-motion: reduce) { .dx-foto-fantasma { transform: none } }
+
+/* produto oculto: selo cinza ao lado do nome (lista e página do produto) */
+.dx-selo-oculto {
+  display: inline-flex; align-items: center; margin-left: 8px; padding: 1px 8px; border-radius: 999px; vertical-align: middle;
+  background: var(--campo); color: var(--mut); font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap
+}
+h1 .dx-selo-oculto { font-size: 12px }
+.layout select.dx-status { width: 100% }

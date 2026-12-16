@@ -69,6 +69,7 @@ export function salvarProduto(dados, produto, form) {
         variacoes: juntarFotosDasCores(variacoes, form.fotos.map((f, i) => ({ caminho: caminhos[i], cor: f.cor || '' }))),
         promo_centavos: promo,
         destaque: !!form.destaque,
+        oculto: !!form.oculto,
         // vazio = segue o desconto da categoria
         pix_desconto: form.pix === '' || form.pix == null ? null : pixValido(form.pix),
         ...(ordem != null && { ordem }),
@@ -108,7 +109,7 @@ export function duplicarProduto(dados, produto) {
       const variacoes = juntarFotosDasCores((produto.variacoes || []).map(({ fotos: _f, ...g }) => g), novasCores)
       await R.salvarProduto(lojaId, null, {
         nome, descricao: produto.descricao, preco_centavos: produto.preco_centavos, mostrar_preco: produto.mostrar_preco,
-        promo_centavos: produto.promo_centavos ?? null, destaque: false, categoria_id: produto.categoria_id || null,
+        promo_centavos: produto.promo_centavos ?? null, destaque: false, oculto: !!produto.oculto, categoria_id: produto.categoria_id || null,
         fotos, variacoes, ordem: produto.ordem || 0, pix_desconto: produto.pix_desconto ?? null,
       })
     },

@@ -38,7 +38,7 @@ export default function Produtos({ dados, executar, irPara, novo, semTitulo }) {
     ...filtrarProdutos(produtos, { busca, categoria }),
     ...(b ? filtrarProdutos(produtos, { categoria }).filter((p) => p.categoria && norm(nomeCategoria[p.categoria]).includes(b) && !norm(p.nome).includes(b) && !norm(p.descricao).includes(b)) : []),
   ]
-    .filter((p) => situacao === 'todos' || !p.fotos.length)
+    .filter((p) => situacao === 'todos' || (situacao === 'ocultos' ? p.oculto : !p.fotos.length))
     .sort(ordem === 'az' ? (x, y) => x.nome.localeCompare(y.nome)
       : ordem === 'recentes' ? (x, y) => String(y.atualizado_em || '').localeCompare(String(x.atualizado_em || ''))
         : (x, y) => posCategoria(x) - posCategoria(y) || porOrdem(x, y))
@@ -50,6 +50,7 @@ export default function Produtos({ dados, executar, irPara, novo, semTitulo }) {
     : p.promo_centavos != null ? <span className="dx-preco-promo"><s>{moeda(p.preco_centavos, idioma())}</s>{moeda(p.promo_centavos, idioma())}</span>
       : moeda(p.preco_centavos, idioma()))
   const marcas = (p) => (p.destaque ? ' · ★ ' + t('Destaque') : '')
+  const selo = (p) => p.oculto && <span className="dx-selo-oculto">{t('Oculto')}</span>
   const nomeCat = (p) => (p.categoria ? nomeCategoria[p.categoria] : t('Sem categoria'))
   const foto = (p) => (p.fotos[0] ? <img src={urlArquivo(fotoPequena(p.fotos[0]))} alt="" loading="lazy" decoding="async" /> : <IconeFoto />)
 
@@ -81,6 +82,7 @@ export default function Produtos({ dados, executar, irPara, novo, semTitulo }) {
         <input className="busca" type="search" placeholder={t('Buscar produto, categoria ou SKU...')} value={busca} onChange={(e) => setBusca(e.target.value)} />
         <div className="an-pilulas">
           {pilula('todos', 'Todos')}
+          {(situacao === 'ocultos' || produtos.some((p) => p.oculto)) && pilula('ocultos', 'Ocultos')}
           {(situacao === 'semfoto' || produtos.some((p) => !p.fotos.length)) && pilula('semfoto', 'Sem foto')}
           <span className="pilula-sep" />
           <button className={ordem === 'catalogo' ? 'on' : ''} onClick={() => setOrdem('catalogo')}>{t('Como no catálogo')}</button>
@@ -109,7 +111,7 @@ export default function Produtos({ dados, executar, irPara, novo, semTitulo }) {
               <div className="cb-topo">
                 <span className="cb-avatar dx-cb-foto">{foto(p)}</span>
                 <span className="cb-quem">
-                  <b className="quebra-linhas">{p.nome}</b>
+                  <b className="quebra-linhas">{p.nome}{selo(p)}</b>
                   <small>{p.sku ? 'SKU ' + p.sku + ' · ' : ''}{nomeCat(p)}{p.fotos.length ? ' · ' + t('{n} foto(s)', { n: p.fotos.length }) : ' · ' + t('sem foto')}{p.variacoes?.length ? ' · ' + p.variacoes.map((g) => g.nome).join(', ') : ''}{marcas(p)}</small>
                 </span>
                 <span className="cb-valor">
@@ -133,7 +135,7 @@ export default function Produtos({ dados, executar, irPara, novo, semTitulo }) {
                   <td>
                     <span className="dx-td-produto">
                       <span className="cb-avatar dx-cb-foto">{foto(p)}</span>
-                      <span>{p.nome}<small className="sub-linha">{p.sku ? 'SKU ' + p.sku + ' · ' : ''}{p.fotos.length ? t('{n} foto(s)', { n: p.fotos.length }) : t('sem foto')}{p.variacoes?.length ? ' · ' + p.variacoes.map((g) => g.nome).join(', ') : ''}{marcas(p)}</small></span>
+                      <span>{p.nome}{selo(p)}<small className="sub-linha">{p.sku ? 'SKU ' + p.sku + ' · ' : ''}{p.fotos.length ? t('{n} foto(s)', { n: p.fotos.length }) : t('sem foto')}{p.variacoes?.length ? ' · ' + p.variacoes.map((g) => g.nome).join(', ') : ''}{marcas(p)}</small></span>
                     </span>
                   </td>
                   <td>{nomeCat(p)}</td>
