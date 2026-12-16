@@ -1591,3 +1591,20 @@ button.cat-banner-meio:active { transform: scale(.995) }
     .cat-folha { max-height: calc(100dvh - env(safe-area-inset-top) - 12px) }
   }
 }
+
+/* computador: a página do produto ocupa a tela toda (como a iPlace), com o conteúdo no meio e o X sempre à vista */
+@media (min-width: 900px) {
+  .cat-fundo:has(> .cat-detalhe) { padding: 0 }
+  .cat-folha.cat-detalhe {
+    --lado: max(0px, calc(50vw - 640px));
+    max-width: none; width: 100%; height: 100%; max-height: none; border: 0; border-radius: 0;
+    animation: cat-tela-cheia .32s cubic-bezier(.32, .72, 0, 1)
+  }
+  .cat-detalhe .cat-pd { padding-inline: var(--lado) }
+  .cat-detalhe .cat-pd-galeria { padding-top: 40px }
+  .cat-detalhe .cat-pd-info { padding-top: 56px }
+  .cat-detalhe > .cat-fechar { position: fixed; top: 20px; right: 24px; background: var(--campo) }
+  /* barra de baixo de ponta a ponta, com o preço e o botão alinhados ao conteúdo */
+  .cat-detalhe .cat-pd-barra { margin-inline: calc(-1 * var(--lado)); padding-inline: calc(var(--lado) + 24px); border-radius: 0 }
+}
+@keyframes cat-tela-cheia { from { opacity: 0; transform: translateY(24px) } }
