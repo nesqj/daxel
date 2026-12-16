@@ -1579,3 +1579,13 @@ button.cat-banner-meio:active { transform: scale(.995) }
 .cat-adicionado .cat-adicionado-juntos button { gap: 22px; padding: 16px 0; border-top: 0 }
 .cat-adicionado .cat-adicionado-foto.pequena { width: 40px; height: 40px }
 .cat-adicionado .cat-adicionado-juntos button b { font-size: 14px; font-weight: 500; margin: 0 }
+
+/* celular: as janelas que sobem de baixo (produto, sacolinha, menu, filtros...) usam a altura que de fato aparece
+   na tela (sem contar a barra do Safari) e nunca passam por baixo do relógio e da câmera do iPhone, então o X
+   do topo fica sempre à vista */
+@media (max-width: 767px) {
+  .cat-folha { max-height: calc(94vh - env(safe-area-inset-top)) }
+  @supports (height: 100dvh) {
+    .cat-folha { max-height: calc(100dvh - env(safe-area-inset-top) - 12px) }
+  }
+}
