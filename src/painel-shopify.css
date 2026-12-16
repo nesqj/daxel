@@ -168,3 +168,31 @@ form.sp-busca { position: relative; justify-self: center; width: min(560px, 100%
 /* gráficos em azul, como os da Shopify */
 .layout.modo-loja .dx-est-col i { background: var(--marca) }
 .layout.modo-loja .dx-est-col:focus-visible { box-shadow: 0 0 0 2px var(--marca) }
+
+/* ---------- página do produto (computador), no jeito da página de produto da Shopify:
+   seta de voltar + nome, Salvar ao lado; à esquerda nome/descrição, mídia, preço e variações; à direita a organização */
+@media (min-width: 768px) {
+  .layout.modo-loja:has(.sp-produto) .barra-topo { display: none }
+  .layout.modo-loja form.dx-form.sp-produto { display: block; max-width: 1000px; margin: 0 auto; padding: 20px 0 48px; background: none; border: 0; box-shadow: none; border-radius: 0 }
+  .sp-prod-cabeca { display: flex; align-items: center; gap: 8px; margin: 0 0 16px }
+  .sp-prod-cabeca h1 { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: -.01em }
+  .layout.modo-loja .sp-prod-voltar { flex: none; width: 28px; height: 28px; min-height: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--txt); box-shadow: none }
+  .layout.modo-loja .sp-prod-voltar:hover { background: var(--sp-item-hover); filter: none }
+  .sp-prod-acoes { display: flex; gap: 8px; margin-left: auto }
+  .layout.modo-loja .sp-produto .sp-prod-acoes button, .layout.modo-loja .sp-produto .sp-prod-rodape button { min-height: 32px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 600 }
+  .layout.modo-loja .sp-produto button[type=submit] { box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .18) }
+  .sp-prod-grade { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start }
+  .sp-prod-col { display: flex; flex-direction: column; gap: 16px; min-width: 0 }
+  .sp-cartao { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--card); border: 1px solid var(--bd); border-radius: 12px; box-shadow: var(--sp-sombra) }
+  .sp-cartao > h3 { margin: 0; font-size: 14px; font-weight: 650; color: var(--txt) }
+  .layout.modo-loja .sp-produto label { gap: 6px; font-size: 13px; font-weight: 500 }
+  .layout.modo-loja .sp-produto input:not([type=checkbox]):not([type=radio]):not(.dx-var-nova), .layout.modo-loja .sp-produto select, .layout.modo-loja .sp-produto textarea { min-height: 36px; padding: 6px 12px; font-size: 14px; border-radius: 8px }
+  .layout.modo-loja .sp-produto .lf-preco input:not([type=checkbox]) { min-height: 0; padding: 0 }
+  .layout.modo-loja .sp-produto textarea { min-height: 140px }
+  .layout.modo-loja .sp-produto input[readonly] { color: var(--mut) }
+  .sp-produto .dv-nota { margin-top: -4px }
+  .sp-produto .dx-fotos { margin: 0 }
+  .sp-prod-rodape { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--bd) }
+  .sp-prod-rodape > :only-child { margin-left: auto }
+  .layout.modo-loja .sp-produto .sp-excluir { background: var(--bad); border-color: var(--bad); color: #fff; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .3) }
+}

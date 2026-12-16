@@ -1040,4 +1040,9 @@ export default {
   'O da categoria ({valor})': 'Same as category ({valor})',
   'No catálogo: {valor} no Pix': 'In the catalog: {valor} with Pix',
 
+  'Voltar para Produtos': 'Back to Products',
+  'Adicionar produto': 'Add product',
+  'Duplicar': 'Duplicate',
+  'Mídia': 'Media',
+  'Organização do produto': 'Product organization',
 }

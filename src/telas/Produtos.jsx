@@ -61,6 +61,11 @@ export default function Produtos({ dados, executar, irPara, novo, semTitulo }) {
   const pilula = (id, nome) => <button className={situacao === id ? 'on' : ''} onClick={() => setSituacao(id)}>{t(nome)}</button>
   const vazio = produtos.length ? t('Nada encontrado.') : t('Nenhum produto ainda. Toque em "Novo produto".')
 
+  // computador: o produto abre como página (no jeito da Shopify), no lugar da lista
+  if (aberto && window.matchMedia('(min-width: 768px)').matches) {
+    return <EditarProduto dados={dados} produto={aberto.id ? aberto : null} executar={executar} irPara={irPara} onFechar={() => setAberto(null)} />
+  }
+
   return (
     <section className="tela-registro dx-produtos">
       {!semTitulo && <h2>{t('Produtos')}</h2>}

@@ -30,6 +30,8 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
     fotos: (produto?.fotos || []).map((caminho) => ({ caminho, previa: urlArquivo(fotoPequena(caminho)) })),
   }))
   const [salvando, setSalvando] = useState(false)
+  const [emPagina] = useState(() => window.matchMedia('(min-width: 768px)').matches)
+  useEffect(() => { if (emPagina) window.scrollTo(0, 0) }, [emPagina])
   const campo = (k) => ({ value: form[k], onChange: (e) => setForm({ ...form, [k]: e.target.value }) })
   const refNome = useRef(null)
   // produto novo: no computador já deixa o cursor no nome (no celular não, para o teclado não empurrar a folha)
@@ -84,15 +86,9 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
     ? (nomeCategoria || t('Sem categoria')) + (produto.sku ? ' · SKU ' + produto.sku : '')
     : t('Fotos, preço e descrição aparecem no seu catálogo.')
 
-  // folha de detalhes no padrão do Brixa: X redondo, nome grande, seções com título pequeno e Excluir discreto no rodapé
-  return (
-    <FolhaBase classeFolha="dv-folha" rotulo={produto ? t('Editar produto') : t('Novo produto')} onFechar={onFechar}>{(fechar) => (
-      <form className="dx-form dx-form-folha" onSubmit={(e) => salvar(e, fechar)}>
-        <div className="notif-topo"><button type="button" className="in-icone" onClick={() => fechar()} aria-label={t('Fechar')}><IconeFechar /></button></div>
-        <h2 className="notif-titulo">{produto ? (form.nome.trim() || produto.nome) : t('Novo produto')}</h2>
-        <p className="notif-sub">{sub}</p>
-
-        <h3 className="dv-secao">{t('Fotos')}</h3>
+  // pedaços do formulário: a folha (celular) e a página (computador) usam os mesmos, só arrumados de outro jeito
+  const partes = (fechar) => ({
+    fotos: <>
         <div className="dx-fotos">
           {form.fotos.map((f, i) => (
             <div key={f.caminho || f.previa} className="dx-foto-item">
@@ -112,10 +108,13 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
         </div>
         <small className="dv-nota">{t('Até {n} fotos. A primeira é a capa do produto.', { n: MAX_FOTOS })}</small>
 
-        <h3 className="dv-secao">{t('Produto')}</h3>
+        </>,
+    nome: <>
         <label>{t('Nome do produto')} *
           <input ref={refNome} required maxLength={80} placeholder={t('Ex: iPhone 15 128 GB')} {...campo('nome')} />
         </label>
+</>,
+    categoria: <>
         <label>{t('Categoria')}
           <select {...campo('categoria')}>
             <option value="">{t('Sem categoria')}</option>
@@ -125,15 +124,19 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
         {dados.categorias.length === 0 && (
           <small className="dv-nota">{t('Você ainda não tem categorias.')} <button type="button" className="link pequeno" onClick={() => { fechar(); irPara('categorias') }}>{t('Criar categorias')}</button></small>
         )}
+</>,
+    descricao: <>
         <label>{t('Descrição')}
           <textarea rows={3} maxLength={1000} placeholder={t('Tamanho, cor, tecido, armazenamento, estado...')} {...campo('descricao')} />
         </label>
 
-        <h3 className="dv-secao">{t('Variações')}</h3>
+        </>,
+    variacoes: <>
         <small className="dv-nota dx-var-dica">{t('Ex: Cor (Azul, Preto) ou Tamanho (P, M, G). O cliente escolhe antes de pôr na sacolinha, e a escolha vai no pedido.')}</small>
         <EditarVariacoes variacoes={form.variacoes} precoBase={form.mostrarPreco ? lerPreco(form.preco) : null} mudar={(variacoes) => setForm((f) => ({ ...f, variacoes }))} />
 
-        <h3 className="dv-secao">{t('Preço')}</h3>
+        </>,
+    preco: <>
         <label>{t('Preço (R$)')}
           <span className="lf-preco"><span>R$</span><input inputMode="decimal" placeholder="0,00" disabled={!form.mostrarPreco} {...campo('preco')} /></span>
         </label>
@@ -176,13 +179,75 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
           )
         })()}
 
-        <h3 className="dv-secao">{t('Destaque')}</h3>
+        </>,
+    destaque: <>
         <label className="chave">
           <input type="checkbox" checked={form.destaque} onChange={(e) => setForm({ ...form, destaque: e.target.checked })} />
           <span className="trilho" />
           <span className="chave-texto">{t('Mostrar em Destaques')}<small>{t('Aparece no topo do catálogo, antes das categorias. Bom para o carro-chefe e as novidades.')}</small></span>
         </label>
 
+</>,
+  })
+
+  // computador: página inteira no jeito da página de produto da Shopify
+  // (título com a seta de voltar e o Salvar ao lado; à esquerda o conteúdo, à direita a organização)
+  if (emPagina) {
+    const p = partes(onFechar)
+    return (
+      <form className="dx-form dx-form-folha sp-produto" onSubmit={(e) => salvar(e, onFechar)}>
+        <div className="sp-prod-cabeca">
+          <button type="button" className="sp-prod-voltar" onClick={onFechar} aria-label={t('Voltar para Produtos')} title={t('Voltar para Produtos')}><IconeEsquerda /></button>
+          <h1>{produto ? (form.nome.trim() || produto.nome) : t('Adicionar produto')}</h1>
+          <div className="sp-prod-acoes">
+            {produto && <button type="button" className="sec" disabled={salvando} onClick={() => duplicar(onFechar)}>{t('Duplicar')}</button>}
+            <button type="submit" disabled={salvando}>{salvando ? t('Salvando...') : t('Salvar')}</button>
+          </div>
+        </div>
+        <div className="sp-prod-grade">
+          <div className="sp-prod-col">
+            <section className="sp-cartao">{p.nome}{p.descricao}</section>
+            <section className="sp-cartao"><h3>{t('Mídia')}</h3>{p.fotos}</section>
+            <section className="sp-cartao"><h3>{t('Preço')}</h3>{p.preco}</section>
+            <section className="sp-cartao"><h3>{t('Variações')}</h3>{p.variacoes}</section>
+          </div>
+          <div className="sp-prod-col">
+            <section className="sp-cartao"><h3>{t('Organização do produto')}</h3>{p.categoria}
+              {produto?.sku && <label>SKU<input readOnly value={produto.sku} /></label>}
+            </section>
+            <section className="sp-cartao"><h3>{t('Destaque')}</h3>{p.destaque}</section>
+          </div>
+        </div>
+        <div className="sp-prod-rodape">
+          {produto && <button type="button" className="sp-excluir" disabled={salvando} onClick={() => excluir(onFechar)}>{t('Excluir produto')}</button>}
+          <button type="submit" disabled={salvando}>{salvando ? t('Salvando...') : t('Salvar')}</button>
+        </div>
+      </form>
+    )
+  }
+
+  // celular: folha de detalhes no padrão do Brixa: X redondo, nome grande, seções com título pequeno e Excluir discreto no rodapé
+  return (
+    <FolhaBase classeFolha="dv-folha" rotulo={produto ? t('Editar produto') : t('Novo produto')} onFechar={onFechar}>{(fechar) => {
+      const p = partes(fechar)
+      return (
+      <form className="dx-form dx-form-folha" onSubmit={(e) => salvar(e, fechar)}>
+        <div className="notif-topo"><button type="button" className="in-icone" onClick={() => fechar()} aria-label={t('Fechar')}><IconeFechar /></button></div>
+        <h2 className="notif-titulo">{produto ? (form.nome.trim() || produto.nome) : t('Novo produto')}</h2>
+        <p className="notif-sub">{sub}</p>
+
+        <h3 className="dv-secao">{t('Fotos')}</h3>
+        {p.fotos}
+        <h3 className="dv-secao">{t('Produto')}</h3>
+        {p.nome}
+        {p.categoria}
+        {p.descricao}
+        <h3 className="dv-secao">{t('Variações')}</h3>
+        {p.variacoes}
+        <h3 className="dv-secao">{t('Preço')}</h3>
+        {p.preco}
+        <h3 className="dv-secao">{t('Destaque')}</h3>
+        {p.destaque}
         <button type="submit" className="dx-salvar" disabled={salvando}>{salvando ? t('Salvando...') : produto ? t('Salvar alterações') : t('Cadastrar produto')}</button>
         {produto && (
           <div className="dv-rodape dx-rodape-produto">
@@ -191,6 +256,7 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
           </div>
         )}
       </form>
-    )}</FolhaBase>
+      )
+    }}</FolhaBase>
   )
 }
