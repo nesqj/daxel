@@ -3,7 +3,7 @@
 // (Enter ou vírgula adiciona; dá para colar "P, M, G" de uma vez).
 import { useRef } from 'react'
 import { idioma, t } from '../i18n.js'
-import { CONDICOES, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, SUGESTOES_VARIACAO, ehGrupoDeCondicao, lerPreco, moeda, norm, separarOpcoes } from '../dominio/catalogo.js'
+import { CONDICOES, ordenarVariacoes, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, SUGESTOES_VARIACAO, ehGrupoDeCondicao, lerPreco, moeda, norm, separarOpcoes } from '../dominio/catalogo.js'
 import { IconeFechar, IconeLixo } from './icones.jsx'
 
 export default function EditarVariacoes({ variacoes, mudar, precoBase: base }) {
@@ -17,9 +17,12 @@ export default function EditarVariacoes({ variacoes, mudar, precoBase: base }) {
     if (variacoes.length >= MAX_VARIACOES) return
     // "Condição" já vem com Novo, Swap, Open Box e CPO e com preço por opção (cada condição tem o seu preço)
     const condicao = ehGrupoDeCondicao({ nome: nome === t('Condição') ? 'Condição' : nome })
-    mudar([...variacoes, { nome, opcoes: condicao ? [...CONDICOES] : [], nova: '', extras: {}, comPreco: condicao }])
+    // entra no lugar certo da ordem da Apple (Cor, Armazenamento, Condição, as outras)
+    const nova = { nome, opcoes: condicao ? [...CONDICOES] : [], nova: '', extras: {}, comPreco: condicao }
+    const lista = nome ? ordenarVariacoes([...variacoes, nova]) : [...variacoes, nova]
+    mudar(lista)
     // já deixa o cursor onde faz sentido: no nome (se veio vazio) ou nas opções
-    setTimeout(() => refs.current[variacoes.length]?.[nome ? 'opcao' : 'nome']?.focus(), 30)
+    setTimeout(() => refs.current[lista.indexOf(nova)]?.[nome ? 'opcao' : 'nome']?.focus(), 30)
   }
   // põe as opções digitadas (sem repetir); devolve o que sobrou no campo
   function adicionar(i, texto) {

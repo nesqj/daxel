@@ -222,11 +222,20 @@ export function limparVariacoes(lista = []) {
     variacoes.push(extras.some(Boolean) ? { nome, opcoes, extras } : { nome, opcoes })
   }
   if (variacoes.length > MAX_VARIACOES) return { erro: 'muitas' }
-  return { variacoes }
+  return { variacoes: ordenarVariacoes(variacoes) }
 }
 
 // variações que vieram do banco/catálogo: só o que tem o formato certo
-export const variacoesDe = (p) => (Array.isArray(p?.variacoes) ? p.variacoes.filter((g) => g && typeof g.nome === 'string' && Array.isArray(g.opcoes) && g.opcoes.length) : [])
+// ordem das variações no jeito da Apple: Cor, depois Armazenamento, depois Condição; as outras vêm depois, na ordem em que foram criadas
+const posicaoVariacao = (nome) => {
+  const n = norm(nome)
+  if (/^(cor|cores|color|colour)$/.test(n)) return 0
+  if (/^(armazenamento|capacidade|memoria|storage|capacity)$/.test(n)) return 1
+  if (ehGrupoDeCondicao({ nome })) return 2
+  return 3
+}
+export const ordenarVariacoes = (lista) => lista.map((g, i) => [g, i]).sort((a, b) => posicaoVariacao(a[0].nome) - posicaoVariacao(b[0].nome) || a[1] - b[1]).map(([g]) => g)
+export const variacoesDe = (p) => (Array.isArray(p?.variacoes) ? ordenarVariacoes(p.variacoes.filter((g) => g && typeof g.nome === 'string' && Array.isArray(g.opcoes) && g.opcoes.length)) : [])
 
 // a escolha do cliente ainda vale? (a loja pode ter mudado as opções depois que ele pôs na sacolinha)
 export function escolhaValida(p, escolhas = []) {

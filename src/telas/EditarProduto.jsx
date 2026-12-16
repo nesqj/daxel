@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { idioma, t } from '../i18n.js'
-import { MAX_FOTOS, desconto, fotoPequena, lerPreco, moeda, pixValido, precoNoPix, precoParaCampo } from '../dominio/catalogo.js'
+import { MAX_FOTOS, desconto, ordenarVariacoes, fotoPequena, lerPreco, moeda, pixValido, precoNoPix, precoParaCampo } from '../dominio/catalogo.js'
 import { duplicarProduto, excluirProduto, salvarProduto } from '../casos-de-uso/catalogo.js'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { aviso, confirmar } from '../componentes/avisos-tela.jsx'
@@ -22,7 +22,7 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
     categoria: produto?.categoria_id || '',
     descricao: produto?.descricao || '',
     // extras: acréscimo de cada opção, pelo nome da opção (texto do campo); comPreco: mostra os campos de preço
-    variacoes: (produto?.variacoes || []).map((g) => ({
+    variacoes: ordenarVariacoes(produto?.variacoes || []).map((g) => ({
       nome: g.nome, opcoes: [...g.opcoes], nova: '',
       extras: Object.fromEntries(g.opcoes.map((o, i) => [o, g.extras?.[i] ? precoParaCampo(g.extras[i]) : ''])),
       comPreco: !!g.extras?.some((x) => x > 0),
