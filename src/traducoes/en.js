@@ -878,7 +878,7 @@ export default {
   'Banners (fotos de capa)': 'Banners (cover photos)',
   'Banners do topo': 'Top banners',
   'Banners no meio da página': 'Banners in the middle of the page',
-  'Fotos de capa no alto do catálogo. Com mais de um, eles passam sozinhos. Use fotos deitadas de 1920 × 600.': 'Cover photos at the top of the catalog. With more than one, they rotate on their own. Use landscape photos of 1920 × 600.',
+  'Fotos de capa no alto do catálogo. Com mais de um, eles passam sozinhos. Use fotos deitadas de 1920 × 407 (no computador, o banner tem 407 px de altura na largura toda da tela).': 'Cover photos at the top of the catalog. With more than one, they rotate on their own. Use landscape photos of 1920 × 407 (on computers the banner is 407 px tall across the whole screen).',
   'Aparecem entre as fileiras de produtos da página inicial, como na Apple. Use fotos deitadas, por exemplo 1557 × 600.': 'They show between the product rows on the home page, like Apple. Use landscape photos, for example 1557 × 600.',
   'Adicionar banner': 'Add banner',
   'Adicionar outro banner': 'Add another banner',

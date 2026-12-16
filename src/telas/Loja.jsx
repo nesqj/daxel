@@ -381,7 +381,7 @@ export default function Loja({ dados, executar, aoSalvar, irPara }) {
     </>,
     'banners-topo': (
       <Bloco>
-        <p className="dx-bloco-dica">{t('Fotos de capa no alto do catálogo. Com mais de um, eles passam sozinhos. Use fotos deitadas de 1920 × 600.')}</p>
+        <p className="dx-bloco-dica">{t('Fotos de capa no alto do catálogo. Com mais de um, eles passam sozinhos. Use fotos deitadas de 1920 × 407 (no computador, o banner tem 407 px de altura na largura toda da tela).')}</p>
         <div className="dx-banners">
           {bannersTopo.map((b, k) => cartaoBanner(b, k, k, ordenarTopo, 'topo'))}
           {bannersTopo.length < MAX_BANNERS && (
