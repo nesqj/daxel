@@ -45,9 +45,11 @@ export default function Pagamentos({ dados, executar, irPara }) {
     ? t('Até {n}x', { n: form.parcelas }) + ' · ' + (comTaxa ? t('com a taxa da maquininha') : t('sem juros'))
     : t('Não parcela')
   const pixes = dados.categorias.map((c) => pixValido(form.pix[c.id]) || 0)
+  // desconto de verdade no Pix: quanto o Pix sai mais barato que o cartão à vista (taxa do 1x), arredondado para baixo
+  const pixReal = Math.max(0, Math.floor((1 - EXEMPLO / totalNoCartao(EXEMPLO, lerTaxa(form.taxas[0]))) * 100))
   const resumoPix = !pixes.length || pixes.every((x) => !x) ? t('Sem desconto')
-    : pixes.every((x) => x === pixes[0]) ? t('{n}% em todas as categorias', { n: pixes[0] })
-      : t('De {a}% a {b}%, conforme a categoria', { a: Math.min(...pixes), b: Math.max(...pixes) })
+    : pixReal > 0 ? (pixes.every(Boolean) ? t('{n}% em todas as categorias', { n: pixReal }) : t('{n}% em algumas categorias', { n: pixReal }))
+      : t('Sem taxa no 1x: o desconto não aparece')
 
   async function salvar(e) {
     e?.preventDefault()
@@ -102,14 +104,14 @@ export default function Pagamentos({ dados, executar, irPara }) {
         </Quadro>
 
         <Quadro titulo={t('Desconto no Pix')} resumo={resumoPix} aberto={aberto === 'pix'} alternar={() => alternar('pix')}>
-          <p className="pf-dica pg-dica">{t('O preço do produto é o do Pix. No cartão, o preço sobe para o Pix sair esse tanto mais barato; se a taxa da maquininha for maior, vale a taxa. Um produto pode ter um diferente: abra o produto em Catálogo e mude em "Desconto no Pix".')}</p>
+          <p className="pf-dica pg-dica">{t('Ligue o desconto no Pix nas categorias que quiser (qualquer número acima de 0). O catálogo mostra o desconto de verdade: a diferença entre o preço do produto (que é o do Pix) e o cartão à vista com a taxa da maquininha do 1x. Um produto pode ser diferente: abra o produto em Catálogo e mude em "Desconto no Pix".')}</p>
           {dados.categorias.length === 0
             ? <p className="pf-dica pg-dica">{t('Você ainda não tem categorias.')} <button type="button" className="link pequeno" onClick={() => irPara('categorias')}>{t('Criar categorias')}</button></p>
             : (
               <div className="pg-pix">
                 {dados.categorias.map((c) => (
                   <label key={c.id} className="pg-pix-linha">
-                    <span>{c.nome}{pixValido(form.pix[c.id]) > 0 && <small>{t('Aparece "{n}% de desconto no Pix"', { n: pixValido(form.pix[c.id]) })}</small>}</span>
+                    <span>{c.nome}{pixValido(form.pix[c.id]) > 0 && <small>{pixReal > 0 ? t('Aparece "{n}% de desconto no Pix"', { n: pixReal }) : t('Sem taxa no 1x: o desconto não aparece')}</small>}</span>
                     <span className="pg-taxa pg-pix-campo">
                       <input inputMode="numeric" placeholder="0" aria-label={t('Desconto no Pix de {nome}', { nome: c.nome })} value={form.pix[c.id]}
                         onChange={(e) => setForm({ ...form, pix: { ...form.pix, [c.id]: e.target.value.replace(/\D/g, '').slice(0, 2) } })} />
