@@ -580,13 +580,13 @@ function relacionadosDe(p, produtos) {
 }
 
 // "Frequentemente comprados juntos": até 3 produtos que vão bem com este, para pôr na sacolinha de uma vez.
-// Só entram produtos com preço e sem nada para escolher (ou com uma opção só); primeiro os de outras
-// categorias (ex.: no iPhone, carregador e capinha), os destaques antes, depois os da mesma categoria.
+// Só entram produtos com preço e sem nada para escolher (ou com uma opção só), e só de outras
+// categorias (ex.: no iPhone, carregador e capinha), os destaques antes.
 function juntosDe(p, produtos) {
   const prontos = produtos.filter((x) => x.id !== p.id && x.preco != null && variacoesDe(x).every((g) => g.opcoes.length === 1))
     .sort((a, b) => Number(!!b.destaque) - Number(!!a.destaque))
-  const outras = prontos.filter((x) => !p.categoria || x.categoria !== p.categoria)
-  return [...outras, ...prontos.filter((x) => !outras.includes(x))].slice(0, 3)
+  // só de outras categorias (com um iPhone: capinha, carregador, AirPods...); nenhum, a parte some
+  return prontos.filter((x) => !p.categoria || x.categoria !== p.categoria).slice(0, 3)
 }
 
 function Vazio({ titulo, texto, botao, aoTocar }) {
