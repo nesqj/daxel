@@ -99,6 +99,8 @@ const EN = {
   'Total {valor}': 'Total {valor}',
   '{n}% de desconto': '{n}% off',
   'Formas de pagamento da loja': 'Store payment methods',
+  'sem juros': 'interest-free',
+  'No Pix': 'With Pix',
   'Fale com a {loja} e tire suas dúvidas antes de comprar.': 'Talk to {loja} and get your answers before buying.',
   'Troque seu aparelho atual e economize no novo.': 'Trade in your current device and save on the new one.',
   'Sem Buyback': 'No Buyback',

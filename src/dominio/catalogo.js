@@ -270,14 +270,32 @@ export const informacoes = (l = {}) => ({
 const APARELHO = /iphone|ipad|mac|imac|apple ?watch|rel[oó]gio|celular|smartphone|notebook|tablet|galaxy|xiaomi|redmi|motorola|\bmoto\b/i
 export const ehAparelho = (p, nomeCategoria = '') => APARELHO.test(nomeCategoria || p?.nome || '')
 export const MAX_TEXTO_TROCA = 100
-// preço no Pix e parcelas no cartão: valem para a loja toda e aparecem junto do preço no catálogo
+// ---------- pagamento
+// desconto no Pix: cada categoria tem o seu, e o produto pode ter um próprio (vazio = segue a categoria)
 export const PIX_DESCONTOS = [0, 3, 5, 7, 8, 10, 12, 15, 20]
-export const PARCELAS = [1, 2, 3, 4, 5, 6, 10, 12, 18, 24]
+export const MAX_PIX = 50
+// cartão: em até quantas vezes, e a taxa da maquininha de cada número de parcelas (em %, a 1ª é a do crédito à vista)
+export const PARCELAS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 24]
+export const MAX_TAXA = 50
 const inteiro = (v, min, max) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : min }
-export const condicoesPreco = (l = {}) => ({ pix_desconto: inteiro(l.pix_desconto, 0, 30), parcelas: inteiro(l.parcelas, 1, 24) })
-// em centavos: preço com o desconto do Pix (arredondado) e o valor de cada parcela (arredondado para cima, para a soma não ficar abaixo do preço)
-export const precoNoPix = (centavos, pct) => Math.round(centavos * (100 - pct) / 100)
-export const valorDaParcela = (centavos, n) => Math.ceil(centavos / n)
+export const pixValido = (v) => inteiro(v, 0, MAX_PIX)
+// taxa com até 2 casas (ex.: 3,49); texto vazio ou inválido = 0
+export const lerTaxa = (v) => { const n = Number(String(v ?? '').replace(',', '.').trim() || 0); return Number.isFinite(n) ? Math.min(MAX_TAXA, Math.max(0, Math.round(n * 100) / 100)) : 0 }
+export const taxaParaCampo = (n) => (n ? String(n).replace('.', ',') : '')
+export const condicoesPreco = (l = {}) => {
+  const parcelas = inteiro(l.parcelas, 1, 24)
+  const taxas = Array.isArray(l.taxas_cartao) ? l.taxas_cartao : []
+  return { parcelas, taxas_cartao: Array.from({ length: parcelas }, (_, i) => lerTaxa(taxas[i])) }
+}
+// desconto no Pix de um produto no painel: o dele ou, se vazio, o da categoria
+export const pixDoProduto = (p, categorias = []) => (p?.pix_desconto != null ? pixValido(p.pix_desconto) : pixValido(categorias.find((c) => c.id === p?.categoria_id)?.pix_desconto))
+// em centavos: preço com o desconto do Pix (arredondado)
+export const precoNoPix = (centavos, pct) => Math.round(centavos * (100 - (pct || 0)) / 100)
+// no cartão, a taxa da maquininha entra no preço para a loja receber o valor cheio:
+// total = preço ÷ (1 − taxa). Ex.: R$ 1.000,00 com taxa de 10% = R$ 1.111,12
+export const totalNoCartao = (centavos, taxa = 0) => (taxa > 0 ? Math.ceil(centavos / (1 - taxa / 100)) : centavos)
+// valor de cada parcela (arredondado para cima, para a soma não ficar abaixo do total)
+export const valorDaParcela = (centavos, n, taxa = 0) => Math.ceil(totalNoCartao(centavos, taxa) / n)
 // tem alguma informação para mostrar no "Informações da loja" do catálogo?
 export const temInformacoes = (l = {}) => !!(l.horario || l.endereco_loja || l.entrega || l.retirada || l.pagamento)
 // link do mapa para o endereço (abre no Google Maps do cliente)

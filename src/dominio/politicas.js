@@ -82,7 +82,7 @@ const PORTUGUES = {
     'Os preços podem mudar sem aviso e valem no momento da confirmação do pedido. Se um produto acabar ou aparecer com preço errado, a loja avisa e você pode escolher outro produto ou cancelar.',
     'Pagamento',
     (l.pagamento ? `Formas de pagamento: ${l.pagamento.trim().replace(/\.$/, '')}.` : 'As formas de pagamento são combinadas pelo WhatsApp.')
-      + (l.pix_desconto > 0 ? ` No Pix, ${l.pix_desconto}% de desconto.` : '') + (l.parcelas > 1 ? ` No cartão, em até ${l.parcelas}x.` : ''),
+      + (l.parcelas > 1 ? ` No cartão, em até ${l.parcelas}x.` : ''),
     (l.entrega || l.retirada) && 'Entrega e retirada',
     l.entrega && (l.entrega_info ? (/^entrega/i.test(l.entrega_info.trim()) ? '' : 'Entrega: ') + `${l.entrega_info.trim().replace(/\.$/, '')}.` : 'Entrega: o prazo e o valor são informados pelo WhatsApp.'),
     l.retirada && (endereco ? `Retirada grátis na loja: ${endereco}. A loja avisa quando o pedido estiver pronto.` : 'Retirada grátis na loja. A loja avisa quando o pedido estiver pronto.'),
@@ -137,7 +137,7 @@ const INGLES = {
     'Prices may change without notice and are valid when the order is confirmed. If a product runs out or shows a wrong price, the store will let you know and you can pick another product or cancel.',
     'Payment',
     (l.pagamento ? `Payment methods: ${l.pagamento.trim().replace(/\.$/, '')}.` : 'Payment methods are arranged on WhatsApp.')
-      + (l.pix_desconto > 0 ? ` ${l.pix_desconto}% off with Pix.` : '') + (l.parcelas > 1 ? ` Up to ${l.parcelas} card installments.` : ''),
+      + (l.parcelas > 1 ? ` Up to ${l.parcelas} card installments.` : ''),
     (l.entrega || l.retirada) && 'Delivery and pickup',
     l.entrega && (l.entrega_info ? (/^delivery/i.test(l.entrega_info.trim()) ? '' : 'Delivery: ') + `${l.entrega_info.trim().replace(/\.$/, '')}.` : 'Delivery: time and cost are given on WhatsApp.'),
     l.retirada && (endereco ? `Free pickup at the store: ${endereco}. The store lets you know when the order is ready.` : 'Free pickup at the store. The store lets you know when the order is ready.'),

@@ -3,7 +3,7 @@ import { Avatar } from '../componentes/Avatar.jsx'
 import EditarFoto from '../componentes/EditarFoto.jsx'
 import { t } from '../i18n.js'
 import {
-  IconeCheck, IconeCobranca, IconeConfig, IconePresente, IconeDireita, IconeEscudo, IconeFechar, IconeLapis, IconeLista, IconeLoja, IconeLua, IconeSair, IconeSeta, IconeSol,
+  IconeCartao, IconeCheck, IconeCobranca, IconeConfig, IconePresente, IconeDireita, IconeEscudo, IconeFechar, IconeLapis, IconeLista, IconeLoja, IconeLua, IconeSair, IconeSeta, IconeSol,
 } from '../componentes/icones.jsx'
 import FolhaBase from '../componentes/FolhaBase.jsx'
 import { cobrancaDaLoja, meuProgramaIndicacao, nomeSituacao } from '../casos-de-uso/cobranca.js'
@@ -85,6 +85,12 @@ export default function MinhaConta({ perfil, nome, email, escuro, onAlternarTema
             <span className="mc-tema-txt"><b>{t('Modo escuro')}</b><small>{t('Alternar aparência do app')}</small></span>
             <span className={'chave-tema' + (escuro ? ' ligada' : '')} aria-hidden="true"><i /></span>
           </button>
+          {/* Pagamentos também aqui: no celular não está na barra de baixo */}
+          {loja && (
+            <button className="mc-item" onClick={() => ir('pagamentos')}>
+              <IconeCartao /><span>{t('Pagamentos')}</span><IconeDireita />
+            </button>
+          )}
           {temCobranca && (
             <button className="mc-item" onClick={() => ir('plano')}>
               <IconeCobranca /><span>{t('Plano e cobrança')}</span><IconeDireita />

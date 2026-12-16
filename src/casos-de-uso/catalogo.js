@@ -3,7 +3,7 @@
 // As telas nunca falam com o banco direto: sempre passam por aqui.
 import { t } from '../i18n.js'
 import {
-  aparencia, informacoes, condicoesPreco, condicoesDaLoja, iconeValido, MODELOS_CATEGORIAS, LIMITES_INFO, porOrdem, MAX_FOTOS, MAX_BANNERS, LUGARES_BANNER, bannersDe, bannersCompletos, linkBannerValido, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, limparVariacoes, corValida, enderecoValido, fotoPequena, instagramValido, lerInstagram, lerPreco, lerWhatsapp, whatsappValido,
+  aparencia, informacoes, condicoesPreco, lerTaxa, pixValido, MAX_TAXA, condicoesDaLoja, iconeValido, MODELOS_CATEGORIAS, LIMITES_INFO, porOrdem, MAX_FOTOS, MAX_BANNERS, LUGARES_BANNER, bannersDe, bannersCompletos, linkBannerValido, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, limparVariacoes, corValida, enderecoValido, fotoPequena, instagramValido, lerInstagram, lerPreco, lerWhatsapp, whatsappValido,
 } from '../dominio/catalogo.js'
 import { POLITICAS, MAX_POLITICA, textoPadraoPolitica } from '../dominio/politicas.js'
 
@@ -67,6 +67,8 @@ export function salvarProduto(dados, produto, form) {
         variacoes,
         promo_centavos: promo,
         destaque: !!form.destaque,
+        // vazio = segue o desconto da categoria
+        pix_desconto: form.pix === '' || form.pix == null ? null : pixValido(form.pix),
         ...(ordem != null && { ordem }),
       })
       // 3. apaga as fotos que saíram
@@ -101,7 +103,7 @@ export function duplicarProduto(dados, produto) {
       await R.salvarProduto(lojaId, null, {
         nome, descricao: produto.descricao, preco_centavos: produto.preco_centavos, mostrar_preco: produto.mostrar_preco,
         promo_centavos: produto.promo_centavos ?? null, destaque: false, categoria_id: produto.categoria_id || null,
-        fotos, variacoes: produto.variacoes || [], ordem: produto.ordem || 0,
+        fotos, variacoes: produto.variacoes || [], ordem: produto.ordem || 0, pix_desconto: produto.pix_desconto ?? null,
       })
     },
   }
@@ -184,6 +186,27 @@ const NOMES_INFO = { aviso: 'Aviso no topo do catálogo', horario: 'Horário de 
 // logo: undefined = não mexe; null = tirar; File = foto nova
 // banners: undefined = não mexe; ou a lista nova, na ordem: { foto, celular, link, lugar ('topo' | 'meio') }
 //   foto: caminho (já existia) ou File (nova); celular: '' (sem), caminho ou File; link: '' | 'todos' | 'c:<id>' | 'p:<id>'
+// ---------- pagamentos: parcelas com a taxa da maquininha, desconto no Pix de cada categoria e as formas aceitas
+export function salvarPagamentos(dados, form) {
+  const { parcelas } = condicoesPreco({ parcelas: form.parcelas })
+  const taxas = []
+  for (let n = 1; n <= parcelas; n++) {
+    const texto = String(form.taxas[n - 1] ?? '').trim()
+    const numero = Number(texto.replace(',', '.') || 0)
+    if (!Number.isFinite(numero) || numero < 0 || numero > MAX_TAXA) return { erro: t('Taxa inválida em {n}x. Use um número de 0 a {max}. Exemplo: 4,99', { n, max: MAX_TAXA }) }
+    taxas.push(lerTaxa(texto))
+  }
+  const pagamento = form.pagamento.trim()
+  if (pagamento.length > LIMITES_INFO.pagamento) return { erro: t('Texto muito longo em "{campo}". Use até {n} letras.', { campo: t(NOMES_INFO.pagamento), n: LIMITES_INFO.pagamento }) }
+  const mudaram = dados.categorias.filter((c) => pixValido(form.pix[c.id]) !== pixValido(c.pix_desconto))
+  return {
+    aplicar: async (R) => {
+      await R.salvarLoja(dados.loja.id, { parcelas, taxas_cartao: parcelas > 1 ? taxas : [], pagamento })
+      for (const c of mudaram) await R.mudarCategoria(c.id, { pix_desconto: pixValido(form.pix[c.id]) })
+    },
+  }
+}
+
 export function salvarLoja(dados, form, logo, banners) {
   const nome = form.nome.trim()
   if (!nome) return { erro: t('Dê um nome à loja.') }
@@ -204,9 +227,9 @@ export function salvarLoja(dados, form, logo, banners) {
     if (info[k].length > LIMITES_INFO[k]) return { erro: t('Texto muito longo em "{campo}". Use até {n} letras.', { campo: t(NOMES_INFO[k]), n: LIMITES_INFO[k] }) }
   }
   if (!info.entrega) info.entrega_info = ''
-  const precos = condicoesPreco(form)
+  delete info.pagamento // as formas de pagamento são salvas na página Pagamentos
   // termos e políticas: texto igual ao pronto (com os dados novos da loja) é guardado vazio, para seguir o pronto
-  const lojaNova = { ...dados.loja, nome, whatsapp, idioma: form.idioma, ...info, ...precos }
+  const lojaNova = { ...dados.loja, nome, whatsapp, idioma: form.idioma, ...info }
   const seminovos = condicoesDaLoja(dados.produtos || []).some((c) => !/^novo$/i.test(c))
   const politicas = {}
   for (const { id, nome: titulo } of POLITICAS) {
@@ -245,7 +268,7 @@ export function salvarLoja(dados, form, logo, banners) {
       const camposBanners = { banners: caminhosBanners, banners_celular: lista.map((b) => b.celular), banners_links: lista.map((b) => b.link), banners_lugar: lista.map((b) => b.lugar) }
       const usados = [...caminhosBanners, ...camposBanners.banners_celular]
       await R.salvarLoja(lojaId, {
-        nome, slug, descricao: form.descricao.trim(), cor: form.cor, whatsapp, instagram, idioma: form.idioma, logo: caminhoLogo, ...camposBanners, ...visual, ...info, ...precos, politicas,
+        nome, slug, descricao: form.descricao.trim(), cor: form.cor, whatsapp, instagram, idioma: form.idioma, logo: caminhoLogo, ...camposBanners, ...visual, ...info, politicas,
       })
       // fotos que saíram (logo trocada, banners tirados ou trocados): apaga do depósito
       const sobras = [antiga !== caminhoLogo && antiga, ...bannersAntigos.filter((c) => !usados.includes(c))].filter(Boolean)

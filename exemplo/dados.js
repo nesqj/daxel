@@ -22,6 +22,7 @@ export async function buscarCatalogo(endereco) {
       preco: p.mostrar_preco ? (p.promo_centavos ?? p.preco_centavos) : null,
       preco_antigo: p.mostrar_preco && p.promo_centavos != null ? p.preco_centavos : null,
       destaque: !!p.destaque, fotos: p.fotos, variacoes: p.variacoes || [], sku: p.sku || null,
+      pix_desconto: p.pix_desconto ?? d.categorias.find((c) => c.id === p.categoria_id)?.pix_desconto ?? 0,
     })),
   }
 }

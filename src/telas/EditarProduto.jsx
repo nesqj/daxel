@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { idioma, t } from '../i18n.js'
-import { MAX_FOTOS, desconto, fotoPequena, lerPreco, moeda, precoParaCampo } from '../dominio/catalogo.js'
+import { MAX_FOTOS, PIX_DESCONTOS, desconto, fotoPequena, lerPreco, moeda, pixValido, precoNoPix, precoParaCampo } from '../dominio/catalogo.js'
 import { duplicarProduto, excluirProduto, salvarProduto } from '../casos-de-uso/catalogo.js'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { aviso, confirmar } from '../componentes/avisos-tela.jsx'
@@ -18,6 +18,7 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
     emPromocao: produto?.promo_centavos != null,
     promo: precoParaCampo(produto?.promo_centavos),
     destaque: !!produto?.destaque,
+    pix: produto?.pix_desconto != null ? String(produto.pix_desconto) : '', // vazio = o da categoria
     categoria: produto?.categoria_id || '',
     descricao: produto?.descricao || '',
     // extras: acréscimo de cada opção, pelo nome da opção (texto do campo); comPreco: mostra os campos de preço
@@ -155,6 +156,22 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
               {pct > 0
                 ? <small className="dv-nota dx-promo-ok">{t('No catálogo: de {antes} por {agora} ({pct}% off)', { antes: moeda(normal, idioma()), agora: moeda(promo, idioma()), pct })}</small>
                 : form.promo.trim() && <small className="dv-nota bad">{t('Precisa ser menor que o preço normal.')}</small>}
+            </label>
+          )
+        })()}
+
+        {(() => {
+          const daCategoria = pixValido(dados.categorias.find((c) => c.id === form.categoria)?.pix_desconto)
+          const vale = form.pix === '' ? daCategoria : pixValido(form.pix)
+          const base = form.emPromocao ? lerPreco(form.promo) : lerPreco(form.preco)
+          const lista = form.pix === '' || PIX_DESCONTOS.includes(Number(form.pix)) ? PIX_DESCONTOS : [...PIX_DESCONTOS, Number(form.pix)].sort((a, b) => a - b)
+          return (
+            <label>{t('Desconto no Pix')}
+              <select value={form.pix} onChange={(e) => setForm({ ...form, pix: e.target.value })}>
+                <option value="">{form.categoria ? t('O da categoria ({valor})', { valor: daCategoria ? daCategoria + '%' : t('sem desconto') }) : t('Sem desconto')}</option>
+                {lista.filter((n) => n > 0 || (form.categoria && daCategoria > 0)).map((n) => <option key={n} value={String(n)}>{n ? n + '%' : t('Sem desconto')}</option>)}
+              </select>
+              {vale > 0 && base > 0 && <small className="dv-nota dx-promo-ok">{t('No catálogo: {valor} no Pix', { valor: moeda(precoNoPix(base, vale), idioma()) })}</small>}
             </label>
           )
         })()}

@@ -753,3 +753,29 @@ body:has(.dx-editor) { overflow: hidden }
   .dx-ed-ajustes, .dx-ed-ajustes-corpo, .dx-ed-sanfona-corpo { animation: none }
 }
 @media (prefers-reduced-transparency: reduce) { .dx-ed-ver-loja { background: var(--card) !important; backdrop-filter: none !important } }
+
+/* ---------- Pagamentos: taxas da maquininha por parcela e desconto no Pix de cada categoria */
+.dx-pagamentos form.pf { max-width: none }
+.dx-pagamentos .pg-titulo { margin: 0; font-size: 14px; font-weight: 650; color: var(--txt) }
+.dx-pagamentos .pg-dica { margin: -4px 0 0 }
+.pg-taxas { display: flex; flex-direction: column; border: 1px solid var(--bd); border-radius: 10px; overflow: hidden }
+.pg-linha { display: grid; grid-template-columns: 70px 110px minmax(0, 1fr); align-items: center; gap: 12px; padding: 6px 12px; border-top: 1px solid var(--bd); font-size: 13px }
+.pg-linha:first-child { border-top: 0 }
+.pg-cabeca { padding: 8px 12px; background: var(--campo); color: var(--mut); font-size: 12px; font-weight: 600 }
+.pg-linha > span:first-child { display: flex; flex-direction: column; line-height: 1.2 }
+.pg-linha small { color: var(--mut); font-size: 11px; font-weight: 400 }
+.pg-taxa { display: flex; align-items: center; gap: 6px; color: var(--mut) }
+.tela-registro form .pg-taxa input:not([type=checkbox]) { width: 70px; min-height: 34px; padding: 4px 10px; font-size: 14px; text-align: right }
+.pg-conta { display: flex; flex-direction: column; line-height: 1.25; color: var(--txt) }
+.pg-pix { display: flex; flex-direction: column; border: 1px solid var(--bd); border-radius: 10px; overflow: hidden }
+.pf-grupo label.pg-pix-linha { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--bd) }
+.pf-grupo label.pg-pix-linha:first-child { border-top: 0 }
+.pg-pix-linha > span { display: flex; flex-direction: column; color: var(--txt); font-size: 14px; font-weight: 600 }
+.pg-pix-linha > span small { color: var(--ok); font-size: 12px; font-weight: 400 }
+.tela-registro form .pf-grupo label.pg-pix-linha select { width: 150px; flex: none; min-height: 36px; padding: 4px 10px; font-size: 14px }
+@media (max-width: 767px) {
+  .dx-pagamentos .pag-acoes { display: none } /* no celular o Salvar fica no fim da página */
+  .pg-linha { grid-template-columns: 44px 92px minmax(0, 1fr); gap: 8px; padding: 6px 10px }
+  .tela-registro form .pg-taxa input:not([type=checkbox]) { width: 60px }
+  .tela-registro form .pf-grupo label.pg-pix-linha select { width: 120px }
+}

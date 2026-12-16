@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { IDIOMAS, t } from '../i18n.js'
-import { COR_AUTOMATICA, CORES_SUGERIDAS, LIMITES_INFO, corAutomatica, MAX_BANNERS, MAX_BANNERS_TOTAL, bannersCompletos, aparencia, informacoes, condicoesPreco, condicoesDaLoja, lerWhatsapp, PIX_DESCONTOS, PARCELAS, precoNoPix, valorDaParcela, moeda, corValida, enderecoValido, limparEndereco, mostrarWhatsapp, lerInstagram, temInformacoes } from '../dominio/catalogo.js'
+import { COR_AUTOMATICA, CORES_SUGERIDAS, LIMITES_INFO, corAutomatica, MAX_BANNERS, MAX_BANNERS_TOTAL, bannersCompletos, aparencia, informacoes, condicoesPreco, condicoesDaLoja, lerWhatsapp, moeda, corValida, enderecoValido, limparEndereco, mostrarWhatsapp, lerInstagram, temInformacoes } from '../dominio/catalogo.js'
 import { salvarLoja } from '../casos-de-uso/catalogo.js'
 import { POLITICAS, politicasDe } from '../dominio/politicas.js'
 import EditarPoliticas from './EditarPoliticas.jsx'
@@ -31,7 +31,6 @@ const SECOES = [
 // configurações do tema: valem para a loja toda (abrem como sanfona, na coluna da esquerda)
 const CONFIG_TEMA = [
   { id: 'cores', nome: 'Cores e tema' },
-  { id: 'preco', nome: 'Preço e pagamento' },
   { id: 'entrega', nome: 'Entrega e retirada' },
   { id: 'buyback', nome: 'Buyback' },
   { id: 'idioma', nome: 'Idioma' },
@@ -41,7 +40,7 @@ const CONFIG_TEMA = [
 const CAMPOS = {
   aviso: ['aviso'], cabecalho: ['nome'],
   rodape: ['descricao', 'whatsapp', 'instagram', 'horario', 'endereco_loja'], politicas: POLITICAS.map((p) => 'pol_' + p.id),
-  cores: ['cor', 'tema'], preco: ['pix_desconto', 'parcelas', 'pagamento'], entrega: ['entrega', 'entrega_info', 'retirada'],
+  cores: ['cor', 'tema'], entrega: ['entrega', 'entrega_info', 'retirada'],
   buyback: ['aceita_troca'], idioma: ['idioma'], link: ['slug'],
 }
 const nomeDaSecao = (id) => [...SECOES.flatMap((g) => g.itens), ...CONFIG_TEMA].find((x) => x.id === id)?.nome || ''
@@ -470,35 +469,6 @@ export default function Loja({ dados, executar, aoSalvar, irPara }) {
         ]} />
       </Bloco>
     </>,
-    preco: (
-      <Bloco>
-        <div className="dx-dois">
-          <label>{t('Desconto no Pix')}
-            <select value={form.pix_desconto} onChange={(e) => setForm({ ...form, pix_desconto: Number(e.target.value) })}>
-              {(PIX_DESCONTOS.includes(form.pix_desconto) ? PIX_DESCONTOS : [...PIX_DESCONTOS, form.pix_desconto].sort((a, b) => a - b))
-                .map((n) => <option key={n} value={n}>{n ? n + '%' : t('Sem desconto')}</option>)}
-            </select>
-          </label>
-          <label>{t('Parcelas no cartão')}
-            <select value={form.parcelas} onChange={(e) => setForm({ ...form, parcelas: Number(e.target.value) })}>
-              {(PARCELAS.includes(form.parcelas) ? PARCELAS : [...PARCELAS, form.parcelas].sort((a, b) => a - b))
-                .map((n) => <option key={n} value={n}>{n > 1 ? t('Até {n}x', { n }) : t('Não mostrar')}</option>)}
-            </select>
-          </label>
-        </div>
-        {/* exemplo com um preço de R$ 100,00, para o lojista ver o efeito */}
-        <small className="pf-dica">{form.pix_desconto || form.parcelas > 1
-          ? t('Exemplo: um produto de {preco} aparece como {pix}', {
-            preco: moeda(10000),
-            pix: [form.pix_desconto ? t('{valor} no Pix', { valor: moeda(precoNoPix(10000, form.pix_desconto)) }) : moeda(10000),
-              form.parcelas > 1 && t('ou {n}x de {valor}', { n: form.parcelas, valor: moeda(valorDaParcela(10000, form.parcelas)) })].filter(Boolean).join(' '),
-          })
-          : t('Mostre ao lado do preço o valor com desconto no Pix e em quantas vezes dá para parcelar.')}</small>
-        <label>{t('Formas de pagamento')}
-          <input maxLength={LIMITES_INFO.pagamento} placeholder={t('Ex: Pix, cartão e dinheiro')} {...campo('pagamento')} />
-        </label>
-      </Bloco>
-    ),
     entrega: (
       <Bloco>
         <label className="chave dx-ajuste">

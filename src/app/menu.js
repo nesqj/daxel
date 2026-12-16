@@ -1,5 +1,5 @@
 // Itens do menu do painel: barra lateral e barra de baixo no celular
-import { IconeCaixaProduto, IconeChave, IconeCobranca, IconeCompartilhar, IconeEscudo, IconeGrafico, IconeInicio, IconeLista, IconeLoja, IconePainel, IconePaleta, IconeUsuarios } from '../componentes/icones.jsx'
+import { IconeCaixaProduto, IconeCartao, IconeChave, IconeCobranca, IconeCompartilhar, IconeEscudo, IconeGrafico, IconeInicio, IconeLista, IconeLoja, IconePainel, IconePaleta, IconeUsuarios } from '../componentes/icones.jsx'
 
 // Grupos e itens da barra lateral. Grupo sem nome = itens soltos no topo, sem título.
 // "Catálogo" abre em Produtos e tem a aba Categorias dentro (tambem: telas que acendem o mesmo item)
@@ -16,6 +16,7 @@ const GRUPOS = [
     nome: 'Loja',
     itens: [
       { id: 'loja', nome: 'Minha loja', icone: IconeLoja },
+      { id: 'pagamentos', nome: 'Pagamentos', icone: IconeCartao },
     ],
   },
 ]

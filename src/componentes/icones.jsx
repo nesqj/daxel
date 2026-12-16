@@ -47,6 +47,9 @@ export const IconeRecolher = ({ recolhido }) => (
 export const IconeMenu = () => (
   <Svg size={22}><path d="M4 7h16M4 12h16M4 17h16" /></Svg>
 )
+export const IconeCartao = () => (
+  <Svg><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h4" /></Svg>
+)
 export const IconeLoja = () => (
   <Svg><path d="M4 9.5V20h16V9.5" /><path d="M3 9.5l1.6-5.5h14.8L21 9.5a2.6 2.6 0 0 1-4.5 1.6 2.6 2.6 0 0 1-4.5 0 2.6 2.6 0 0 1-4.5 0A2.6 2.6 0 0 1 3 9.5z" /><path d="M10 20v-5h4v5" /></Svg>
 )

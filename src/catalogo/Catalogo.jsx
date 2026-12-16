@@ -11,7 +11,7 @@ import IconeCategoria from '../componentes/IconeCategoria.jsx'
 import Assistencia from './Assistencia.jsx'
 import { skuDaVariacao } from '../dominio/sku.js'
 import { POLITICAS, politicaPorId, textoPolitica, blocosPolitica } from '../dominio/politicas.js'
-import { aparencia, bannersCompletos, ehAparelho, MAX_TEXTO_TROCA, condicoesDaLoja, ehGrupoDeCondicao, soNaCondicao, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, enderecoNoMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
+import { aparencia, bannersCompletos, ehAparelho, MAX_TEXTO_TROCA, condicoesDaLoja, ehGrupoDeCondicao, soNaCondicao, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, totalNoCartao, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, enderecoNoMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
 
 const chaveCache = (e) => 'daxel-cat-' + e
 const chaveSacola = (e) => 'daxel-sacola-' + e
@@ -67,21 +67,24 @@ function Aviso({ titulo, texto, botao, aoTocar }) {
 // na página inicial, cada categoria mostra só os primeiros; o resto fica no "Ver tudo"
 const valor = (c) => moeda(c, idioma())
 const preco = (p) => (p.preco == null ? t('Consulte') : valor(p.preco))
-let COND = { pix_desconto: 0, parcelas: 1 } // desconto no Pix e parcelas da loja aberta
-// "ou 12x de R$ 84,00" (sobre o preço cheio); vazio se a loja não parcela
-const textoParcelas = (centavos) => (COND.parcelas > 1 && centavos > 0 ? t('ou {n}x de {valor}', { n: COND.parcelas, valor: valor(valorDaParcela(centavos, COND.parcelas)) }) : '')
+let COND = { parcelas: 1, taxas_cartao: [0] } // parcelas e taxas da maquininha da loja aberta
+const taxa = (n) => COND.taxas_cartao[n - 1] || 0
+// desconto no Pix deste produto (o dele ou o da categoria; vem pronto do banco)
+const pixDe = (p) => (p?.pix_desconto > 0 ? p.pix_desconto : 0)
+// "ou 12x de R$ 84,00" (com a taxa da maquininha, se houver); vazio se a loja não parcela
+const textoParcelas = (centavos) => (COND.parcelas > 1 && centavos > 0 ? t('ou {n}x de {valor}', { n: COND.parcelas, valor: valor(valorDaParcela(centavos, COND.parcelas, taxa(COND.parcelas))) }) : '')
 // no cartão: se alguma opção muda o preço, mostra o menor ("A partir de R$ 50,00");
 // em promoção, o preço normal aparece riscado ao lado
 // com desconto no Pix: "R$ 95,00 no Pix" em destaque; com parcelas: "ou 12x de R$ 8,34" embaixo
 function PrecoCartao({ p }) {
   if (p.preco == null) return <span className="cat-preco consulte">{t('Consulte')}</span>
   const base = temExtras(p) ? precoMinimo(p) : p.preco
-  const pix = COND.pix_desconto > 0
+  const pct = pixDe(p), pix = pct > 0
   const parcelas = textoParcelas(base)
   return (
     <span className="cat-preco">
       {temExtras(p) && <small>{t('A partir de')}</small>}
-      <b>{valor(pix ? precoNoPix(base, COND.pix_desconto) : base)}</b>
+      <b>{valor(pix ? precoNoPix(base, pct) : base)}</b>
       {pix && <small>{t('no Pix')}</small>}
       {!temExtras(p) && p.preco_antigo ? <s className="cat-antigo">{valor(p.preco_antigo)}</s> : null}
       {parcelas && <small className="cat-parcelas">{parcelas}</small>}
@@ -808,7 +811,8 @@ function DetalheProduto({ p, onFechar, ...resto }) {
 // (no Pix, quando a loja dá desconto), quanto o cliente economiza em verde e as parcelas. "compacto" = barra de baixo.
 function BlocoPreco({ p, precoAgora, faltaPreco, compacto }) {
   if (p.preco == null) return <div className={'cat-bp' + (compacto ? ' compacto' : '')}><b className="cat-bp-valor consulte">{t('Consulte')}</b></div>
-  const pix = COND.pix_desconto > 0 ? precoNoPix(precoAgora, COND.pix_desconto) : null
+  const pct = pixDe(p)
+  const pix = pct > 0 ? precoNoPix(precoAgora, pct) : null
   const principal = pix ?? precoAgora
   const riscado = p.preco_antigo > 0 && !faltaPreco ? precoAgora + p.preco_antigo - p.preco : null
   const economia = riscado ? Math.round((1 - principal / riscado) * 100) : 0
@@ -822,16 +826,16 @@ function BlocoPreco({ p, precoAgora, faltaPreco, compacto }) {
         {pix != null && <small>{t('no Pix')}</small>}
       </span>
       {!compacto && (economia > 0 ? <span className="cat-bp-economia">-{economia}%</span>
-        : pix != null && <span className="cat-bp-economia">{t('{n}% de desconto no Pix', { n: COND.pix_desconto })}</span>)}
-      {parcelas ? <span className="cat-bp-parcelas">{t('ou até {n}x de {valor}', { n: COND.parcelas, valor: valor(valorDaParcela(precoAgora, COND.parcelas)) })}</span>
+        : pix != null && <span className="cat-bp-economia">{t('{n}% de desconto no Pix', { n: pct })}</span>)}
+      {parcelas ? <span className="cat-bp-parcelas">{t('ou até {n}x de {valor}', { n: COND.parcelas, valor: valor(valorDaParcela(precoAgora, COND.parcelas, taxa(COND.parcelas))) })}</span>
         : pix != null && <span className="cat-bp-parcelas">{t('ou {valor} nas outras formas', { valor: valor(precoAgora) })}</span>}
     </div>
   )
 }
 
 // "Veja todas as formas de pagamento" (como na iPlace): Pix com o desconto, cada parcela do cartão e o que mais a loja aceita
-function FormasDePagamento({ preco, pagamento, aPartir }) {
-  const pix = COND.pix_desconto > 0 ? precoNoPix(preco, COND.pix_desconto) : null
+function FormasDePagamento({ preco, pagamento, aPartir, pct }) {
+  const pix = pct > 0 ? precoNoPix(preco, pct) : null
   const vezes = Array.from({ length: COND.parcelas > 1 ? COND.parcelas : 0 }, (_, k) => k + 1)
   return (
     <div className="cat-formas">
@@ -839,14 +843,14 @@ function FormasDePagamento({ preco, pagamento, aPartir }) {
       {pix != null && (
         <div className="cat-formas-grupo">
           <h4>{t('Pix')}</h4>
-          <p><b>{valor(pix)}</b> <span className="cat-formas-verde">{t('{n}% de desconto', { n: COND.pix_desconto })}</span></p>
+          <p><b>{valor(pix)}</b> <span className="cat-formas-verde">{t('{n}% de desconto', { n: pct })}</span></p>
         </div>
       )}
       {vezes.length > 0 && (
         <div className="cat-formas-grupo">
           <h4>{t('Cartão de crédito')}</h4>
           <ul>
-            {vezes.map((n) => <li key={n}><span>{n}x</span><span>{valor(valorDaParcela(preco, n))}</span><span>{t('Total {valor}', { valor: valor(n === 1 ? preco : valorDaParcela(preco, n) * n) })}</span></li>)}
+            {vezes.map((n) => <li key={n}><span>{n}x</span><span>{valor(valorDaParcela(preco, n, taxa(n)))}</span><span>{taxa(n) > 0 ? t('Total {valor}', { valor: valor(n === 1 ? totalNoCartao(preco, taxa(n)) : valorDaParcela(preco, n, taxa(n)) * n) }) : t('sem juros')}</span></li>)}
           </ul>
         </div>
       )}
@@ -957,11 +961,11 @@ function PaginaProduto({ p, condicao = '', troca, mudarTroca, seminovos, loja, e
         <h2>{p.nome}</h2>
         {sku && <p className="cat-pd-sku">SKU: <span>{sku}</span></p>}
         <div className={'cat-pd-preco' + (mudaPreco ? ' muda' : '')} key={precoAgora}><BlocoPreco p={p} precoAgora={precoAgora} faltaPreco={faltaPreco} /></div>
-        {p.preco != null && (COND.pix_desconto > 0 || COND.parcelas > 1 || loja.pagamento) && <>
+        {p.preco != null && (pixDe(p) > 0 || COND.parcelas > 1 || loja.pagamento) && <>
           <button type="button" className="cat-pd-formas" aria-expanded={verFormas} onClick={() => setVerFormas((v) => !v)}>
             {verFormas ? t('Ocultar as formas de pagamento') : t('Veja todas as formas de pagamento')} <IconeSeta />
           </button>
-          {verFormas && <FormasDePagamento preco={precoAgora} pagamento={loja.pagamento} aPartir={faltaPreco} />}
+          {verFormas && <FormasDePagamento preco={precoAgora} pagamento={loja.pagamento} aPartir={faltaPreco} pct={pixDe(p)} />}
         </>}
 
         {vs.map((g, i) => {
@@ -1250,6 +1254,9 @@ function Sacola({ itens, loja, endereco, troca, mudarTroca, mudarQtd, esvaziar, 
   const unitario = (i) => precoComEscolhas(i.p, i.escolhas) // preço de uma unidade, com o acréscimo das opções
   const comPreco = itens.filter((i) => i.p.preco != null)
   const total = comPreco.reduce((s, i) => s + unitario(i) * i.qtd, 0)
+  // no Pix: cada item com o desconto dele (o do produto ou o da categoria)
+  const temPix = comPreco.some((i) => pixDe(i.p) > 0)
+  const totalPix = comPreco.reduce((s, i) => s + precoNoPix(unitario(i) * i.qtd, pixDe(i.p)), 0)
   const semPreco = itens.length > comPreco.length
   const qtd = itens.reduce((s, i) => s + i.qtd, 0)
   const linhas = itens.map((i) => `• ${i.qtd}x ${i.p.nome}` + (i.escolhas.length ? ` [${textoEscolhas(i.p, i.escolhas)}]` : '') + (i.p.preco != null ? ` (${t('{preco} cada', { preco: valor(unitario(i)) })})` : ` (${t('Consulte')})`)
@@ -1257,7 +1264,7 @@ function Sacola({ itens, loja, endereco, troca, mudarTroca, mudarQtd, esvaziar, 
   const mensagem = [
     t('Olá, {loja}! Quero fazer um pedido pelo catálogo:', { loja: loja.nome }), '', ...linhas, '',
     comPreco.length ? `*${t('Total')}: ${moeda(total, idioma())}*` + (semPreco ? ` ${t('+ itens sob consulta')}` : '') : '',
-    comPreco.length && COND.pix_desconto > 0 ? `${t('No Pix ({n}% de desconto)', { n: COND.pix_desconto })}: *${moeda(precoNoPix(total, COND.pix_desconto), idioma())}*` : '',
+    comPreco.length && temPix ? `${t('No Pix')}: *${moeda(totalPix, idioma())}*` : '',
     troca != null ? `${t('Buyback')}: *${troca.trim() || t('vou informar')}*` : '',
     textoReceber && `${t('Receber')}: *${textoReceber}*`,
     receber === 'entrega' ? `${t('Nome')}: ${dados.nome.trim()}` : '',
@@ -1372,7 +1379,7 @@ function Sacola({ itens, loja, endereco, troca, mudarTroca, mudarQtd, esvaziar, 
             <span>{t('Total')}</span>
             <b>{moeda(total, idioma())}</b>
           </div>
-          {COND.pix_desconto > 0 && total > 0 && <small className="cat-obs cat-total-pix">{t('{valor} no Pix', { valor: moeda(precoNoPix(total, COND.pix_desconto), idioma()) })}</small>}
+          {temPix && total > 0 && <small className="cat-obs cat-total-pix">{t('{valor} no Pix', { valor: moeda(totalPix, idioma()) })}</small>}
           {semPreco && <small className="cat-obs">{t('+ itens sob consulta')}</small>}
           <div className="cat-acoes">
             {modos.length > 0 && !receber
