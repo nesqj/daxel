@@ -7,7 +7,7 @@ import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { aviso, confirmar } from '../componentes/avisos-tela.jsx'
 import { IconeEsquerda, IconeEstrela, IconeFechar, IconeFoto } from '../componentes/icones.jsx'
 import FolhaBase from '../componentes/FolhaBase.jsx'
-import EditarVariacoes from '../componentes/EditarVariacoes.jsx'
+import EditarVariacoes, { PrecosPorOpcao } from '../componentes/EditarVariacoes.jsx'
 
 // Formulário do produto (novo ou editar), numa folha por cima da lista.
 // Fotos: até 5; a primeira é a capa. Fotos novas só sobem quando tocar em Salvar.
@@ -256,18 +256,14 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
         </>,
     variacoes: <>
         <small className="dv-nota dx-var-dica">{t('Ex: Cor (Azul, Preto) ou Tamanho (P, M, G). O cliente escolhe antes de pôr na sacolinha, e a escolha vai no pedido.')}</small>
-        <EditarVariacoes variacoes={form.variacoes} precoBase={form.mostrarPreco ? lerPreco(form.preco) : null} mudar={(variacoes) => setForm((f) => ({ ...f, variacoes }))} />
+        <EditarVariacoes variacoes={form.variacoes} mudar={(variacoes) => setForm((f) => ({ ...f, variacoes }))} />
 
         </>,
     preco: <>
         <label>{t('Preço (R$)')}
           <span className="lf-preco"><span>R$</span><input inputMode="decimal" placeholder="0,00" disabled={!form.mostrarPreco} {...campo('preco')} /></span>
         </label>
-        <label className="chave">
-          <input type="checkbox" checked={form.mostrarPreco} onChange={(e) => setForm({ ...form, mostrarPreco: e.target.checked })} />
-          <span className="trilho" />
-          <span className="chave-texto">{t('Mostrar preço no catálogo')}<small>{t('Desligado, aparece "Consulte" no lugar do preço.')}</small></span>
-        </label>
+        {form.mostrarPreco && <PrecosPorOpcao variacoes={form.variacoes} precoBase={lerPreco(form.preco)} mudar={(variacoes) => setForm((f) => ({ ...f, variacoes }))} />}
         <label className="chave">
           <input type="checkbox" checked={form.emPromocao} onChange={(e) => setForm({ ...form, emPromocao: e.target.checked })} />
           <span className="trilho" />
@@ -304,6 +300,11 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
             </label>
           )
         })()}
+        <label className="chave">
+          <input type="checkbox" checked={form.mostrarPreco} onChange={(e) => setForm({ ...form, mostrarPreco: e.target.checked })} />
+          <span className="trilho" />
+          <span className="chave-texto">{t('Mostrar preço no catálogo')}<small>{t('Desligado, aparece "Consulte" no lugar do preço.')}</small></span>
+        </label>
 
         </>,
     status: <>

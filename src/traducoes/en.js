@@ -1079,4 +1079,8 @@ export default {
   'Ocultos': 'Hidden',
   'Aparece no catálogo da loja.': 'Shown in the store catalog.',
   'Não aparece no catálogo. Continua aqui no painel, com fotos e preço, para mostrar de novo quando quiser.': 'Not shown in the catalog. It stays here in the panel, with photos and price, so you can show it again any time.',
+  'Preço por opção': 'Price per option',
+  'Ponha no preço acima o valor da opção mais barata. Ligue as variações em que o preço muda e diga quanto cada opção soma.': 'Enter the price of the cheapest option above. Turn on the variations where the price changes and say how much each option adds.',
+  'O preço muda conforme a opção.': 'The price changes with the option.',
+  'Todas as opções com o mesmo preço.': 'All options have the same price.',
 }

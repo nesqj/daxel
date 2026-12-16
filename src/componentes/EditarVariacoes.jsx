@@ -6,8 +6,7 @@ import { idioma, t } from '../i18n.js'
 import { CONDICOES, ordenarVariacoes, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, SUGESTOES_VARIACAO, ehGrupoDeCondicao, lerPreco, moeda, norm, separarOpcoes } from '../dominio/catalogo.js'
 import { IconeFechar, IconeLixo } from './icones.jsx'
 
-export default function EditarVariacoes({ variacoes, mudar, precoBase: base }) {
-  const precoBase = Number.isFinite(base) ? base : null // preço do produto ainda inválido ou vazio: sem total
+export default function EditarVariacoes({ variacoes, mudar }) {
   const refs = useRef([])
   const trocar = (i, campos) => mudar(variacoes.map((g, k) => (k === i ? { ...g, ...campos } : g)))
   const usados = new Set(variacoes.map((g) => norm(g.nome)))
@@ -64,17 +63,39 @@ export default function EditarVariacoes({ variacoes, mudar, precoBase: base }) {
             )}
           </div>
 
-          {/* preço diferente por opção: acréscimo sobre o preço do produto (ex.: G +R$ 20,00) */}
-          {g.opcoes.length > 0 && (
-            <label className="chave dx-var-chave">
-              <input type="checkbox" checked={!!g.comPreco} onChange={(e) => trocar(i, { comPreco: e.target.checked })} />
-              <span className="trilho" />
-              <span className="chave-texto">{t('Preço diferente por opção')}<small>{t('Quanto a opção soma ao preço do produto.')}</small></span>
-            </label>
-          )}
-          {g.comPreco && g.opcoes.length > 0 && (
+        </div>
+      ))}
+
+      {variacoes.length < MAX_VARIACOES && (
+        <div className="dx-var-mais">
+          {sugestoes.map((s) => <button key={s} type="button" className="dx-var-sug" onClick={() => novaVariacao(t(s))}>+ {t(s)}</button>)}
+          <button type="button" className="dx-var-sug outra" onClick={() => novaVariacao()}>+ {t('Outra')}</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Preço por opção (fica no quadro Preço): uma linha por variação ("Armazenamento: o preço muda conforme a opção");
+// ligada, aparece cada opção com quanto ela soma ao preço do produto e o total
+export function PrecosPorOpcao({ variacoes, mudar, precoBase: base }) {
+  const precoBase = Number.isFinite(base) ? base : null // preço do produto ainda inválido ou vazio: sem total
+  const trocar = (i, campos) => mudar(variacoes.map((g, k) => (k === i ? { ...g, ...campos } : g)))
+  const grupos = variacoes.map((g, i) => ({ g, i })).filter(({ g }) => g.nome.trim() && g.opcoes.length > 0)
+  if (!grupos.length) return null
+  return (
+    <div className="dx-precos-op">
+      <b className="dx-precos-op-titulo">{t('Preço por opção')}</b>
+      <small className="dv-nota">{t('Ponha no preço acima o valor da opção mais barata. Ligue as variações em que o preço muda e diga quanto cada opção soma.')}</small>
+      {grupos.map(({ g, i }) => (
+        <div key={i} className={'dx-precos-op-grupo' + (g.comPreco ? ' on' : '')}>
+          <label className="chave">
+            <input type="checkbox" checked={!!g.comPreco} onChange={(e) => trocar(i, { comPreco: e.target.checked })} />
+            <span className="trilho" />
+            <span className="chave-texto">{g.nome}<small>{g.comPreco ? t('O preço muda conforme a opção.') : t('Todas as opções com o mesmo preço.')}</small></span>
+          </label>
+          {g.comPreco && (
             <div className="dx-var-precos">
-              {ehGrupoDeCondicao(g) && <small className="dv-nota">{t('Na variação "Condição", ponha no preço do produto o valor da condição mais barata e some a diferença nas outras.')}</small>}
               {precoBase == null && <small className="dv-nota">{t('O produto está sem preço ("Consulte"): os acréscimos só aparecem quando ele tiver preço.')}</small>}
               {g.opcoes.map((o) => {
                 const extra = lerPreco(g.extras?.[o] ?? '')
@@ -94,13 +115,6 @@ export default function EditarVariacoes({ variacoes, mudar, precoBase: base }) {
           )}
         </div>
       ))}
-
-      {variacoes.length < MAX_VARIACOES && (
-        <div className="dx-var-mais">
-          {sugestoes.map((s) => <button key={s} type="button" className="dx-var-sug" onClick={() => novaVariacao(t(s))}>+ {t(s)}</button>)}
-          <button type="button" className="dx-var-sug outra" onClick={() => novaVariacao()}>+ {t('Outra')}</button>
-        </div>
-      )}
     </div>
   )
 }

@@ -848,3 +848,11 @@ body:has(.dx-foto-fantasma) { cursor: grabbing; user-select: none }
 }
 h1 .dx-selo-oculto { font-size: 12px }
 .layout select.dx-status { width: 100% }
+
+/* Preço por opção (no quadro Preço): cada variação numa caixinha; ligada, mostra as opções com o acréscimo e o total */
+.dx-precos-op { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--bd) }
+.dx-precos-op-titulo { font-size: 14px; font-weight: 600 }
+.dx-precos-op > .dv-nota { margin-top: -6px }
+.dx-precos-op-grupo { display: flex; flex-direction: column; gap: 12px; padding: 12px 14px; border: 1px solid var(--bd); border-radius: 10px }
+.dx-precos-op-grupo.on .dx-var-precos { padding-top: 12px; border-top: 1px solid var(--bd) }
+.dx-precos-op + .chave, .dx-precos-op ~ label:not(.chave) { margin-top: 4px }
