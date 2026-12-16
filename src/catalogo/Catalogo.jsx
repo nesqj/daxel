@@ -295,12 +295,11 @@ function Vitrine({ cat, endereco }) {
     : [{ id: 'todos', nome: '', lista: ordenar(filtrados, ordem) }]
   const fatos = fatosDaLoja(loja)
   // quadros grandes da página inicial (como a Apple e a iPlace): um por categoria, com a foto de um produto dela
-  // (o destaque, se tiver) e o menor preço da categoria
+  // (o destaque, se tiver) e o menor preço desse produto
   const quadros = agrupar ? grupos.filter((g) => g.id !== 'sem').map((g) => {
     const comFoto = g.lista.filter((p) => p.fotos[0])
     const produto = comFoto.find((p) => p.destaque) || comFoto[0]
-    const precos = g.lista.map((p) => (temExtras(p) ? precoMinimo(p) : p.preco)).filter((v) => v != null)
-    return produto && { id: g.id, nome: g.nome, produto, aPartir: precos.length ? Math.min(...precos) : null, total: g.lista.length }
+    return produto && { id: g.id, nome: g.nome, produto, aPartir: produto.preco == null ? null : temExtras(produto) ? precoMinimo(produto) : produto.preco, total: g.lista.length }
   }).filter(Boolean) : []
   // cada banner: a foto do computador, a do celular (se tiver) e para onde leva ao ser tocado
   const todosBanners = bannersCompletos(loja).map((b) => ({ foto: urlFoto(b.foto), celular: b.celular ? urlFoto(b.celular) : '', link: b.link, lugar: b.lugar })).filter((b) => b.foto)
