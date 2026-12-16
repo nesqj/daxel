@@ -120,7 +120,8 @@ function Vitrine({ cat, endereco }) {
   const [categoria, setCategoria] = useState(() => new URLSearchParams(window.location.search).get('c'))
   const [aberto, setAberto] = useState(() => new URLSearchParams(window.location.search).get('p'))
   const [sacolaAberta, setSacolaAberta] = useState(false)
-  const [adicionado, setAdicionado] = useState(null) // { id, escolhas }: abre o "Item adicionado à sacolinha"
+  // sacolinha (janelinha no jeito da iPlace): null = fechada; { id, escolhas } = abriu porque um item acabou de entrar
+  const [adicionado, setAdicionado] = useState(null)
   const [ordem, setOrdem] = useState('loja') // ordem dos produtos na página de categoria e na busca
   const [condicao, setCondicao] = useState('') // filtro por condição (Novo, Swap, Open Box, CPO); '' = todas
   const [filtrosAbertos, setFiltrosAbertos] = useState(false) // painel do botão Filtrar (ordem e condição)
@@ -336,7 +337,7 @@ function Vitrine({ cat, endereco }) {
             <div className="cat-cab-acoes">
               {temInformacoes(loja) && <button className="cat-cab-info" onClick={() => { abrirLojas() }}><IconeLoja /> {t('Informações da loja')}</button>}
               <button className="cat-icone cat-so-celular" onClick={abrirBusca} aria-label={t('Buscar produtos...')}><IconeLupa /></button>
-              <button className="cat-icone cat-icone-sacola" onClick={() => setSacolaAberta(true)} aria-label={t('Sua sacolinha') + (qtdNaSacola ? ` (${qtdNaSacola})` : '')}>
+              <button className="cat-icone cat-icone-sacola" onClick={() => setAdicionado({})} aria-label={t('Sua sacolinha') + (qtdNaSacola ? ` (${qtdNaSacola})` : '')}>
                 <IconeSacola />{qtdNaSacola > 0 && <span key={qtdNaSacola} className="cat-qtd">{qtdNaSacola}</span>}
               </button>
             </div>
@@ -456,7 +457,7 @@ function Vitrine({ cat, endereco }) {
           relacionados={relacionadosDe(produtoAberto, produtos)} juntos={juntosDe(produtoAberto, produtos)} qtdNaSacola={(escolhas) => qtdDe(produtoAberto.id, escolhas)}
           onAdicionarJuntos={(lista) => lista.forEach((x) => mudarQtd(x.id, 1, x.escolhas))}
           onAdicionar={(escolhas) => { mudarQtd(produtoAberto.id, 1, escolhas); setAdicionado({ id: produtoAberto.id, escolhas }) }} onTrocar={trocarProduto} onFechar={fecharProduto}
-          onVerSacola={() => { fecharProduto(); setSacolaAberta(true) }} />
+          onVerSacola={() => setAdicionado({})} />
       )}
       {menuAberto && <Menu loja={loja} endereco={endereco} categorias={categorias} atual={todos ? 'todos' : paginaAssistencia ? 'assistencia' : catEscolhida ? categoria : null}
         onEscolher={(id) => { setMenuAberto(false); escolherCategoria(id) }} onInfo={() => { setMenuAberto(false); abrirLojas() }} onAssistencia={() => { setMenuAberto(false); abrirAssistencia() }} onFechar={() => setMenuAberto(false)} />}
@@ -465,9 +466,9 @@ function Vitrine({ cat, endereco }) {
           total={inicio ? produtos.length : filtrados.length}
           mudarOrdem={mudarOrdem} mudarCondicao={mudarCondicao} limpar={() => { setOrdem('loja'); setCondicao('') }} onFechar={() => setFiltrosAbertos(false)} />
       )}
-      {adicionado && produtos.some((x) => x.id === adicionado.id) && (
-        <ItemAdicionado p={produtos.find((x) => x.id === adicionado.id)} escolhas={adicionado.escolhas} qtd={qtdNaSacola}
-          juntos={juntosDe(produtos.find((x) => x.id === adicionado.id), produtos)}
+      {adicionado && (
+        <MiniSacola itens={itens} novo={adicionado.id ? adicionado : null} qtd={qtdNaSacola}
+          juntos={juntosDe(produtos.find((x) => x.id === adicionado.id) || itens[itens.length - 1]?.p || { id: '' }, produtos.filter((x) => !itens.some((i) => i.id === x.id)))}
           onAbrir={(id) => { setAdicionado(null); if (produtoAberto) trocarProduto(id); else abrirProduto(id) }}
           onSacola={(finalizar) => { setAdicionado(null); if (produtoAberto) fecharProduto(); setSacolaAberta(finalizar ? 'finalizar' : true) }}
           onFechar={() => setAdicionado(null)} />
@@ -477,11 +478,11 @@ function Vitrine({ cat, endereco }) {
   )
 }
 
-// "Item adicionado à sacolinha", no jeito da iPlace (no computador, uma janelinha embaixo do ícone da sacolinha): o produto com as opções escolhidas, "Ir para a sacolinha",
-// "Finalizar pedido", "Continuar comprando" e, embaixo, os produtos que costumam ir junto
-function ItemAdicionado({ p, escolhas, qtd, juntos, onAbrir, onSacola, onFechar }) {
+// Sacolinha no jeito da iPlace: tocar no ícone da sacolinha (ou pôr um produto nela) abre uma janelinha embaixo
+// do ícone (no celular, folha de baixo) com o último item, "Ir para a sacolinha", "Finalizar pedido" (que já desce
+// até a escolha de entrega), "Continuar comprando" e os produtos que costumam ir junto
+function MiniSacola({ itens, novo, qtd, juntos, onAbrir, onSacola, onFechar }) {
   const fechar = useRef(null)
-  // no computador, o painel desce logo abaixo do ícone da sacolinha do topo (como o da iPlace)
   useLayoutEffect(() => {
     const icone = document.querySelector('.cat-icone-sacola')?.getBoundingClientRect()
     const fundo = document.querySelector('.cat-adicionado')?.parentElement
@@ -489,23 +490,29 @@ function ItemAdicionado({ p, escolhas, qtd, juntos, onAbrir, onSacola, onFechar 
     fundo.style.setProperty('--pop-topo', Math.max(12, icone.bottom + 10) + 'px')
     fundo.style.setProperty('--pop-direita', Math.max(12, window.innerWidth - icone.right - 16) + 'px')
   }, [])
+  // o item que acabou de entrar; aberta pelo ícone, o último posto na sacolinha
+  const item = (novo && itens.find((i) => i.id === novo.id && i.escolhas.join('|') === (novo.escolhas || []).join('|'))) || itens[itens.length - 1]
+  const titulo = item ? t('Item adicionado à sacolinha') : t('A sua sacolinha está vazia')
   return (
-    <Folha rotulo={t('Item adicionado à sacolinha')} onFechar={onFechar} classe="cat-adicionado" fecharRef={fechar}>
-      <h2 className="cat-adicionado-titulo"><IconeCerto /> {t('Item adicionado à sacolinha')}</h2>
-      <div className="cat-adicionado-item">
-        <span className="cat-adicionado-foto">{p.fotos[0] ? <img src={miniatura(p.fotos[0])} alt="" /> : <IconeSemFoto />}</span>
-        <span className="cat-adicionado-txt">
-          <b>{p.nome}</b>
-          {escolhas.length > 0 && textoEscolhas(p, escolhas).split(' · ').map((x) => <small key={x}>{x}</small>)}
-          {p.preco != null && <span className="cat-adicionado-preco">{valor(precoComEscolhas(p, escolhas))}</span>}
-        </span>
-      </div>
+    <Folha rotulo={titulo} onFechar={onFechar} classe="cat-adicionado" fecharRef={fechar}>
+      <h2 className="cat-adicionado-titulo">{titulo}</h2>
+      {item && (
+        <div className="cat-adicionado-item">
+          <span className="cat-adicionado-foto">{item.p.fotos[0] ? <img src={miniatura(item.p.fotos[0])} alt="" /> : <IconeSemFoto />}</span>
+          <span className="cat-adicionado-txt">
+            <b>{item.p.nome}</b>
+            {item.escolhas.length > 0 && textoEscolhas(item.p, item.escolhas).split(' · ').map((x) => <small key={x}>{x}</small>)}
+          </span>
+        </div>
+      )}
       <div className="cat-adicionado-botoes">
-        <button type="button" className="cat-botao sec" onClick={() => onSacola(false)}>{t('Ir para a sacolinha ({n})', { n: qtd })}</button>
-        <button type="button" className="cat-botao" onClick={() => onSacola(true)}>{t('Finalizar pedido')}</button>
+        {item && <>
+          <button type="button" className="cat-botao sec" onClick={() => onSacola(false)}>{t('Ir para a sacolinha ({n})', { n: qtd })}</button>
+          <button type="button" className="cat-botao" onClick={() => onSacola(true)}>{t('Finalizar pedido')}</button>
+        </>}
         <button type="button" className="cat-sacola-continuar" onClick={() => fechar.current?.()}>{t('Continuar comprando')}</button>
       </div>
-      {juntos.length > 0 && (
+      {item && juntos.length > 0 && (
         <div className="cat-adicionado-juntos">
           <h3>{t('Frequentemente comprados juntos')}</h3>
           {juntos.map((x) => (

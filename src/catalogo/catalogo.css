@@ -1541,8 +1541,6 @@ button.cat-banner-meio:active { transform: scale(.995) }
 .cat-adicionado-preco { margin-top: 6px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums }
 .cat-adicionado-botoes { display: flex; flex-direction: column; align-items: stretch; gap: 12px }
 .cat-adicionado-botoes .cat-botao { min-height: 50px; border-radius: 999px; font-size: 17px; letter-spacing: -.022em }
-.cat-adicionado-botoes .cat-botao.sec { background: none; color: var(--loja-link); box-shadow: inset 0 0 0 1px var(--loja-link) }
-@media (hover: hover) { .cat-adicionado-botoes .cat-botao.sec:hover { background: color-mix(in srgb, var(--loja-link) 8%, transparent) } }
 .cat-adicionado-botoes .cat-sacola-continuar { align-self: center }
 .cat-adicionado-juntos { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--bd) }
 .cat-adicionado-juntos h3 { margin: 0 0 8px; font-family: var(--fonte-titulo); font-size: 19px; font-weight: 600; letter-spacing: .012em }
@@ -1551,8 +1549,6 @@ button.cat-banner-meio:active { transform: scale(.995) }
 .cat-adicionado-juntos button b { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block }
 .cat-adicionado-juntos button > svg { flex: none; color: var(--mut) }
 @media (hover: hover) { .cat-adicionado-juntos button:hover b { text-decoration: underline; text-underline-offset: 2px } }
-:root[data-tema=escuro] .cat-adicionado-botoes .cat-botao.sec { color: var(--loja-link-escuro); box-shadow: inset 0 0 0 1px var(--loja-link-escuro) }
-@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-adicionado-botoes .cat-botao.sec { color: var(--loja-link-escuro); box-shadow: inset 0 0 0 1px var(--loja-link-escuro) } }
 @media (min-width: 768px) {
   /* computador: janelinha presa embaixo do ícone da sacolinha, sem escurecer a página (clicar fora fecha) */
   .cat-fundo:has(> .cat-adicionado) { align-items: flex-start; justify-content: flex-end; padding: var(--pop-topo, 72px) var(--pop-direita, 24px) 24px 24px }
@@ -1562,3 +1558,8 @@ button.cat-banner-meio:active { transform: scale(.995) }
   .cat-adicionado-titulo { margin-right: 32px; font-size: 19px; letter-spacing: .012em }
   .cat-adicionado-titulo svg { width: 20px; height: 20px }
 }
+/* botão de contorno "Ir para a sacolinha" */
+.cat-adicionado-botoes .cat-botao.sec { background: none; color: var(--loja-link); box-shadow: inset 0 0 0 1px var(--loja-link) }
+@media (hover: hover) { .cat-adicionado-botoes .cat-botao.sec:hover { background: color-mix(in srgb, var(--loja-link) 8%, transparent) } }
+:root[data-tema=escuro] .cat-adicionado-botoes .cat-botao.sec { color: var(--loja-link-escuro); box-shadow: inset 0 0 0 1px var(--loja-link-escuro) }
+@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-adicionado-botoes .cat-botao.sec { color: var(--loja-link-escuro); box-shadow: inset 0 0 0 1px var(--loja-link-escuro) } }
