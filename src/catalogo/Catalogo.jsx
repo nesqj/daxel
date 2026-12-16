@@ -178,6 +178,12 @@ function Vitrine({ cat, endereco }) {
     if (window.history.state?.p) window.history.back()
     else { setAberto(null); window.history.replaceState({ c: categoria }, '', novoEndereco((q) => q.delete('p'))) }
   }
+  // computador: com o produto aberto o cabeçalho continua à vista; usar o cabeçalho (menos a sacolinha) fecha o produto
+  function largarProduto(e) {
+    if (!aberto || !e.target.closest('button, input, a') || e.target.closest('.cat-icone-sacola')) return
+    setAberto(null)
+    window.history.replaceState({ c: categoria }, '', novoEndereco((q) => q.delete('p')))
+  }
   function escolherCategoria(id) {
     const url = novoEndereco((q) => { q.delete('p'); if (id) q.set('c', id); else q.delete('c') })
     if (id && !categoria) window.history.pushState({ c: id }, '', url) // de Todos para uma categoria: entra no histórico
@@ -313,7 +319,7 @@ function Vitrine({ cat, endereco }) {
       {/* cabeçalho fixo, no jeito das lojas grandes:
           celular: menu e marca à esquerda, busca e sacolinha à direita;
           computador: marca à esquerda, campo de busca no meio, informações e sacolinha à direita e, embaixo, as categorias */}
-      <div className="cat-fixo">
+      <div className="cat-fixo" onClickCapture={largarProduto}>
         <header className="cat-cab" data-secao="cabecalho">
           <div className="cat-cab-in">
             <div className="cat-cab-esq">
@@ -811,6 +817,14 @@ function Menu({ loja, endereco, categorias, atual, onEscolher, onInfo, onAssiste
 function Folha({ rotulo, onFechar, children, classe = '', lado, fecharRef }) {
   const { folha, fundo, fechar } = useFolhaMovel(onFechar, { lado })
   if (fecharRef) fecharRef.current = fechar
+  // página do produto (computador): começa logo abaixo do cabeçalho da loja, que continua à vista
+  useLayoutEffect(() => {
+    if (!classe.includes('cat-detalhe')) return
+    const medir = () => fundo.current?.style.setProperty('--topo', Math.max(0, Math.round(document.querySelector('.cat-fixo')?.getBoundingClientRect().bottom || 0)) + 'px')
+    medir()
+    window.addEventListener('resize', medir)
+    return () => window.removeEventListener('resize', medir)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     document.body.classList.add('sem-rolar')
     folha.current?.focus({ preventScroll: true })

@@ -881,10 +881,10 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 /* pílula das bolinhas com as medidas da iPlace: 48 px de altura, bolinhas de 12 px (28 px de toque cada),
    sombra leve, metade em cima do banner e metade embaixo */
 .cat-banner { margin-bottom: 30px }
-.cat-banner-pontos, .cat-banner .cat-banner-pontos { bottom: -24px }
-.cat-banner-pilula, .cat-banner .cat-banner-pilula { height: 48px; padding: 0 26px; border-radius: 32px; background: #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, .08); backdrop-filter: none; -webkit-backdrop-filter: none }
-.cat-banner-pontos button, .cat-banner .cat-banner-pontos button { width: 28px; height: 28px }
-.cat-banner-pontos i { width: 12px; height: 12px; background: #d9d9d9 }
+.cat-banner-pontos, .cat-banner .cat-banner-pontos { bottom: -22px }
+.cat-banner-pilula, .cat-banner .cat-banner-pilula { height: 44px; padding: 0 22px; border-radius: 32px; background: #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, .08); backdrop-filter: none; -webkit-backdrop-filter: none }
+.cat-banner-pontos button, .cat-banner .cat-banner-pontos button { width: 26px; height: 26px }
+.cat-banner-pontos i { width: 11px; height: 11px; background: #d9d9d9 }
 .cat-banner-pontos .ativo i { background: #000; transform: none }
 @media (min-width: 768px) { .cat-banner { margin-bottom: 34px } }
 
@@ -1594,7 +1594,8 @@ button.cat-banner-meio:active { transform: scale(.995) }
 
 /* computador: a página do produto ocupa a tela toda (como a iPlace), com o conteúdo no meio e o X sempre à vista */
 @media (min-width: 900px) {
-  .cat-fundo:has(> .cat-detalhe) { padding: 0 }
+  .cat-fundo:has(> .cat-detalhe) { padding: 0; top: var(--topo, 0) }
+  .cat-fundo:has(> .cat-detalhe)::before { backdrop-filter: none; -webkit-backdrop-filter: none }
   .cat-folha.cat-detalhe {
     --lado: max(0px, calc(50vw - 640px));
     max-width: none; width: 100%; height: 100%; max-height: none; border: 0; border-radius: 0;
@@ -1603,7 +1604,7 @@ button.cat-banner-meio:active { transform: scale(.995) }
   .cat-detalhe .cat-pd { padding-inline: var(--lado) }
   .cat-detalhe .cat-pd-galeria { padding-top: 40px }
   .cat-detalhe .cat-pd-info { padding-top: 56px }
-  .cat-detalhe > .cat-fechar { position: fixed; top: 20px; right: 24px; background: var(--campo) }
+  .cat-detalhe > .cat-fechar { position: fixed; top: calc(var(--topo, 0px) + 20px); right: 24px; background: var(--campo) }
   /* barra de baixo de ponta a ponta, com o preço e o botão alinhados ao conteúdo */
   .cat-detalhe .cat-pd-barra { margin-inline: calc(-1 * var(--lado)); padding-inline: calc(var(--lado) + 24px); border-radius: 0 }
 }
