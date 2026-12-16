@@ -1094,4 +1094,7 @@ export default {
   'No catálogo aparece "{n}% de desconto no Pix": a diferença entre o preço do produto (o do Pix) e o cartão à vista, com a taxa do 1x.': 'The catalog shows "{n}% Pix discount": the difference between the product price (the Pix price) and the one-time card price, with the 1x fee.',
   'Com uma taxa no 1x, o catálogo mostra sozinho o desconto no Pix (a diferença para o cartão à vista).': 'With a fee on 1x, the catalog shows the Pix discount by itself (the difference to the one-time card price).',
   'Como o cliente paga: o preço do produto é o do Pix; no cartão, entra a taxa da sua maquininha.': 'How the customer pays: the product price is the Pix price; on card, your card machine fee is added.',
+  'Produto do quadro da categoria': 'Category showcase product',
+  'Aparece no quadro grande da categoria, na página inicial do catálogo. Só um por categoria: ligar este desliga o outro.': 'Shows in the large category box on the catalog home page. Only one per category: turning this on turns the other off.',
+  'Ao salvar, "{nome}" deixa de ser o destaque.': 'When you save, "{nome}" stops being the featured one.',
 }

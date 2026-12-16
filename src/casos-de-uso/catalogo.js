@@ -74,7 +74,12 @@ export function salvarProduto(dados, produto, form) {
         pix_desconto: form.pix === '' || form.pix == null ? null : pixValido(form.pix),
         ...(ordem != null && { ordem }),
       })
-      // 3. apaga as fotos que saíram
+      // 3. destaque: um por categoria (é o produto do quadro dela na página inicial); ligar este desliga o outro
+      if (form.destaque) {
+        const outros = dados.produtos.filter((p) => p.destaque && p.id !== produto?.id && (p.categoria_id || null) === (form.categoria || null))
+        for (const p of outros) await R.salvarProduto(lojaId, p.id, { destaque: false })
+      }
+      // 4. apaga as fotos que saíram
       const sairam = (produto?.fotos || []).filter((c) => !caminhos.includes(c))
       await R.apagarArquivos(sairam.flatMap((c) => [c, fotoPequena(c)]))
     },

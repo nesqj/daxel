@@ -302,8 +302,13 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
         <label className="chave">
           <input type="checkbox" checked={form.destaque} onChange={(e) => setForm({ ...form, destaque: e.target.checked })} />
           <span className="trilho" />
-          <span className="chave-texto">{t('Mostrar em Destaques')}<small>{t('Aparece no topo do catálogo, antes das categorias. Bom para o carro-chefe e as novidades.')}</small></span>
+          <span className="chave-texto">{t('Produto do quadro da categoria')}<small>{t('Aparece no quadro grande da categoria, na página inicial do catálogo. Só um por categoria: ligar este desliga o outro.')}</small></span>
         </label>
+        {(() => {
+          // avisa qual produto da mesma categoria vai deixar de ser o destaque ao salvar
+          const outro = form.destaque && dados.produtos.find((x) => x.destaque && x.id !== produto?.id && (x.categoria_id || null) === (form.categoria || null))
+          return outro ? <small className="dv-nota">{t('Ao salvar, "{nome}" deixa de ser o destaque.', { nome: outro.nome })}</small> : null
+        })()}
 
 </>,
   })
