@@ -762,8 +762,12 @@ h1, h2, h3, .cat-bp-valor, .cat-marca > span:last-child { font-family: var(--fon
 .cat-anuncio { font-size: 14px; letter-spacing: -.016em; min-height: 44px }
 
 /* topo de vidro: o conteúdo passa por baixo, desfocado */
-.cat-fixo { background: var(--vidro); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom-color: transparent; box-shadow: 0 1px 0 var(--bd) }
-@media (prefers-reduced-transparency: reduce) { .cat-fixo { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none } }
+/* cabeçalho sólido (a página não aparece através dele); some ao rolar para baixo e volta ao rolar para cima */
+.cat-fixo { background: var(--bg); border-bottom-color: transparent; box-shadow: 0 1px 0 var(--bd); transition: transform .35s cubic-bezier(.32, .72, 0, 1) }
+.cat-fixo.escondido { transform: translateY(calc(-100% - 2px)) }
+/* com o produto aberto (computador), o cabeçalho aparece na hora, para a página do produto começar logo abaixo dele */
+body:has(.cat-detalhe) .cat-fixo { transform: none; transition: none }
+@media (prefers-reduced-motion: reduce) { .cat-fixo { transition: none } }
 .cat-cab-busca { border-radius: 12px }
 
 /* botões: pílula, texto normal (sem negrito), tamanho da Apple; aperto afunda um pouco */
@@ -1614,8 +1618,4 @@ button.cat-banner-meio:active { transform: scale(.995) }
   .cat-detalhe .cat-trilho img { box-sizing: border-box; padding: 12%; object-fit: contain }
   /* sem moldura: o fundo da foto é o da página (foto de fundo branco se mistura com a página, como na iPlace) */
   .cat-detalhe .cat-galeria, .cat-detalhe .cat-trilho img { background: var(--bg) }
-}
-/* com o produto aberto (computador), o cabeçalho fica sólido: a página de trás não aparece através dele */
-@media (min-width: 900px) {
-  body:has(.cat-detalhe) .cat-fixo { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none }
 }

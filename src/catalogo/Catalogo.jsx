@@ -126,6 +126,23 @@ function Vitrine({ cat, endereco }) {
   const [condicao, setCondicao] = useState('') // filtro por condição (Novo, Swap, Open Box, CPO); '' = todas
   const [filtrosAbertos, setFiltrosAbertos] = useState(false) // painel do botão Filtrar (ordem e condição)
   const [menuAberto, setMenuAberto] = useState(false) // menu do celular (categorias e contato)
+  // cabeçalho some ao rolar para baixo e volta ao rolar para cima (fica sempre à vista no alto da página e enquanto se digita na busca)
+  const [cabEscondido, setCabEscondido] = useState(false)
+  useEffect(() => {
+    let ultimo = window.scrollY
+    const rolar = () => {
+      if (document.body.classList.contains('sem-rolar')) return
+      const y = window.scrollY, d = y - ultimo
+      if (Math.abs(d) < 8) return
+      ultimo = y
+      const digitando = document.activeElement?.closest?.('.cat-fixo')
+      setCabEscondido(d > 0 && y > 160 && !digitando)
+    }
+    window.addEventListener('scroll', rolar, { passive: true })
+    return () => window.removeEventListener('scroll', rolar)
+  }, [])
+  // abriu um produto: o cabeçalho volta e continua à vista ao fechar
+  useEffect(() => { if (aberto) setCabEscondido(false) }, [aberto])
   const [sacola, setSacola] = useState(() => (ler(chaveSacola(endereco)) || []))
   // troca de aparelho: vale para o pedido todo; null = sem troca, texto = qual aparelho o cliente tem
   const [troca, setTroca] = useState(null)
@@ -319,7 +336,7 @@ function Vitrine({ cat, endereco }) {
       {/* cabeçalho fixo, no jeito das lojas grandes:
           celular: menu e marca à esquerda, busca e sacolinha à direita;
           computador: marca à esquerda, campo de busca no meio, informações e sacolinha à direita e, embaixo, as categorias */}
-      <div className="cat-fixo" onClickCapture={largarProduto}>
+      <div className={'cat-fixo' + (cabEscondido ? ' escondido' : '')} onClickCapture={largarProduto}>
         <header className="cat-cab" data-secao="cabecalho">
           <div className="cat-cab-in">
             <div className="cat-cab-esq">
