@@ -1612,4 +1612,6 @@ button.cat-banner-meio:active { transform: scale(.995) }
 /* foto do produto em tela cheia com folga em volta (como a iPlace): a foto inteira aparece, um pouco menor */
 @media (min-width: 900px) {
   .cat-detalhe .cat-trilho img { box-sizing: border-box; padding: 12%; object-fit: contain }
+  /* sem moldura: o fundo da foto é o da página (foto de fundo branco se mistura com a página, como na iPlace) */
+  .cat-detalhe .cat-galeria, .cat-detalhe .cat-trilho img { background: var(--bg) }
 }
