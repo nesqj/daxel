@@ -935,14 +935,22 @@ function FormasDePagamento({ preco, pagamento, aPartir, pct }) {
       {pix != null && (
         <div className="cat-formas-grupo">
           <h4>{t('Pix')}</h4>
-          <p><b>{valor(pix)}</b> <span className="cat-formas-verde">{t('{n}% de desconto', { n: pct })}</span></p>
+          <div className="cat-formas-pix"><b>{valor(pix)}</b><span className="cat-formas-selo">{t('{n}% de desconto', { n: pct })}</span></div>
         </div>
       )}
       {vezes.length > 0 && (
         <div className="cat-formas-grupo">
           <h4>{t('Cartão de crédito')}</h4>
-          <ul>
-            {vezes.map((n) => <li key={n}><span>{n}x</span><span>{valor(valorDaParcela(preco, n, taxa(n)))}</span><span>{taxa(n) > 0 ? t('Total {valor}', { valor: valor(n === 1 ? totalNoCartao(preco, taxa(n)) : valorDaParcela(preco, n, taxa(n)) * n) }) : t('sem juros')}</span></li>)}
+          {/* uma caixinha por parcela: "3x de R$ 337,32" e, embaixo, "sem juros" ou o total */}
+          <ul className="cat-formas-parcelas">
+            {vezes.map((n) => (
+              <li key={n}>
+                <span><b>{n}x</b> {t('de')} {valor(valorDaParcela(preco, n, taxa(n)))}</span>
+                {taxa(n) > 0
+                  ? <small>{t('Total {valor}', { valor: valor(n === 1 ? totalNoCartao(preco, taxa(n)) : valorDaParcela(preco, n, taxa(n)) * n) })}</small>
+                  : <small className="cat-formas-verde">{t('sem juros')}</small>}
+              </li>
+            ))}
           </ul>
         </div>
       )}
