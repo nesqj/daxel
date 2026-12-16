@@ -297,7 +297,7 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
                 ? (form.categoria ? t('Vazio: usa o da categoria ({n}%). Digite outro valor só para este produto.', { n: daCategoria }) : t('Digite o desconto no Pix deste produto.'))
                 : form.categoria ? t('Só este produto. Apague para voltar ao da categoria ({n}%).', { n: daCategoria }) : t('Desconto no Pix deste produto.')}</small>
               {vale > 0 && base > 0 && <small className="dv-nota dx-promo-ok">{t('No catálogo: {valor} no Pix, com "{n}% de desconto no Pix" escrito embaixo.', { valor: moeda(precoNoPix(base), idioma()), n: vale })}</small>}
-              <small className="dv-nota">{t('O preço acima já é o do Pix: o desconto só aparece escrito. No cartão, o preço sobe pela taxa da maquininha.')}</small>
+              <small className="dv-nota">{t('O preço acima é o do Pix. No cartão, o preço sobe para o Pix sair esse tanto mais barato (ou pela taxa da maquininha, se ela for maior).')}</small>
             </label>
           )
         })()}

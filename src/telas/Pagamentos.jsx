@@ -102,7 +102,7 @@ export default function Pagamentos({ dados, executar, irPara }) {
         </Quadro>
 
         <Quadro titulo={t('Desconto no Pix')} resumo={resumoPix} aberto={aberto === 'pix'} alternar={() => alternar('pix')}>
-          <p className="pf-dica pg-dica">{t('O preço do produto já é o do Pix: o desconto só aparece escrito ("7% de desconto no Pix"), sem mudar o valor. Um produto pode ter um diferente: abra o produto em Catálogo e mude em "Desconto no Pix".')}</p>
+          <p className="pf-dica pg-dica">{t('O preço do produto é o do Pix. No cartão, o preço sobe para o Pix sair esse tanto mais barato; se a taxa da maquininha for maior, vale a taxa. Um produto pode ter um diferente: abra o produto em Catálogo e mude em "Desconto no Pix".')}</p>
           {dados.categorias.length === 0
             ? <p className="pf-dica pg-dica">{t('Você ainda não tem categorias.')} <button type="button" className="link pequeno" onClick={() => irPara('categorias')}>{t('Criar categorias')}</button></p>
             : (

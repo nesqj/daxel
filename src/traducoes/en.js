@@ -1084,7 +1084,7 @@ export default {
   'O preço muda conforme a opção.': 'The price changes with the option.',
   'Todas as opções com o mesmo preço.': 'All options have the same price.',
   'No catálogo: {valor} no Pix, com "{n}% de desconto no Pix" escrito embaixo.': 'In the catalog: {valor} with Pix, with "{n}% Pix discount" written below.',
-  'O preço acima já é o do Pix: o desconto só aparece escrito. No cartão, o preço sobe pela taxa da maquininha.': 'The price above is already the Pix price: the discount is only shown as text. On card, the price goes up by the card machine fee.',
+  'O preço acima é o do Pix. No cartão, o preço sobe para o Pix sair esse tanto mais barato (ou pela taxa da maquininha, se ela for maior).': 'The price above is the Pix price. On card, the price goes up so Pix is that much cheaper (or by the card machine fee, if it is higher).',
   'Aparece "{n}% de desconto no Pix"': 'Shows "{n}% Pix discount"',
-  'O preço do produto já é o do Pix: o desconto só aparece escrito ("7% de desconto no Pix"), sem mudar o valor. Um produto pode ter um diferente: abra o produto em Catálogo e mude em "Desconto no Pix".': 'The product price is already the Pix price: the discount is only shown as text ("7% Pix discount"), without changing the value. A product can have a different one: open it in Catalog and change "Pix discount".',
+  'O preço do produto é o do Pix. No cartão, o preço sobe para o Pix sair esse tanto mais barato; se a taxa da maquininha for maior, vale a taxa. Um produto pode ter um diferente: abra o produto em Catálogo e mude em "Desconto no Pix".': 'The product price is the Pix price. On card, the price goes up so Pix is that much cheaper; if the card machine fee is higher, the fee is used. A product can have a different one: open it in Catalog and change "Pix discount".',
 }
