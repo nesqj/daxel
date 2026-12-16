@@ -3,7 +3,7 @@
 // Pix: o desconto de cada categoria (cada produto pode ter o seu, no cadastro do produto).
 import { useState } from 'react'
 import { t } from '../i18n.js'
-import { PARCELAS, PIX_DESCONTOS, condicoesPreco, moeda, pixValido, precoNoPix, taxaParaCampo, lerTaxa, totalNoCartao, valorDaParcela } from '../dominio/catalogo.js'
+import { PARCELAS, condicoesPreco, moeda, pixValido, precoNoPix, taxaParaCampo, lerTaxa, totalNoCartao, valorDaParcela } from '../dominio/catalogo.js'
 import { salvarPagamentos } from '../casos-de-uso/catalogo.js'
 
 const EXEMPLO = 100000 // as contas de exemplo usam um produto de R$ 1.000,00
@@ -13,7 +13,7 @@ const formDe = (dados) => {
   return {
     parcelas: c.parcelas,
     taxas: Array.from({ length: 24 }, (_, i) => taxaParaCampo(c.taxas_cartao[i] || 0)),
-    pix: Object.fromEntries(dados.categorias.map((cat) => [cat.id, pixValido(cat.pix_desconto)])),
+    pix: Object.fromEntries(dados.categorias.map((cat) => [cat.id, pixValido(cat.pix_desconto) ? String(pixValido(cat.pix_desconto)) : ''])),
   }
 }
 const opcoesCom = (lista, atual) => (lista.includes(atual) ? lista : [...lista, atual].sort((a, b) => a - b))
@@ -86,10 +86,12 @@ export default function Pagamentos({ dados, executar, irPara }) {
               <div className="pg-pix">
                 {dados.categorias.map((c) => (
                   <label key={c.id} className="pg-pix-linha">
-                    <span>{c.nome}{form.pix[c.id] > 0 && <small>{t('{a} vira {b} no Pix', { a: moeda(EXEMPLO), b: moeda(precoNoPix(EXEMPLO, form.pix[c.id])) })}</small>}</span>
-                    <select value={form.pix[c.id]} onChange={(e) => setForm({ ...form, pix: { ...form.pix, [c.id]: Number(e.target.value) } })}>
-                      {opcoesCom(PIX_DESCONTOS, form.pix[c.id]).map((n) => <option key={n} value={n}>{n ? n + '%' : t('Sem desconto')}</option>)}
-                    </select>
+                    <span>{c.nome}{pixValido(form.pix[c.id]) > 0 && <small>{t('{a} vira {b} no Pix', { a: moeda(EXEMPLO), b: moeda(precoNoPix(EXEMPLO, pixValido(form.pix[c.id]))) })}</small>}</span>
+                    <span className="pg-taxa pg-pix-campo">
+                      <input inputMode="numeric" placeholder="0" aria-label={t('Desconto no Pix de {nome}', { nome: c.nome })} value={form.pix[c.id]}
+                        onChange={(e) => setForm({ ...form, pix: { ...form.pix, [c.id]: e.target.value.replace(/\D/g, '').slice(0, 2) } })} />
+                      <span>%</span>
+                    </span>
                   </label>
                 ))}
               </div>

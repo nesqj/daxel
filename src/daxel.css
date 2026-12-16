@@ -779,3 +779,8 @@ body:has(.dx-editor) { overflow: hidden }
   .tela-registro form .pg-taxa input:not([type=checkbox]) { width: 60px }
   .tela-registro form .pf-grupo label.pg-pix-linha select { width: 120px }
 }
+
+/* desconto no Pix: o lojista digita o número (com o % ao lado) */
+.pg-pix-linha > span.pg-pix-campo { flex: none; flex-direction: row; align-items: center; gap: 6px; color: var(--mut); font-weight: 400 }
+.dx-pix-campo { max-width: 160px }
+.dx-pix-campo input::placeholder { color: var(--placeholder) }

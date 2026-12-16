@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { idioma, t } from '../i18n.js'
-import { MAX_FOTOS, PIX_DESCONTOS, desconto, fotoPequena, lerPreco, moeda, pixValido, precoNoPix, precoParaCampo } from '../dominio/catalogo.js'
+import { MAX_FOTOS, desconto, fotoPequena, lerPreco, moeda, pixValido, precoNoPix, precoParaCampo } from '../dominio/catalogo.js'
 import { duplicarProduto, excluirProduto, salvarProduto } from '../casos-de-uso/catalogo.js'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { aviso, confirmar } from '../componentes/avisos-tela.jsx'
@@ -167,13 +167,16 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
           const daCategoria = pixValido(dados.categorias.find((c) => c.id === form.categoria)?.pix_desconto)
           const vale = form.pix === '' ? daCategoria : pixValido(form.pix)
           const base = form.emPromocao ? lerPreco(form.promo) : lerPreco(form.preco)
-          const lista = form.pix === '' || PIX_DESCONTOS.includes(Number(form.pix)) ? PIX_DESCONTOS : [...PIX_DESCONTOS, Number(form.pix)].sort((a, b) => a - b)
+          // vazio = o da categoria (aparece apagado no campo); digitar um número vale só para este produto (0 = sem desconto)
           return (
             <label>{t('Desconto no Pix')}
-              <select value={form.pix} onChange={(e) => setForm({ ...form, pix: e.target.value })}>
-                <option value="">{form.categoria ? t('O da categoria ({valor})', { valor: daCategoria ? daCategoria + '%' : t('sem desconto') }) : t('Sem desconto')}</option>
-                {lista.filter((n) => n > 0 || (form.categoria && daCategoria > 0)).map((n) => <option key={n} value={String(n)}>{n ? n + '%' : t('Sem desconto')}</option>)}
-              </select>
+              <span className="lf-preco dx-pix-campo">
+                <input inputMode="numeric" placeholder={String(daCategoria)} value={form.pix} onChange={(e) => setForm({ ...form, pix: e.target.value.replace(/\D/g, '').slice(0, 2) })} />
+                <span>%</span>
+              </span>
+              <small className="dv-nota">{form.pix === ''
+                ? (form.categoria ? t('Vazio: usa o da categoria ({n}%). Digite outro valor só para este produto.', { n: daCategoria }) : t('Digite o desconto no Pix deste produto.'))
+                : form.categoria ? t('Só este produto. Apague para voltar ao da categoria ({n}%).', { n: daCategoria }) : t('Desconto no Pix deste produto.')}</small>
               {vale > 0 && base > 0 && <small className="dv-nota dx-promo-ok">{t('No catálogo: {valor} no Pix', { valor: moeda(precoNoPix(base, vale), idioma()) })}</small>}
             </label>
           )

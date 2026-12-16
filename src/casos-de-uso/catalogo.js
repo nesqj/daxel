@@ -3,7 +3,7 @@
 // As telas nunca falam com o banco direto: sempre passam por aqui.
 import { t } from '../i18n.js'
 import {
-  aparencia, informacoes, condicoesPreco, lerTaxa, pixValido, MAX_TAXA, condicoesDaLoja, iconeValido, MODELOS_CATEGORIAS, LIMITES_INFO, porOrdem, MAX_FOTOS, MAX_BANNERS, LUGARES_BANNER, bannersDe, bannersCompletos, linkBannerValido, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, limparVariacoes, corValida, enderecoValido, fotoPequena, instagramValido, lerInstagram, lerPreco, lerWhatsapp, whatsappValido,
+  aparencia, informacoes, condicoesPreco, lerTaxa, pixValido, MAX_TAXA, MAX_PIX, condicoesDaLoja, iconeValido, MODELOS_CATEGORIAS, LIMITES_INFO, porOrdem, MAX_FOTOS, MAX_BANNERS, LUGARES_BANNER, bannersDe, bannersCompletos, linkBannerValido, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, limparVariacoes, corValida, enderecoValido, fotoPequena, instagramValido, lerInstagram, lerPreco, lerWhatsapp, whatsappValido,
 } from '../dominio/catalogo.js'
 import { POLITICAS, MAX_POLITICA, textoPadraoPolitica } from '../dominio/politicas.js'
 
@@ -20,6 +20,7 @@ export function salvarProduto(dados, produto, form) {
   if (Number.isNaN(preco)) return { erro: t('Preço inválido. Exemplo: 49,90') }
   if (form.descricao.length > 1000) return { erro: t('A descrição pode ter até 1000 caracteres.') }
   if (form.fotos.length > MAX_FOTOS) return { erro: t('Cada produto pode ter até {n} fotos.', { n: MAX_FOTOS }) }
+  if (form.pix != null && (!/^\d{0,2}$/.test(String(form.pix).trim()) || Number(form.pix) > MAX_PIX)) return { erro: t('Desconto no Pix inválido. Use um número de 0 a {max}, ou deixe vazio para usar o da categoria.', { max: MAX_PIX }) }
   const { variacoes, erro: erroVar, nome: nomeVar } = limparVariacoes(form.variacoes)
   if (erroVar) {
     return { erro: {
@@ -196,6 +197,8 @@ export function salvarPagamentos(dados, form) {
     if (!Number.isFinite(numero) || numero < 0 || numero > MAX_TAXA) return { erro: t('Taxa inválida em {n}x. Use um número de 0 a {max}. Exemplo: 4,99', { n, max: MAX_TAXA }) }
     taxas.push(lerTaxa(texto))
   }
+  const ruim = dados.categorias.find((c) => !/^\d{0,2}$/.test(String(form.pix[c.id] ?? '').trim()) || Number(form.pix[c.id]) > MAX_PIX)
+  if (ruim) return { erro: t('Desconto no Pix inválido em "{nome}". Use um número de 0 a {max}.', { nome: ruim.nome, max: MAX_PIX }) }
   const mudaram = dados.categorias.filter((c) => pixValido(form.pix[c.id]) !== pixValido(c.pix_desconto))
   return {
     aplicar: async (R) => {

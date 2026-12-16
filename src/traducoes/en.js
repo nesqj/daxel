@@ -1045,4 +1045,11 @@ export default {
   'Duplicar': 'Duplicate',
   'Mídia': 'Media',
   'Organização do produto': 'Product organization',
+  'Desconto no Pix de {nome}': 'Pix discount for {nome}',
+  'Desconto no Pix inválido em "{nome}". Use um número de 0 a {max}.': 'Invalid Pix discount in "{nome}". Use a number from 0 to {max}.',
+  'Desconto no Pix inválido. Use um número de 0 a {max}, ou deixe vazio para usar o da categoria.': 'Invalid Pix discount. Use a number from 0 to {max}, or leave empty to use the category one.',
+  'Vazio: usa o da categoria ({n}%). Digite outro valor só para este produto.': 'Empty: uses the category one ({n}%). Type another value for this product only.',
+  'Digite o desconto no Pix deste produto.': 'Type the Pix discount for this product.',
+  'Só este produto. Apague para voltar ao da categoria ({n}%).': 'This product only. Clear it to go back to the category one ({n}%).',
+  'Desconto no Pix deste produto.': 'Pix discount for this product.',
 }
