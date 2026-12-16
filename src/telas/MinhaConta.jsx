@@ -28,6 +28,67 @@ export default function MinhaConta({ perfil, nome, email, escuro, onAlternarTema
   }, [loja?.id])
   const temCobranca = plano?.ligada && plano?.plano && !plano?.isenta
 
+  // computador: menu que abre embaixo do nome da loja, no jeito do menu da conta da Shopify
+  // (a loja no alto, as outras lojas, os atalhos e, no fim, quem está logado e o Sair)
+  const [suspenso] = useState(() => window.matchMedia('(min-width: 768px)').matches)
+  useEffect(() => {
+    if (!suspenso) return
+    const tecla = (e) => { if (e.key === 'Escape') onFechar() }
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  }, [suspenso, onFechar])
+  if (suspenso) {
+    const outras = lojas.filter((l) => l.id !== loja?.id)
+    const nomeAtual = nomeDaLoja || loja?.nome || ''
+    return (
+      <div className="sp-conta-fundo" onClick={onFechar}>
+        <div className="sp-conta" role="dialog" aria-label={t('Minha conta')} onClick={(e) => e.stopPropagation()}>
+          {loja && (
+            <div className="sp-conta-bloco">
+              <div className="sp-conta-loja">
+                <span className="sp-conta-sigla">{(nomeAtual.trim()[0] || '?').toUpperCase()}</span>
+                <span className="sp-conta-txt"><b>{nomeAtual}</b><small>{t('Administrador da loja')}</small></span>
+                {plano && <PlanoSelo c={plano} onAbrir={temCobranca ? () => ir('plano') : null} />}
+              </div>
+              {outras.map((l) => (
+                <button key={l.id} type="button" className="sp-conta-item" onClick={() => { onFechar(); onTrocarLoja(l) }}>
+                  <IconeLoja /><span>{l.nome}{l.suspensa && <small className="bad"> · {t('Suspensa')}</small>}</span>
+                </button>
+              ))}
+              {adminPlataforma && (
+                <button type="button" className="sp-conta-item" onClick={() => { onFechar(); onAdmin() }}>
+                  <IconeEscudo /><span>{t('Admin Plataforma')}</span>
+                </button>
+              )}
+            </div>
+          )}
+          <div className="sp-conta-bloco">
+            {loja && <button type="button" className="sp-conta-item" onClick={() => ir('pagamentos')}><IconeCartao /><span>{t('Pagamentos')}</span></button>}
+            {temCobranca && <button type="button" className="sp-conta-item" onClick={() => ir('plano')}><IconeCobranca /><span>{t('Plano e cobrança')}</span></button>}
+            {indicacao && (
+              <button type="button" className="sp-conta-item" onClick={() => ir('indicacao')}>
+                <IconePresente /><span>{t('Indique e ganhe')}</span><small className="mc-item-selo">{t('{pct}% off', { pct: indicacao.desconto_pct })}</small>
+              </button>
+            )}
+            <button type="button" className="sp-conta-item" onClick={() => ir('termos')}><IconeLista /><span>{t('Termos e políticas')}</span></button>
+            <button type="button" className="sp-conta-item" onClick={() => ir('config')}><IconeConfig /><span>{t('Configurações')}</span></button>
+          </div>
+          <div className="sp-conta-bloco">
+            <div className="sp-conta-pessoa">
+              <button type="button" className="sp-conta-foto" onClick={() => setEditandoFoto(true)} aria-label={t('Editar imagem')} title={t('Editar imagem')}>
+                <Avatar perfil={perfil} nome={nome} />
+              </button>
+              <span className="sp-conta-txt"><b>{nome}</b>{email && email !== nome && <small>{email}</small>}</span>
+            </div>
+            <button type="button" className="sp-conta-item" onClick={onSair}><IconeSair /><span>{t('Sair')}</span></button>
+          </div>
+        </div>
+        {editandoFoto && <EditarFoto perfil={perfil} nome={nome} trocar={trocarFoto} onFechar={() => setEditandoFoto(false)} />}
+      </div>
+    )
+  }
+
+  // celular: folha que sobe por cima da tela
   return (
     <FolhaBase classeFundo="mc-fundo" classeFolha="minha-conta" rotulo={t('Minha conta')} onFechar={onFechar} lado="direita">{(fechar) => (<>
         <div className="mc-topo">
