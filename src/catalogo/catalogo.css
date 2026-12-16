@@ -827,12 +827,12 @@ body:has(.cat-detalhe) .cat-fixo { transform: none; transition: none }
 }
 
 /* banner como o da iPlace: no computador, a foto ocupa a largura toda da tela, inteira e sem faixas cinza
-   dos lados (a altura segue o formato da primeira foto; foto ideal: 1557 × 407); a pílula das bolinhas fica metade para fora, no pé */
+   dos lados (a altura segue o formato da primeira foto; foto ideal: 1920 × 600); a pílula das bolinhas fica metade para fora, no pé */
 .cat-banner { overflow: visible; margin-bottom: 18px }
 .cat-banner-trilho { overflow-y: hidden }
 .cat-banner-pontos { bottom: -15px }
 @media (min-width: 768px) {
-  .cat-banner { aspect-ratio: var(--banner-proporcao, 1557 / 407); height: auto; max-height: none; margin-bottom: 22px }
+  .cat-banner { aspect-ratio: var(--banner-proporcao, 1920 / 600); height: auto; max-height: none; margin-bottom: 22px }
   .cat-banner-pontos { bottom: -17px }
 }
 
