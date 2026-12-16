@@ -1492,3 +1492,36 @@ button.cat-banner-meio:active { transform: scale(.995) }
 }
 .cat-ed-moldura span:empty { display: none }
 .cat-ed-moldura.dentro span { bottom: auto; top: 0; border-radius: 0 0 4px 0 }
+
+/* ---------- sacolinha no jeito da sacola da Apple: a gaveta toda rola junto (a lista não fica espremida numa
+   caixinha), opções do produto uma embaixo da outra, resumo com subtotal e entrega, e o botão de enviar
+   sempre à vista no pé da gaveta */
+.cat-item { padding: 22px 0 }
+.cat-item-foto { width: 96px; height: 96px; border-radius: 16px; background: var(--poco) }
+.cat-item-foto img { object-fit: contain; padding: 6px }
+.cat-item-var { display: flex; flex-direction: column; gap: 1px; margin-top: 4px }
+.cat-item-var small { color: var(--mut); font-size: 14px; letter-spacing: -.016em; line-height: 1.35 }
+.cat-sacola-fim { margin-top: 0; padding-top: 6px }
+.cat-sacola .cat-receber > .cat-var-nome { display: block; font-family: var(--fonte-titulo); font-size: 17px; font-weight: 600; letter-spacing: -.022em; color: var(--txt) }
+.cat-resumo { display: grid; gap: 8px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--bd) }
+.cat-resumo-linha { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; letter-spacing: -.016em; color: var(--txt) }
+.cat-resumo-linha span:last-child { font-variant-numeric: tabular-nums }
+.cat-resumo .cat-total { margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--bd) }
+.cat-resumo .cat-obs { margin-top: -4px }
+@media (min-width: 768px) {
+  .cat-fundo.lado .cat-folha { display: block; overflow-y: auto }
+  .cat-fundo.lado .cat-itens { overflow: visible }
+  .cat-fundo.lado .cat-sacola-fim { padding-bottom: 0 }
+  .cat-fundo.lado .cat-sacola .cat-acoes {
+    position: sticky; bottom: 0; z-index: 2; margin: 22px -22px 0; padding: 14px 22px 22px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border-top: 1px solid var(--bd)
+  }
+  .cat-fundo.lado .cat-sacola { padding-bottom: 0 }
+}
+@media (prefers-reduced-transparency: reduce) { .cat-fundo.lado .cat-sacola .cat-acoes { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none } }
+.cat-sacola-mais { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 0 4px }
+@media (min-width: 768px) {
+  .cat-fundo.lado .cat-sacola .cat-acoes { margin-top: 18px; padding: 12px 22px }
+  .cat-fundo.lado .cat-sacola-mais { padding-bottom: 22px }
+}

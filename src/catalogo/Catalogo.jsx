@@ -1293,7 +1293,7 @@ function Sacola({ itens, loja, endereco, troca, mudarTroca, mudarQtd, esvaziar, 
             <span className="cat-item-foto">{p.fotos[0] ? <img src={miniatura(p.fotos[0])} alt="" /> : <IconeSemFoto />}</span>
             <span className="cat-item-txt">
               <b>{p.nome}</b>
-              {escolhas.length > 0 && <small className="cat-item-var">{textoEscolhas(p, escolhas)}</small>}
+              {escolhas.length > 0 && <span className="cat-item-var">{textoEscolhas(p, escolhas).split(' · ').map((x) => <small key={x}>{x}</small>)}</span>}
               <span className="cat-item-baixo">
                 <span className="cat-qtd-botoes">
                   <button onClick={() => mudarQtd(p.id, -1, escolhas)} disabled={qtd === 1} aria-label="-1">−</button>
@@ -1375,18 +1375,24 @@ function Sacola({ itens, loja, endereco, troca, mudarTroca, mudarQtd, esvaziar, 
               <button type="button" onClick={() => mudarTroca(null)}>{t('Tirar')}</button>
             </div>
           )}
-          <div className="cat-total">
-            <span>{t('Total')}</span>
-            <b>{moeda(total, idioma())}</b>
+          <div className="cat-resumo">
+            <div className="cat-resumo-linha"><span>{t('Subtotal')}</span><span>{moeda(total, idioma())}</span></div>
+            {receber && <div className="cat-resumo-linha"><span>{receber === 'retirada' ? t('Retirada') : t('Entrega')}</span><span>{receber === 'retirada' ? t('Grátis') : t('A combinar')}</span></div>}
+            <div className="cat-total">
+              <span>{t('Total')}</span>
+              <b>{moeda(total, idioma())}</b>
+            </div>
+            {temPix && total > 0 && <small className="cat-obs cat-total-pix">{t('ou {valor} no Pix', { valor: moeda(totalPix, idioma()) })}</small>}
+            {semPreco && <small className="cat-obs">{t('+ itens sob consulta')}</small>}
           </div>
-          {temPix && total > 0 && <small className="cat-obs cat-total-pix">{t('{valor} no Pix', { valor: moeda(totalPix, idioma()) })}</small>}
-          {semPreco && <small className="cat-obs">{t('+ itens sob consulta')}</small>}
           <div className="cat-acoes">
             {modos.length > 0 && !receber
               ? <button className="cat-botao cat-sacola-enviar incompleto" onClick={() => setFalta((n) => n + 1)}>{t('Escolha entrega ou retirada')}</button>
               : vazios.length > 0
               ? <button className="cat-botao cat-sacola-enviar incompleto" onClick={(e) => { setFaltaDados((n) => n + 1); e.currentTarget.closest('.cat-sacola-fim')?.querySelector('.cat-entrega-form')?.scrollIntoView({ block: 'center', behavior: semMovimento() ? 'auto' : 'smooth' }) }}>{t('Preencha o endereço de entrega')}</button>
               : <a className="cat-botao cat-sacola-enviar" href={linkWhatsapp(loja.whatsapp, mensagem)} onClick={() => contar(endereco, 'pedido')} target="_blank" rel="noopener noreferrer"><IconeWhats /> {t('Enviar pedido pelo WhatsApp')}</a>}
+          </div>
+          <div className="cat-sacola-mais">
             <button className="cat-sacola-continuar" onClick={fecharFolha}>{t('Continuar comprando')}</button>
             <button className="cat-link" onClick={() => { if (window.confirm(t('Esvaziar a sacolinha?'))) esvaziar() }}>{t('Esvaziar sacolinha')}</button>
           </div>
