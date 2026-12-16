@@ -1615,3 +1615,7 @@ button.cat-banner-meio:active { transform: scale(.995) }
   /* sem moldura: o fundo da foto é o da página (foto de fundo branco se mistura com a página, como na iPlace) */
   .cat-detalhe .cat-galeria, .cat-detalhe .cat-trilho img { background: var(--bg) }
 }
+/* com o produto aberto (computador), o cabeçalho fica sólido: a página de trás não aparece através dele */
+@media (min-width: 900px) {
+  body:has(.cat-detalhe) .cat-fixo { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none }
+}
