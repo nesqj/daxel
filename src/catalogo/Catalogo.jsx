@@ -287,8 +287,9 @@ function Vitrine({ cat, endereco }) {
   const agrupar = inicio && categorias.length > 0
   // Destaques (escolhidos pelo lojista) vêm primeiro, na página inicial; continuam também na categoria deles
   const destaques = agrupar ? filtrados.filter((p) => p.destaque) : []
-  // "Veja o que há de novo.": os destaques; sem destaques, os produtos mais recentes que têm foto
-  const novidades = (destaques.length ? destaques : filtrados.filter((p) => p.fotos[0]).slice(-8).reverse()).slice(0, 10)
+  // "Veja o que há de novo.": os destaques primeiro e, completando, os produtos mais recentes que têm foto
+  // (marcar um destaque para o quadro da categoria não esconde os outros)
+  const novidades = [...destaques, ...filtrados.filter((p) => p.fotos[0] && !p.destaque).reverse()].slice(0, 10)
   const grupos = agrupar
     ? categorias.map((c) => ({ id: c.id, nome: c.nome, lista: filtrados.filter((p) => p.categoria === c.id) }))
       .concat({ id: 'sem', nome: t('Outros'), lista: filtrados.filter((p) => !p.categoria) }).filter((g) => g.lista.length)
