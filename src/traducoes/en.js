@@ -1062,4 +1062,8 @@ export default {
   'Cor da foto {n}': 'Color of photo {n}',
   'Todas as cores': 'All colors',
   'Até {n} fotos. A primeira é a capa. Escolha a cor de cada foto: no catálogo, ao escolher a cor, aparecem as fotos dela.': 'Up to {n} photos. The first is the cover. Pick each photo\'s color: in the catalog, choosing a color shows its photos.',
+  'Mudar a cor desta foto': 'Change this photo\'s color',
+  'Mudar cor': 'Change color',
+  'Aparecem em qualquer cor': 'Shown for any color',
+  'Até {n} fotos no total. Ponha as fotos de cada cor na fileira dela: no catálogo, ao escolher a cor, aparecem as fotos dela.': 'Up to {n} photos in total. Put each color\'s photos in its row: in the catalog, choosing a color shows its photos.',
 }

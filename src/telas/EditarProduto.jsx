@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { idioma, t } from '../i18n.js'
-import { MAX_FOTOS, coresDasFotos, ehGrupoDeCor, desconto, ordenarVariacoes, fotoPequena, lerPreco, moeda, pixValido, precoNoPix, precoParaCampo } from '../dominio/catalogo.js'
+import { MAX_FOTOS, corDoNome, coresDasFotos, ehGrupoDeCor, desconto, ordenarVariacoes, fotoPequena, lerPreco, moeda, pixValido, precoNoPix, precoParaCampo } from '../dominio/catalogo.js'
 import { duplicarProduto, excluirProduto, salvarProduto } from '../casos-de-uso/catalogo.js'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { aviso, confirmar } from '../componentes/avisos-tela.jsx'
@@ -39,12 +39,12 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
   // prévias das fotos novas: liberadas ao fechar
   useEffect(() => () => form.fotos.forEach((f) => f.arquivo && URL.revokeObjectURL(f.previa)), []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  function escolherFotos(e) {
+  function escolherFotos(e, cor = '') {
     const arquivos = [...(e.target.files || [])].filter((f) => f.type.startsWith('image/'))
     e.target.value = ''
     const cabem = MAX_FOTOS - form.fotos.length
     if (arquivos.length > cabem) aviso.alerta(t('Cada produto pode ter até {n} fotos.', { n: MAX_FOTOS }))
-    const novas = arquivos.slice(0, Math.max(0, cabem)).map((arquivo) => ({ arquivo, previa: URL.createObjectURL(arquivo) }))
+    const novas = arquivos.slice(0, Math.max(0, cabem)).map((arquivo) => ({ arquivo, previa: URL.createObjectURL(arquivo), cor }))
     setForm((f) => ({ ...f, fotos: [...f.fotos, ...novas] }))
   }
   function tirarFoto(i) {
@@ -52,8 +52,15 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
   }
   // passa a foto para a esquerda (a primeira é a capa)
   function adiantarFoto(i) {
-    if (i === 0) return
-    setForm((f) => { const l = [...f.fotos]; [l[i - 1], l[i]] = [l[i], l[i - 1]]; return { ...f, fotos: l } })
+    setForm((f) => {
+      const l = [...f.fotos]
+      const grupo = (x) => (cores.includes(x.cor) ? x.cor : '')
+      let j = i - 1
+      while (j >= 0 && grupo(l[j]) !== grupo(l[i])) j--
+      if (j < 0) return f
+      ;[l[j], l[i]] = [l[i], l[j]]
+      return { ...f, fotos: l }
+    })
   }
 
   async function salvar(e, fechar) {
@@ -61,7 +68,8 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
     setSalvando(true)
     // acréscimos na ordem das opções (só das variações com "preço diferente por opção" ligado)
     const variacoes = form.variacoes.map((g) => ({ ...g, extras: g.comPreco ? g.opcoes.map((o) => g.extras?.[o] ?? '') : undefined }))
-    const ok = await executar(salvarProduto(dados, produto, { ...form, variacoes }), produto ? t('Produto salvo.') : t('Produto cadastrado.'))
+    // fotos na ordem das fileiras (a capa é a primeira); cor que saiu da variação volta para "todas as cores"
+    const ok = await executar(salvarProduto(dados, produto, { ...form, variacoes, fotos: grupos.flatMap((g) => g.fotos.map(({ x }) => ({ ...x, cor: g.cor }))) }), produto ? t('Produto salvo.') : t('Produto cadastrado.'))
     setSalvando(false)
     if (ok) fechar()
   }
@@ -89,35 +97,63 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
   // cores do produto (da variação "Cor"): cada foto pode ser de uma cor; no catálogo, escolher a cor mostra as fotos dela
   const cores = (form.variacoes.find((g) => ehGrupoDeCor(g))?.opcoes || []).filter(Boolean)
   const mudarCorDaFoto = (i, cor) => setForm((f) => ({ ...f, fotos: f.fotos.map((x, k) => (k === i ? { ...x, cor } : x)) }))
+  // as fotos ficam em grupos: primeiro as de todas as cores, depois uma fileira para cada cor
+  const grupoDe = (x) => (cores.includes(x.cor) ? x.cor : '')
+  const grupos = ['', ...cores].map((cor) => ({ cor, fotos: form.fotos.map((x, i) => ({ x, i })).filter(({ x }) => grupoDe(x) === cor) }))
+  // a capa é a primeira foto da primeira fileira que tiver fotos
+  const capa = grupos.find((g) => g.fotos.length)?.fotos[0]?.i
+  const fotoNaTela = ({ x, i }, k) => (
+    <div key={x.caminho || x.previa} className="dx-foto-item">
+      <img src={x.previa} alt="" />
+      {i === capa && <span className="dx-capa">{t('Capa')}</span>}
+      <button type="button" className="dx-foto-x" onClick={() => tirarFoto(i)} aria-label={t('Tirar foto')}><IconeFechar /></button>
+      {k > 0 && <button type="button" className="dx-foto-mover" onClick={() => adiantarFoto(i)} aria-label={t('Mover para a esquerda')} title={t('Mover para a esquerda')}><IconeEsquerda /></button>}
+      {cores.length > 0 && (
+        <label className="dx-foto-trocar" title={t('Mudar a cor desta foto')}>
+          <span aria-hidden="true">{t('Mudar cor')}</span>
+          <select value={grupoDe(x)} onChange={(e) => mudarCorDaFoto(i, e.target.value)} aria-label={t('Cor da foto {n}', { n: k + 1 })}>
+            <option value="">{t('Todas as cores')}</option>
+            {cores.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
+      )}
+    </div>
+  )
+  const botaoMais = (cor, vazio) => form.fotos.length < MAX_FOTOS && (
+    <label className="dx-foto-add">
+      <IconeFoto />
+      <span>{vazio ? t('Adicionar fotos') : t('Mais fotos')}</span>
+      <input type="file" accept="image/*" multiple hidden onChange={(e) => escolherFotos(e, cor)} />
+    </label>
+  )
 
   // pedaços do formulário: a folha (celular) e a página (computador) usam os mesmos, só arrumados de outro jeito
   const partes = (fechar) => ({
     fotos: <>
-        <div className="dx-fotos">
-          {form.fotos.map((f, i) => (
-            <div key={f.caminho || f.previa} className="dx-foto-item">
-              <img src={f.previa} alt="" />
-              {i === 0 && <span className="dx-capa">{t('Capa')}</span>}
-              <button type="button" className="dx-foto-x" onClick={() => tirarFoto(i)} aria-label={t('Tirar foto')}><IconeFechar /></button>
-              {i > 0 && <button type="button" className="dx-foto-mover" onClick={() => adiantarFoto(i)} aria-label={t('Mover para a esquerda')} title={t('Mover para a esquerda')}><IconeEsquerda /></button>}
-              {cores.length > 0 && (
-                <select className="dx-foto-cor" value={cores.includes(f.cor) ? f.cor : ''} onChange={(e) => mudarCorDaFoto(i, e.target.value)} aria-label={t('Cor da foto {n}', { n: i + 1 })}>
-                  <option value="">{t('Todas as cores')}</option>
-                  {cores.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
-              )}
-            </div>
-          ))}
-          {form.fotos.length < MAX_FOTOS && (
-            <label className="dx-foto-add">
-              <IconeFoto />
-              <span>{form.fotos.length ? t('Mais fotos') : t('Adicionar fotos')}</span>
-              <input type="file" accept="image/*" multiple hidden onChange={escolherFotos} />
-            </label>
-          )}
-        </div>
+        {cores.length === 0 ? (
+          <div className="dx-fotos">
+            {grupos[0].fotos.map(fotoNaTela)}
+            {botaoMais('', !form.fotos.length)}
+          </div>
+        ) : (
+          <div className="dx-fotos-cores">
+            {grupos.map((g) => (
+              <div key={g.cor || 'todas'} className="dx-fotos-grupo">
+                <span className="dx-fotos-grupo-nome">
+                  {g.cor ? <i className="dx-fotos-bolinha" style={{ background: corDoNome(g.cor) || 'var(--campo)' }} /> : null}
+                  <b>{g.cor || t('Todas as cores')}</b>
+                  <small>{g.cor ? t('{n} foto(s)', { n: g.fotos.length }) : t('Aparecem em qualquer cor')}</small>
+                </span>
+                <div className="dx-fotos">
+                  {g.fotos.map(fotoNaTela)}
+                  {botaoMais(g.cor, !g.fotos.length)}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
         <small className="dv-nota">{cores.length
-          ? t('Até {n} fotos. A primeira é a capa. Escolha a cor de cada foto: no catálogo, ao escolher a cor, aparecem as fotos dela.', { n: MAX_FOTOS })
+          ? t('Até {n} fotos no total. Ponha as fotos de cada cor na fileira dela: no catálogo, ao escolher a cor, aparecem as fotos dela.', { n: MAX_FOTOS })
           : t('Até {n} fotos. A primeira é a capa do produto.', { n: MAX_FOTOS })}</small>
 
         </>,

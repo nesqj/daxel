@@ -785,11 +785,23 @@ body:has(.dx-editor) { overflow: hidden }
 .dx-pix-campo { max-width: 160px }
 .dx-pix-campo input::placeholder { color: var(--placeholder) }
 
-/* cor de cada foto (produto com variação "Cor"): a escolha fica embaixo da foto */
-.dx-foto-item:has(.dx-foto-cor) { height: auto; overflow: visible; background: none }
-.dx-foto-item:has(.dx-foto-cor) img { display: block; height: 96px; border-radius: 12px; background: var(--campo) }
-.layout .dx-foto-cor {
-  display: block; width: 96px; min-height: 0; height: 28px; margin-top: 6px; padding: 0 22px 0 8px;
-  border-radius: 8px; font-size: 12px; font-weight: 500; text-overflow: ellipsis
+/* fotos do produto com cores: uma fileira para "todas as cores" e uma para cada cor, cada uma com o seu "Mais fotos";
+   "Mudar cor" no pé da foto passa ela para outra fileira */
+.dx-fotos-cores { display: flex; flex-direction: column; gap: 14px }
+.dx-fotos-grupo { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--bd) }
+.dx-fotos-grupo:first-child { padding-top: 0; border-top: 0 }
+.dx-fotos-grupo-nome { display: flex; align-items: center; gap: 8px; font-size: 13px }
+.dx-fotos-grupo-nome b { font-weight: 600 }
+.dx-fotos-grupo-nome small { color: var(--mut); font-size: 12px }
+.dx-fotos-bolinha { flex: none; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .45) }
+.dx-fotos-grupo .dx-foto-add { height: 96px }
+.dx-foto-trocar { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; justify-content: center; padding: 3px 6px; border-radius: 6px; background: #000b; color: #fff; font-size: 11px; font-weight: 600; opacity: 0; transition: opacity .15s; cursor: pointer }
+.dx-foto-item:hover .dx-foto-trocar, .dx-foto-trocar:focus-within { opacity: 1 }
+@media (hover: none) { .dx-foto-trocar { opacity: 1 } }
+.layout .dx-foto-trocar select { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; opacity: 0; cursor: pointer }
+.dx-foto-item:has(.dx-foto-trocar) .dx-capa { top: 6px; bottom: auto }
+/* cor ainda sem foto: só um botão fino "Adicionar fotos" (não ocupa o espaço de uma foto) */
+.dx-fotos-grupo .dx-fotos:not(:has(.dx-foto-item)) .dx-foto-add {
+  flex: 0 0 auto; width: auto; height: 36px; display: inline-flex; flex-direction: row; align-items: center; gap: 6px; padding: 0 14px; font-size: 13px
 }
-.dx-foto-item:has(.dx-foto-cor) .dx-capa { top: 72px; bottom: auto }
+.dx-fotos-grupo .dx-fotos:not(:has(.dx-foto-item)) .dx-foto-add svg { width: 16px; height: 16px }
