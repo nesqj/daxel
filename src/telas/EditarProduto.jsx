@@ -5,7 +5,7 @@ import { MAX_FOTOS, corDoNome, coresDasFotos, ehGrupoDeCor, desconto, ordenarVar
 import { duplicarProduto, excluirProduto, salvarProduto } from '../casos-de-uso/catalogo.js'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { aviso, confirmar } from '../componentes/avisos-tela.jsx'
-import { IconeEsquerda, IconeFechar, IconeFoto } from '../componentes/icones.jsx'
+import { IconeEsquerda, IconeEstrela, IconeFechar, IconeFoto } from '../componentes/icones.jsx'
 import FolhaBase from '../componentes/FolhaBase.jsx'
 import EditarVariacoes from '../componentes/EditarVariacoes.jsx'
 
@@ -184,9 +184,7 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
       {i === capa && <span className="dx-capa">{t('Capa')}</span>}
       <button type="button" className="dx-foto-x" onClick={() => tirarFoto(i)} aria-label={t('Tirar foto')}><IconeFechar /></button>
       {i !== capa && (
-        <span className="dx-foto-barra">
-          <button type="button" className="dx-foto-acao" onClick={() => usarComoCapa(i)}>{t('Usar como capa')}</button>
-        </span>
+        <button type="button" className="dx-foto-tornar-capa" onClick={() => usarComoCapa(i)} aria-label={t('Usar como capa')} title={t('Usar como capa')}><IconeEstrela /></button>
       )}
     </div>
   )

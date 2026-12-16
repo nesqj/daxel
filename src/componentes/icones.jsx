@@ -77,6 +77,9 @@ export const IconeCobranca = () => (
 export const IconeCaixa = () => (
   <Svg><rect x="3" y="7" width="18" height="12" rx="2" /><path d="M3 11h18" /><circle cx="12" cy="15" r="1.6" /><path d="M7 7V5h10v2" /></Svg>
 )
+export const IconeEstrela = () => (
+  <Svg size={22}><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" /></Svg>
+)
 export const IconeFechar = () => (
   <Svg size={22}><path d="M6 6l12 12M18 6L6 18" /></Svg>
 )

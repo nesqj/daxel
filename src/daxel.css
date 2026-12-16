@@ -795,16 +795,16 @@ body:has(.dx-editor) { overflow: hidden }
 .dx-fotos-grupo-nome small { color: var(--mut); font-size: 12px }
 .dx-fotos-bolinha { flex: none; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .45) }
 .dx-fotos-grupo .dx-foto-add { height: 96px }
-/* pé da foto (aparece ao passar o mouse; no celular, sempre): "Capa" (usar como capa) e "Cor" (mudar a cor) */
-.dx-foto-barra { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; gap: 4px; opacity: 0; transition: opacity .15s }
-.dx-foto-item:hover .dx-foto-barra, .dx-foto-barra:focus-within { opacity: 1 }
-@media (hover: none) { .dx-foto-barra { opacity: 1 } }
-.layout .dx-foto-acao {
-  position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; height: 22px; margin: 0; padding: 0 4px;
-  border: 0; border-radius: 6px; background: #000b; color: #fff; font-size: 11px; font-weight: 600; box-shadow: none; filter: none; cursor: pointer
+/* estrela redonda no canto (igual ao X): usar esta foto como capa; aparece ao passar o mouse (no celular, sempre) */
+.layout .dx-foto-tornar-capa {
+  position: absolute; top: 5px; left: 5px; width: 28px; height: 28px; min-height: 0; margin: 0; padding: 0; border: none; border-radius: 50%;
+  background: #000b; color: #fff; display: grid; place-items: center; box-shadow: none; filter: none; cursor: pointer; opacity: 0; transition: opacity .15s
 }
-.layout .dx-foto-acao:hover { background: #000 }
-.dx-foto-item:has(.dx-foto-barra) .dx-capa { top: 6px; bottom: auto }
+.dx-foto-tornar-capa svg { width: 15px; height: 15px }
+.layout .dx-foto-tornar-capa:hover { background: #000 }
+.dx-foto-item:hover .dx-foto-tornar-capa, .dx-foto-tornar-capa:focus-visible { opacity: 1 }
+@media (hover: none) { .dx-foto-tornar-capa { opacity: 1 } }
+.dx-capa { top: 6px; bottom: auto }
 /* cor ainda sem foto: só um botão fino "Adicionar fotos" (não ocupa o espaço de uma foto) */
 .dx-fotos-grupo .dx-fotos:not(:has(.dx-foto-item)) .dx-foto-add {
   flex: 0 0 auto; width: auto; height: 36px; display: inline-flex; flex-direction: row; align-items: center; gap: 6px; padding: 0 14px; font-size: 13px
