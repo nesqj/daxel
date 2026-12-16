@@ -5,6 +5,20 @@ import { useState } from 'react'
 import { t } from '../i18n.js'
 import { PARCELAS, condicoesPreco, moeda, pixValido, precoNoPix, taxaParaCampo, lerTaxa, totalNoCartao, valorDaParcela } from '../dominio/catalogo.js'
 import { salvarPagamentos } from '../casos-de-uso/catalogo.js'
+import { IconeDireita } from '../componentes/icones.jsx'
+
+// quadro que abre e fecha: fechado, mostra só o título e um resumo do que está configurado
+function Quadro({ titulo, resumo, aberto, alternar, children }) {
+  return (
+    <div className={'pf-grupo pg-quadro' + (aberto ? ' aberto' : '')}>
+      <button type="button" className="pg-quadro-topo" aria-expanded={aberto} onClick={alternar}>
+        <span><b className="pg-titulo">{titulo}</b><small>{resumo}</small></span>
+        <IconeDireita />
+      </button>
+      {aberto && <div className="pg-quadro-corpo">{children}</div>}
+    </div>
+  )
+}
 
 const EXEMPLO = 100000 // as contas de exemplo usam um produto de R$ 1.000,00
 
@@ -23,6 +37,17 @@ export default function Pagamentos({ dados, executar, irPara }) {
   const [salvando, setSalvando] = useState(false)
   const mudou = JSON.stringify(form) !== JSON.stringify(formDe(dados))
   const proprios = dados.produtos.filter((p) => p.pix_desconto != null).length
+  const [aberto, setAberto] = useState(null) // 'cartao', 'pix' ou nenhum (os dois começam fechados)
+  const alternar = (q) => setAberto((a) => (a === q ? null : q))
+  // resumos dos quadros fechados
+  const comTaxa = form.taxas.slice(0, form.parcelas).some((x) => lerTaxa(x) > 0)
+  const resumoCartao = form.parcelas > 1
+    ? t('Até {n}x', { n: form.parcelas }) + ' · ' + (comTaxa ? t('com a taxa da maquininha') : t('sem juros'))
+    : t('Não parcela')
+  const pixes = dados.categorias.map((c) => pixValido(form.pix[c.id]) || 0)
+  const resumoPix = !pixes.length || pixes.every((x) => !x) ? t('Sem desconto')
+    : pixes.every((x) => x === pixes[0]) ? t('{n}% em todas as categorias', { n: pixes[0] })
+      : t('De {a}% a {b}%, conforme a categoria', { a: Math.min(...pixes), b: Math.max(...pixes) })
 
   async function salvar(e) {
     e?.preventDefault()
@@ -40,8 +65,7 @@ export default function Pagamentos({ dados, executar, irPara }) {
       <p className="texto-precos">{t('Como o cliente paga: o desconto no Pix e as parcelas no cartão com a taxa da sua maquininha.')}</p>
 
       <form className="pf" onSubmit={salvar}>
-        <div className="pf-grupo">
-          <h3 className="pg-titulo">{t('Cartão de crédito')}</h3>
+        <Quadro titulo={t('Cartão de crédito')} resumo={resumoCartao} aberto={aberto === 'cartao'} alternar={() => alternar('cartao')}>
           <label>{t('Parcelar em até')}
             <select value={form.parcelas} onChange={(e) => setForm({ ...form, parcelas: Number(e.target.value) })}>
               {opcoesCom(PARCELAS, form.parcelas).map((n) => <option key={n} value={n}>{n > 1 ? t('{n}x', { n }) : t('Não parcelar (não mostrar)')}</option>)}
@@ -75,10 +99,9 @@ export default function Pagamentos({ dados, executar, irPara }) {
               })}
             </div>
           </>}
-        </div>
+        </Quadro>
 
-        <div className="pf-grupo">
-          <h3 className="pg-titulo">{t('Desconto no Pix')}</h3>
+        <Quadro titulo={t('Desconto no Pix')} resumo={resumoPix} aberto={aberto === 'pix'} alternar={() => alternar('pix')}>
           <p className="pf-dica pg-dica">{t('Escolha o desconto de cada categoria. Um produto pode ter um desconto diferente: abra o produto em Catálogo e mude em "Desconto no Pix".')}</p>
           {dados.categorias.length === 0
             ? <p className="pf-dica pg-dica">{t('Você ainda não tem categorias.')} <button type="button" className="link pequeno" onClick={() => irPara('categorias')}>{t('Criar categorias')}</button></p>
@@ -97,7 +120,7 @@ export default function Pagamentos({ dados, executar, irPara }) {
               </div>
             )}
           {proprios > 0 && <p className="pf-dica pg-dica">{t('{n} produto(s) com desconto próprio, que vale no lugar do da categoria.', { n: proprios })}</p>}
-        </div>
+        </Quadro>
 
         <button type="submit" className="pf-salvar so-celular" disabled={!mudou || salvando}>{salvando ? t('Salvando...') : t('Salvar')}</button>
       </form>

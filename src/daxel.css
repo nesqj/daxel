@@ -805,3 +805,15 @@ body:has(.dx-editor) { overflow: hidden }
   flex: 0 0 auto; width: auto; height: 36px; display: inline-flex; flex-direction: row; align-items: center; gap: 6px; padding: 0 14px; font-size: 13px
 }
 .dx-fotos-grupo .dx-fotos:not(:has(.dx-foto-item)) .dx-foto-add svg { width: 16px; height: 16px }
+
+/* Pagamentos: quadros que abrem e fecham (fechados, mostram o título e um resumo) */
+.layout .pg-quadro-topo {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 0; margin: 0; padding: 0;
+  border: 0; background: none; box-shadow: none; filter: none; color: var(--txt); text-align: left; cursor: pointer
+}
+.pg-quadro-topo > span { display: flex; flex-direction: column; gap: 3px; min-width: 0 }
+.pg-quadro-topo small { color: var(--mut); font-size: 13px; font-weight: 500 }
+.pg-quadro-topo > svg { flex: none; width: 18px; height: 18px; color: var(--mut); transform: rotate(90deg); transition: transform .2s ease }
+.pg-quadro.aberto .pg-quadro-topo > svg { transform: rotate(-90deg) }
+.pg-quadro-corpo { display: flex; flex-direction: column; gap: 12px; margin-top: 14px }
+@media (prefers-reduced-motion: reduce) { .pg-quadro-topo > svg { transition: none } }

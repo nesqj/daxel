@@ -1066,4 +1066,8 @@ export default {
   'Mudar cor': 'Change color',
   'Aparecem em qualquer cor': 'Shown for any color',
   'Até {n} fotos no total. Ponha as fotos de cada cor na fileira dela: no catálogo, ao escolher a cor, aparecem as fotos dela.': 'Up to {n} photos in total. Put each color\'s photos in its row: in the catalog, choosing a color shows its photos.',
+  'com a taxa da maquininha': 'with the card machine fee',
+  'Não parcela': 'No installments',
+  '{n}% em todas as categorias': '{n}% in all categories',
+  'De {a}% a {b}%, conforme a categoria': '{a}% to {b}%, by category',
 }
