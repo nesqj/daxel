@@ -225,3 +225,67 @@ form.sp-busca { position: relative; justify-self: center; width: min(560px, 100%
 .sp-conta .sp-conta-foto { flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; overflow: hidden; cursor: pointer }
 .sp-conta .sp-conta-foto .avatar { width: 32px; height: 32px; font-size: 13px }
 .sp-conta-logo { object-fit: contain; background: #fff; border: 1px solid var(--bd) }
+
+/* ---------- Início no jeito da Shopify: período, cartão com os 4 números e o gráfico de linha, mais vistos e "Para fazer" */
+.sp-inicio-est { display: flex; flex-direction: column; gap: 12px }
+.sp-periodo { display: inline-flex; align-self: flex-start; padding: 2px; gap: 2px; border-radius: 10px; background: var(--card); border: 1px solid var(--bd); box-shadow: var(--sp-sombra) }
+.layout .sp-periodo button { min-height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--mut); font-size: 13px; font-weight: 600; box-shadow: none; filter: none }
+.layout .sp-periodo button:hover { color: var(--txt); background: var(--sp-item-hover) }
+.layout .sp-periodo button.on { background: var(--sp-aba-on); color: var(--txt) }
+.layout.modo-loja .sp-met-cartao { margin: 0; padding: 8px 8px 12px }
+.sp-mets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px }
+.layout .sp-met {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 0; padding: 10px 12px; border: 0; border-radius: 8px;
+  background: none; color: var(--txt); text-align: left; box-shadow: none; filter: none; cursor: pointer; transition: background-color .15s
+}
+.layout .sp-met:hover { background: var(--sp-item-hover) }
+.layout .sp-met.on { background: var(--sp-aba-on) }
+.sp-met small { color: var(--mut); font-size: 12px; font-weight: 600; text-decoration: underline dotted; text-underline-offset: 3px }
+.sp-met > span { display: flex; align-items: baseline; gap: 8px }
+.sp-met b { font-size: 20px; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums }
+.sp-met-var { font-size: 12px; font-weight: 600; color: var(--mut) }
+.sp-met-var.sobe { color: #29845a }
+.sp-met-var.desce { color: #c70a24 }
+:root:not([data-theme="light"]) .sp-met-var.sobe { color: #4fc38a }
+:root:not([data-theme="light"]) .sp-met-var.desce { color: #ff8a8a }
+.sp-graf { position: relative; height: 220px; margin: 0 4px; touch-action: pan-y; cursor: crosshair }
+.sp-graf svg { display: block; overflow: visible }
+.sp-graf-grade { stroke: var(--bd); stroke-width: 1 }
+.sp-graf-txt { fill: var(--mut); font-size: 11px; font-variant-numeric: tabular-nums }
+.sp-graf-linha { fill: none; stroke: var(--marca); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+.sp-graf-anterior { fill: none; stroke: color-mix(in srgb, var(--marca) 45%, transparent); stroke-width: 2; stroke-dasharray: 4 4; stroke-linejoin: round }
+.sp-graf-mira { stroke: var(--bd-forte); stroke-width: 1 }
+.sp-graf-ponto { fill: var(--marca); stroke: var(--card); stroke-width: 2 }
+.sp-graf-ponto.anterior { fill: color-mix(in srgb, var(--marca) 45%, var(--card)) }
+.sp-graf-dica {
+  position: absolute; top: 4px; z-index: 2; display: flex; flex-direction: column; gap: 4px; min-width: 170px; padding: 8px 10px; margin-left: 12px;
+  border-radius: 10px; background: var(--card); border: 1px solid var(--bd); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); font-size: 12px; pointer-events: none
+}
+.sp-graf-dica.esq { transform: translateX(calc(-100% - 24px)) }
+.sp-graf-dica span { display: flex; align-items: center; gap: 6px; color: var(--mut); white-space: nowrap }
+.sp-graf-dica b { margin-left: auto; padding-left: 12px; color: var(--txt); font-variant-numeric: tabular-nums }
+.sp-cor { flex: none; width: 10px; height: 3px; border-radius: 2px; background: var(--marca) }
+.sp-cor.anterior { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--marca) 45%, transparent) 0 3px, transparent 3px 5px) }
+.sp-legenda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 4px 12px 0; color: var(--mut); font-size: 12px }
+.sp-legenda span { display: inline-flex; align-items: center; gap: 6px }
+.sp-legenda .link { margin-left: auto; padding: 0; font-size: 12px }
+.sp-inicio-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start }
+.sp-inicio-grade > :only-child { grid-column: 1 / -1 }
+.layout.modo-loja .sp-lista-cartao { margin: 0; padding: 14px 16px }
+.sp-lista-cartao h3 { margin: 0 0 8px; font-size: 14px; font-weight: 650 }
+.sp-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column }
+.sp-lista li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--bd); font-size: 13px }
+.sp-lista li:first-child { border-top: 0 }
+.sp-lista-foto { flex: none; width: 32px; height: 32px; display: grid; place-items: center; overflow: hidden; border-radius: 8px; border: 1px solid var(--bd); background: var(--campo); color: var(--mut) }
+.sp-lista-foto img { width: 100%; height: 100%; object-fit: cover }
+.sp-lista-foto svg { width: 16px; height: 16px }
+.sp-lista-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600 }
+.sp-lista b { flex: none; color: var(--mut); font-weight: 500; font-variant-numeric: tabular-nums }
+.sp-nada { margin: 4px 0 0; font-size: 13px }
+.sp-fazer .notif-item { padding: 8px 4px; border-radius: 8px }
+.sp-inicio-est .dx-est-nota { margin: 0 2px }
+@media (max-width: 767px) {
+  .sp-mets { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .sp-inicio-grade { grid-template-columns: minmax(0, 1fr) }
+}
+@media (prefers-reduced-motion: reduce) { .layout .sp-met { transition: none } }

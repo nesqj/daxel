@@ -1,10 +1,13 @@
-// Desempenho do catálogo (no Início): visitas, produtos vistos, pedidos e conversas no WhatsApp,
-// comparados com o período anterior, as visitas dia a dia e os produtos mais vistos.
-// Os números vêm somados do banco; aqui só desenha.
-import { useEffect, useState } from 'react'
+// Desempenho do catálogo (no Início), no jeito da página inicial da Shopify:
+// um cartão com os quatro números (visitas, produtos vistos, pedidos e conversas) e, embaixo,
+// o gráfico de linha do número escolhido: o período em azul e o anterior tracejado, para comparar.
+// Ao lado, os produtos mais vistos. Os números vêm somados do banco; aqui só desenha.
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { idioma, t } from '../i18n.js'
-import { variacao } from '../dominio/catalogo.js'
+import { fotoPequena, variacao } from '../dominio/catalogo.js'
 import { buscarEstatisticas } from '../casos-de-uso/estatisticas.js'
+import { urlArquivo } from '../casos-de-uso/fotos.js'
+import { IconeFoto } from './icones.jsx'
 
 const NUMEROS = [
   { id: 'visita', nome: 'Visitas', dica: 'Vezes que abriram o catálogo' },
@@ -13,50 +16,101 @@ const NUMEROS = [
   { id: 'whats', nome: 'Conversas', dica: 'Outros toques no WhatsApp' },
 ]
 
-// "seg., 08/12"
+// "08/12" ou "seg., 08 de dez."
 const nomeDia = (dia, longo) => new Date(dia + 'T12:00:00Z').toLocaleDateString(idioma(), longo
-  ? { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' }
+  ? { weekday: 'short', day: '2-digit', month: 'short', timeZone: 'UTC' }
   : { day: '2-digit', month: '2-digit', timeZone: 'UTC' })
+const numero = (n) => Number(n || 0).toLocaleString(idioma())
+
+// topo "redondo" do eixo (1, 2, 5, 10, 20, 50...), com 3 linhas de grade
+function topoDoEixo(maior) {
+  if (maior <= 3) return 3
+  const passo = 10 ** Math.floor(Math.log10(maior / 3))
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * passo * 3 >= maior) return Math.ceil(m * passo) * 3
+  return Math.ceil(maior)
+}
 
 function Variacao({ agora, antes }) {
   const v = variacao(agora, antes)
-  if (v == null) return null // sem números do período anterior para comparar
-  if (v === 0) return <small className="dx-est-var">= {t('igual ao período anterior')}</small>
-  return <small className={'dx-est-var ' + (v > 0 ? 'sobe' : 'desce')}>{v > 0 ? '↑' : '↓'} {Math.abs(v)}% <span>{t('vs. período anterior')}</span></small>
+  if (v == null || v === 0) return <small className="sp-met-var igual">—</small>
+  return <small className={'sp-met-var ' + (v > 0 ? 'sobe' : 'desce')}>{v > 0 ? '↗' : '↘'} {Math.abs(v)}%</small>
 }
 
-// visitas por dia: barras finas, uma cor só; passar o mouse (ou tocar) mostra o dia e o número
-function Grafico({ visitas }) {
+// gráfico de linha: largura medida na tela (o texto não estica); passar o mouse ou o dedo mostra o dia
+function Grafico({ atual, anterior, rotulo }) {
+  const caixa = useRef(null)
+  const [largura, setLargura] = useState(0)
   const [foco, setFoco] = useState(null)
-  const maior = Math.max(1, ...visitas.map((v) => v.total))
-  const meio = Math.floor(visitas.length / 2)
+  useLayoutEffect(() => {
+    const el = caixa.current
+    if (!el) return
+    const medir = () => setLargura(el.clientWidth)
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  const A = 220, esq = 34, dir = 8, cima = 10, baixo = 26
+  const topo = topoDoEixo(Math.max(...atual.map((d) => d.total), ...anterior.map((d) => d.total)))
+  const w = Math.max(0, largura - esq - dir), h = A - cima - baixo
+  const n = atual.length
+  const x = (i) => esq + (n > 1 ? (i / (n - 1)) * w : w / 2)
+  const y = (v) => cima + h - (v / topo) * h
+  const linha = (lista) => lista.map((d, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(d.total).toFixed(1)}`).join('')
+  const area = `${linha(atual)}L${x(n - 1).toFixed(1)},${y(0)}L${x(0).toFixed(1)},${y(0)}Z`
+  const marcas = [0, topo / 3, (2 * topo) / 3, topo]
+  // datas embaixo: todas com poucos dias e espaço; senão, o começo, o meio e o fim
+  const dias = n > 10 || w < 420 ? [0, Math.floor((n - 1) / 2), n - 1] : atual.map((_, i) => i)
+
+  function mover(e) {
+    const r = caixa.current.getBoundingClientRect()
+    const i = Math.round(((e.clientX - r.left - esq) / (w || 1)) * (n - 1))
+    setFoco(Math.min(n - 1, Math.max(0, i)))
+  }
+
   return (
-    <div className="dx-est-grafico" onMouseLeave={() => setFoco(null)}>
-      <div className="dx-est-barras" role="list" aria-label={t('Visitas por dia')}>
-        {visitas.map((v, i) => (
-          <div key={v.dia} role="listitem" tabIndex={0} className={'dx-est-col' + (foco === i ? ' foco' : '')}
-            aria-label={`${nomeDia(v.dia, true)}: ${t('{n} visita(s)', { n: v.total })}`}
-            onMouseEnter={() => setFoco(i)} onFocus={() => setFoco(i)} onBlur={() => setFoco(null)} onClick={() => setFoco(foco === i ? null : i)}>
-            <i style={{ height: v.total ? Math.max(4, (v.total / maior) * 100) + '%' : 0 }} />
-            {foco === i && (
-              <span className={'dx-est-dica' + (i < 3 ? ' esq' : i > visitas.length - 4 ? ' dir' : '')}>
-                <b>{t('{n} visita(s)', { n: v.total })}</b><small>{nomeDia(v.dia, true)}</small>
-              </span>
-            )}
-          </div>
-        ))}
-      </div>
-      <div className="dx-est-eixo" aria-hidden="true">
-        <span>{nomeDia(visitas[0].dia)}</span>
-        {visitas.length > 10 && <span>{nomeDia(visitas[meio].dia)}</span>}
-        <span>{t('hoje')}</span>
-      </div>
+    <div ref={caixa} className="sp-graf" onPointerMove={mover} onPointerDown={mover} onPointerLeave={() => setFoco(null)}>
+      {largura > 0 && (
+        <svg width={largura} height={A} role="img" aria-label={rotulo}>
+          <defs>
+            <linearGradient id="sp-graf-area" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="var(--marca)" stopOpacity=".16" />
+              <stop offset="1" stopColor="var(--marca)" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {marcas.map((m) => (
+            <g key={m}>
+              <line className="sp-graf-grade" x1={esq} x2={esq + w} y1={y(m)} y2={y(m)} />
+              <text className="sp-graf-txt" x={esq - 8} y={y(m) + 4} textAnchor="end">{numero(Math.round(m))}</text>
+            </g>
+          ))}
+          {dias.map((i) => (
+            <text key={i} className="sp-graf-txt" x={x(i)} y={A - 6} textAnchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}>{nomeDia(atual[i].dia)}</text>
+          ))}
+          <path className="sp-graf-anterior" d={linha(anterior)} />
+          <path d={area} fill="url(#sp-graf-area)" />
+          <path className="sp-graf-linha" d={linha(atual)} />
+          {foco != null && <>
+            <line className="sp-graf-mira" x1={x(foco)} x2={x(foco)} y1={cima} y2={cima + h} />
+            <circle className="sp-graf-ponto anterior" cx={x(foco)} cy={y(anterior[foco].total)} r="4" />
+            <circle className="sp-graf-ponto" cx={x(foco)} cy={y(atual[foco].total)} r="4.5" />
+          </>}
+        </svg>
+      )}
+      {foco != null && (
+        <div className={'sp-graf-dica' + (x(foco) > largura / 2 ? ' esq' : '')} style={{ left: x(foco) }}>
+          <span><i className="sp-cor atual" />{nomeDia(atual[foco].dia, true)}<b>{numero(atual[foco].total)}</b></span>
+          <span><i className="sp-cor anterior" />{nomeDia(anterior[foco].dia, true)}<b>{numero(anterior[foco].total)}</b></span>
+        </div>
+      )}
     </div>
   )
 }
 
-export default function Estatisticas({ dados, irPara }) {
+export default function Estatisticas({ dados, irPara, lado }) {
   const [dias, setDias] = useState(7)
+  const [qual, setQual] = useState('visita')
   const [res, setRes] = useState(null) // null = carregando
   const [erro, setErro] = useState(false)
 
@@ -69,59 +123,52 @@ export default function Estatisticas({ dados, irPara }) {
     return () => { vivo = false }
   }, [dados, dias])
 
-  const maiorProduto = Math.max(1, ...(res?.maisVistos || []).map((m) => m.total))
-
+  const escolhido = NUMEROS.find((n) => n.id === qual)
   return (
-    <div className="painel dx-est">
-      <div className="painel-titulo inicio-titulo dx-est-topo">
-        <h3>{t('Desempenho do catálogo')}</h3>
-        <div className="an-pilulas">
-          {[7, 30].map((n) => <button key={n} className={dias === n ? 'on' : ''} onClick={() => setDias(n)}>{t('{n} dias', { n })}</button>)}
-        </div>
+    <div className="sp-inicio-est">
+      <div className="sp-periodo" role="group" aria-label={t('Período')}>
+        {[7, 30].map((n) => <button key={n} type="button" className={dias === n ? 'on' : ''} aria-pressed={dias === n} onClick={() => setDias(n)}>{t('Últimos {n} dias', { n })}</button>)}
       </div>
 
-      {erro ? <p className="vazio">{t('Não foi possível carregar os números. Verifique a internet.')}</p>
-        : !res ? <div className="dx-est-carregando" aria-label={t('Carregando...')}><i /><i /><i /><i /></div>
-          : res.vazio ? (
-            <div className="dx-est-vazio">
-              <b>{t('Ainda não há visitas')}</b>
-              <p>{t('Os números aparecem aqui quando os clientes abrirem o seu catálogo. Mande o link para eles!')}</p>
-              <button onClick={() => irPara('divulgar')}>{t('Divulgar o catálogo')}</button>
-            </div>
-          ) : (
-            <>
-              <div className="dx-est-numeros">
+      <div className="painel sp-met-cartao">
+        {erro ? <p className="vazio">{t('Não foi possível carregar os números. Verifique a internet.')}</p>
+          : !res ? <div className="dx-est-carregando" aria-label={t('Carregando...')}><i /><i /><i /><i /></div>
+            : <>
+              <div className="sp-mets" role="tablist" aria-label={t('Desempenho do catálogo')}>
                 {NUMEROS.map((n) => (
-                  <div key={n.id} className="dx-est-num" title={t(n.dica)}>
+                  <button key={n.id} type="button" role="tab" aria-selected={qual === n.id} className={'sp-met' + (qual === n.id ? ' on' : '')} title={t(n.dica)} onClick={() => setQual(n.id)}>
                     <small>{t(n.nome)}</small>
-                    <b>{res.totais[n.id].toLocaleString(idioma())}</b>
-                    <Variacao agora={res.totais[n.id]} antes={res.anteriores[n.id]} />
-                  </div>
+                    <span><b>{numero(res.totais[n.id])}</b><Variacao agora={res.totais[n.id]} antes={res.anteriores[n.id]} /></span>
+                  </button>
                 ))}
               </div>
-
-              <div className="dx-est-partes">
-                <div>
-                  <h4 className="dx-est-h4">{t('Visitas por dia')}</h4>
-                  <Grafico key={dias} visitas={res.visitas} />
-                </div>
-                <div>
-                  <h4 className="dx-est-h4">{t('Produtos mais vistos')}</h4>
-                  {res.maisVistos.length === 0 ? <p className="dx-mut dx-est-nada">{t('Nenhum produto foi aberto neste período.')}</p> : (
-                    <div className="dx-barras">
-                      {res.maisVistos.map((m) => (
-                        <div key={m.produto.id} className="dx-barras-linha">
-                          <span className="dx-barras-nome">{m.produto.nome}</span>
-                          <span className="dx-barras-trilho"><i style={{ width: (m.total / maiorProduto) * 100 + '%' }} /></span>
-                          <b>{m.total}</b>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+              <Grafico key={dias + qual} atual={res.series[qual]} anterior={res.seriesAnteriores[qual]}
+                rotulo={t('{nome} por dia nos últimos {n} dias', { nome: t(escolhido.nome), n: dias })} />
+              <div className="sp-legenda">
+                <span><i className="sp-cor atual" />{t('Últimos {n} dias', { n: dias })}</span>
+                <span><i className="sp-cor anterior" />{t('Período anterior')}</span>
+                {res.vazio && <button type="button" className="link pequeno" onClick={() => irPara('divulgar')}>{t('Ainda não há visitas. Divulgue o catálogo')}</button>}
               </div>
-            </>
+            </>}
+      </div>
+
+      <div className="sp-inicio-grade">
+        <div className="painel sp-lista-cartao">
+          <h3>{t('Produtos mais vistos')}</h3>
+          {!res?.maisVistos?.length ? <p className="dx-mut sp-nada">{t('Nenhum produto foi aberto neste período.')}</p> : (
+            <ol className="sp-lista">
+              {res.maisVistos.map((m) => (
+                <li key={m.produto.id}>
+                  <span className="sp-lista-foto">{m.produto.fotos?.[0] ? <img src={urlArquivo(fotoPequena(m.produto.fotos[0]))} alt="" loading="lazy" /> : <IconeFoto />}</span>
+                  <span className="sp-lista-nome">{m.produto.nome}</span>
+                  <b>{t('{n} visualização(ões)', { n: numero(m.total) })}</b>
+                </li>
+              ))}
+            </ol>
           )}
+        </div>
+        {lado}
+      </div>
       <small className="dx-est-nota">{t('Só números, sem nenhum dado dos clientes. Quando você abre o catálogo com o painel aberto no mesmo aparelho, a visita não conta.')}</small>
     </div>
   )

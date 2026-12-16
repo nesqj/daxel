@@ -1052,4 +1052,11 @@ export default {
   'Digite o desconto no Pix deste produto.': 'Type the Pix discount for this product.',
   'Só este produto. Apague para voltar ao da categoria ({n}%).': 'This product only. Clear it to go back to the category one ({n}%).',
   'Desconto no Pix deste produto.': 'Pix discount for this product.',
+  'Período': 'Period',
+  'Últimos {n} dias': 'Last {n} days',
+  'Período anterior': 'Previous period',
+  '{nome} por dia nos últimos {n} dias': '{nome} per day in the last {n} days',
+  'Ainda não há visitas. Divulgue o catálogo': 'No visits yet. Share your catalog',
+  '{n} visualização(ões)': '{n} view(s)',
+  'Para fazer': 'To do',
 }

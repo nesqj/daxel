@@ -1,32 +1,20 @@
 import { useState } from 'react'
 import { t } from '../i18n.js'
 import { resumoDoCatalogo } from '../dominio/catalogo.js'
-import { linkDoCatalogo } from '../marca.js'
 import { useCelular } from '../componentes/useCelular.js'
 import FolhaBase from '../componentes/FolhaBase.jsx'
 import { Avatar } from '../componentes/Avatar.jsx'
 import { abrirCatalogo, copiarLink, mandarLink, podeMandar } from '../componentes/LinkDoCatalogo.jsx'
 import {
-  IconeAbrir, IconeCaixaProduto, IconeCompartilhar, IconeCopiar, IconeDireita, IconeEtiqueta, IconeFechar, IconeFoto,
+  IconeAbrir, IconeCompartilhar, IconeCopiar, IconeDireita, IconeFechar,
   IconeLoja, IconeMais, IconeSino,
 } from '../componentes/icones.jsx'
 import Estatisticas from '../componentes/Estatisticas.jsx'
 
 // Início: como está o catálogo, numa olhada só (no mesmo jeito do Início do Brixa).
-// No computador, um painel com números, desempenho, produtos por categoria, atalhos e avisos.
+// No computador, no jeito da Shopify: o desempenho com o gráfico de linha, os produtos mais vistos e o que falta fazer.
 // No celular, o cartão do link, os atalhos, os números e o desempenho.
 
-// cartão de número do painel do computador
-function Kpi({ rotulo, valor, sub, classe, onClick, icone: Icone }) {
-  const Caixa = onClick ? 'button' : 'div'
-  return (
-    <Caixa className="pc-kpi" onClick={onClick}>
-      <span className="pc-kpi-topo"><small>{rotulo}</small>{Icone && <span className="pc-kpi-icone"><Icone /></span>}</span>
-      <b className={classe || ''}>{valor}</b>
-      {sub && <small className="in-sub">{sub}</small>}
-    </Caixa>
-  )
-}
 
 export default function Inicio({ dados, executar, irPara, nome, perfil, abrirConta, novoProduto }) {
   const celular = useCelular()
@@ -57,7 +45,6 @@ export default function Inicio({ dados, executar, irPara, nome, perfil, abrirCon
     { nome: 'Minha loja', icone: IconeLoja, acao: () => irPara('loja') },
   ].filter(Boolean)
 
-  const maior = Math.max(1, ...r.porCategoria.map((c) => c.total))
   const listaAvisos = (fecharAntes) => avisos.length === 0
     ? <p className="vazio">{t('Tudo certo. Seu catálogo está completo.')}</p>
     : avisos.map((a, i) => (
@@ -75,79 +62,22 @@ export default function Inicio({ dados, executar, irPara, nome, perfil, abrirCon
     </div>
   )
 
-  // ---------- computador: painel com tudo à vista ----------
+  // ---------- computador: no jeito da página inicial da Shopify ----------
+  // os botões do catálogo ao lado do título, o desempenho com o gráfico e, ao lado dos mais vistos, o que falta fazer
   if (!celular) {
+    const paraFazer = avisos.length > 0 && (
+      <div className="painel sp-lista-cartao sp-fazer">
+        <h3>{t('Para fazer')}</h3>
+        {listaAvisos()}
+      </div>
+    )
     return (
-      <section className="inicio inicio-pc">
-        <div className="pc-ola">
-          <span><b>{t('Olá,')} {primeiroNome}</b><small>{t('Veja como está o catálogo da {loja}.', { loja: loja.nome })}</small></span>
-          <span className="dx-ola-link">
-            <button className="sec" onClick={() => copiarLink(loja.slug)}><IconeCopiar /> {t('Copiar link')}</button>
-            <button onClick={() => abrirCatalogo(loja.slug)}><IconeAbrir /> {t('Ver catálogo')}</button>
-          </span>
+      <section className="inicio inicio-pc sp-inicio">
+        <div className="pag-acoes">
+          <button className="botao-novo sec" onClick={() => copiarLink(loja.slug)}><IconeCopiar /> {t('Copiar link')}</button>
+          <button className="botao-novo" onClick={() => abrirCatalogo(loja.slug)}><IconeAbrir /> {t('Ver catálogo')}</button>
         </div>
-
-        <div className="pc-kpis">
-          <Kpi rotulo={t('Produtos')} icone={IconeCaixaProduto} onClick={() => verProdutos('todos')} valor={produtos.length}
-            sub={produtos.length ? t('{n} com foto', { n: produtos.length - r.semFoto.length }) : t('Nenhum ainda')} />
-          <Kpi rotulo={t('Sem foto')} icone={IconeFoto} onClick={() => verProdutos('semfoto')} valor={r.semFoto.length} classe={r.semFoto.length ? 'warn' : 'ok'}
-            sub={r.semFoto.length ? t('Produtos com foto chamam mais atenção') : t('Todos com foto')} />
-          <Kpi rotulo={t('Categorias')} icone={IconeEtiqueta} onClick={() => irPara('categorias')} valor={categorias.length}
-            sub={r.semCategoria.length ? t('{n} produto(s) sem categoria', { n: r.semCategoria.length }) : null} />
-          <Kpi rotulo={t('Catálogo completo')} icone={IconeLoja} valor={r.completo + '%'} classe={r.completo === 100 ? 'ok' : ''}
-            sub={<span className="dx-barra"><i style={{ width: r.completo + '%' }} /></span>} />
-        </div>
-
-        <Estatisticas dados={dados} irPara={irPara} />
-
-        <div className="pc-grade">
-          <div className="painel">
-            <div className="painel-titulo inicio-titulo">
-              <h3>{t('Produtos por categoria')}</h3>
-              <small className="dx-mut">{t('{n} produto(s)', { n: produtos.length })}</small>
-            </div>
-            {r.porCategoria.length === 0 ? <p className="vazio">{t('Crie categorias para organizar o catálogo.')}</p> : (
-              <div className="dx-barras">
-                {r.porCategoria.map((c) => (
-                  <button key={c.id} className="dx-barras-linha" onClick={() => verProdutos(c.id === 'sem' ? 'semcategoria' : 'cat:' + c.id)}>
-                    <span className="dx-barras-nome">{c.nome ?? t('Sem categoria')}</span>
-                    <span className="dx-barras-trilho"><i style={{ width: (c.total / maior) * 100 + '%' }} /></span>
-                    <b>{c.total}</b>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="pc-lado">
-            <div className="painel">
-              <h3 className="pc-h3">{t('Atalhos')}</h3>
-              <div className="pc-acoes">
-                {acoes.slice(0, 4).map((a) => (
-                  <button key={a.nome} className={'pc-acao' + (a.destaque ? ' destaque' : '')} onClick={a.acao}>
-                    <span className="in-acao-circulo"><a.icone /></span><span>{t(a.nome)}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="painel">
-              <h3 className="pc-h3">{t('Avisos')}</h3>
-              {listaAvisos()}
-            </div>
-          </div>
-        </div>
-
-        <div className="pc-baixo dx-pc-baixo">
-          <div className="painel">
-            <div className="painel-titulo inicio-titulo"><h3>{t('Link do seu catálogo')}</h3></div>
-            <a className="dx-link-url" href={linkDoCatalogo(loja.slug)} target="_blank" rel="noopener noreferrer">{linkDoCatalogo(loja.slug).replace(/^https?:\/\//, '')}</a>
-            <p className="dx-mut dx-link-dica">{t('Mande este link para os clientes pelo WhatsApp, coloque na bio do Instagram ou imprima num cartão. Quem abre vê os produtos e faz o pedido direto no seu WhatsApp.')}</p>
-            <div className="dx-link-botoes">
-              <button onClick={() => copiarLink(loja.slug)}><IconeCopiar /> {t('Copiar link')}</button>
-              <button className="sec" onClick={() => abrirCatalogo(loja.slug)}><IconeAbrir /> {t('Abrir')}</button>
-            </div>
-          </div>
-        </div>
+        <Estatisticas dados={dados} irPara={irPara} lado={paraFazer} />
       </section>
     )
   }

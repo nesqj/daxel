@@ -327,15 +327,22 @@ export function resumirEstatisticas(dados, produtos, dias) {
   const inicio = lista[0], inicioAnterior = diaMenos(hoje, 2 * dias - 1)
   const zerado = () => Object.fromEntries(TIPOS_ESTATISTICA.map((k) => [k, 0]))
   const totais = zerado(), anteriores = zerado(), visitas = Object.fromEntries(lista.map((d) => [d, 0]))
+  // dia a dia de cada número, no período e no anterior (para o gráfico comparar as duas linhas)
+  const listaAnterior = Array.from({ length: dias }, (_, i) => diaMenos(hoje, 2 * dias - 1 - i))
+  const porDia = Object.fromEntries(TIPOS_ESTATISTICA.map((k) => [k, {}]))
   for (const e of dados?.dias || []) {
     if (!TIPOS_ESTATISTICA.includes(e.tipo)) continue
     const n = Number(e.total) || 0
+    if (e.dia >= inicioAnterior && e.dia <= hoje) porDia[e.tipo][e.dia] = (porDia[e.tipo][e.dia] || 0) + n
     if (e.dia >= inicio && e.dia <= hoje) { totais[e.tipo] += n; if (e.tipo === 'visita') visitas[e.dia] += n }
     else if (e.dia >= inicioAnterior && e.dia < inicio) anteriores[e.tipo] += n
   }
   const porId = new Map(produtos.map((p) => [p.id, p]))
   const maisVistos = (dados?.produtos || []).filter((x) => porId.has(x.id)).slice(0, 5).map((x) => ({ produto: porId.get(x.id), total: Number(x.total) || 0 }))
-  return { totais, anteriores, visitas: lista.map((dia) => ({ dia, total: visitas[dia] })), maisVistos, vazio: TIPOS_ESTATISTICA.every((k) => !totais[k] && !anteriores[k]) }
+  const serie = (dias_, k) => dias_.map((dia) => ({ dia, total: porDia[k][dia] || 0 }))
+  const series = Object.fromEntries(TIPOS_ESTATISTICA.map((k) => [k, serie(lista, k)]))
+  const seriesAnteriores = Object.fromEntries(TIPOS_ESTATISTICA.map((k) => [k, serie(listaAnterior, k)]))
+  return { totais, anteriores, series, seriesAnteriores, visitas: lista.map((dia) => ({ dia, total: visitas[dia] })), maisVistos, vazio: TIPOS_ESTATISTICA.every((k) => !totais[k] && !anteriores[k]) }
 }
 // variação em % contra o período anterior (null quando não dá para comparar)
 export const variacao = (agora, antes) => (antes > 0 ? Math.round(((agora - antes) / antes) * 100) : null)
