@@ -1575,10 +1575,6 @@ button.cat-banner-meio:active { transform: scale(.995) }
    pequenas em cinza, botões em pílula com texto forte, "comprados juntos" sem divisória, só foto e nome */
 .cat-adicionado .cat-adicionado-titulo { font-family: inherit; font-size: 19px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 22px }
 .cat-adicionado .cat-adicionado-item { gap: 14px; padding: 0 0 26px 14px }
-/* vários itens: uma linha fina entre eles e, se forem muitos, a lista rola por dentro */
-.cat-adicionado-lista.varios { max-height: min(46vh, 330px); overflow-y: auto; overscroll-behavior: contain; margin-bottom: 22px }
-.cat-adicionado-lista.varios .cat-adicionado-item { padding-top: 14px; padding-bottom: 14px; border-top: 1px solid var(--bd) }
-.cat-adicionado-lista.varios .cat-adicionado-item:first-child { padding-top: 0; border-top: 0 }
 .cat-adicionado .cat-adicionado-foto { width: 44px; height: 56px; border-radius: 0; background: none }
 .cat-adicionado .cat-adicionado-foto img { padding: 0 }
 .cat-adicionado .cat-adicionado-txt b { font-family: inherit; font-size: 15px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 4px }
