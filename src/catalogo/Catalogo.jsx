@@ -625,6 +625,8 @@ function CartaoNovo({ p, categoria, onAbrir }) {
   const off = desconto(p.preco_antigo, p.preco)
   return (
     <button className="cat-novo" onClick={onAbrir}>
+      {/* caixa interna de altura fixa: no iPhone (Safari) o botão não estica a área da foto e ela ficava sem altura */}
+      <span className="cat-novo-dentro">
       <span className="cat-novo-txt">
         {off > 0 ? <span className="cat-novo-tag oferta">{t('{n}% off', { n: off })}</span> : categoria && <span className="cat-novo-tag">{categoria}</span>}
         <b>{p.nome}</b>
@@ -632,6 +634,7 @@ function CartaoNovo({ p, categoria, onAbrir }) {
         <PrecoCartao p={p} />
       </span>
       <span className="cat-novo-foto">{p.fotos[0] ? <img src={miniatura(p.fotos[0])} alt="" loading="lazy" decoding="async" /> : <IconeSemFoto />}</span>
+      </span>
     </button>
   )
 }
