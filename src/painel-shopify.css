@@ -224,3 +224,4 @@ form.sp-busca { position: relative; justify-self: center; width: min(560px, 100%
 .sp-conta .sp-conta-item > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .sp-conta .sp-conta-foto { flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; overflow: hidden; cursor: pointer }
 .sp-conta .sp-conta-foto .avatar { width: 32px; height: 32px; font-size: 13px }
+.sp-conta-logo { object-fit: contain; background: #fff; border: 1px solid var(--bd) }

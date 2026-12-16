@@ -172,7 +172,7 @@ export default function App() {
           {!noAdmin && aba === 'indicacao' && loja && <section><h2>{t('Indique e ganhe')}</h2><Indicacao lojaId={loja.id} pagina /></section>}
           {!noAdmin && contaAberta && (
             <MinhaConta perfil={perfil} nome={nomeUsuario} email={sessao?.usuario?.email} escuro={temaAtivo === 'dark'} onAlternarTema={alternarTema}
-              loja={loja} nomeDaLoja={dados?.loja?.nome} lojas={conta.lojas} adminPlataforma={conta.adminPlataforma}
+              loja={loja} nomeDaLoja={dados?.loja?.nome} logoDaLoja={dados?.loja?.logo} lojas={conta.lojas} adminPlataforma={conta.adminPlataforma}
               trocarFoto={contaDaPessoa.trocarFoto} irPara={(id) => irPara(id, true)}
               onFechar={() => setContaAberta(false)} onTrocarLoja={(o) => { setContaAberta(false); conta.abrirLoja(o) }}
               onAdmin={() => { setContaAberta(false); setModo('admin') }} onSair={conta.sairDoSistema} />

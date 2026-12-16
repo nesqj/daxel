@@ -6,11 +6,12 @@ import {
   IconeCartao, IconeCheck, IconeCobranca, IconeConfig, IconePresente, IconeDireita, IconeEscudo, IconeFechar, IconeLapis, IconeLista, IconeLoja, IconeLua, IconeSair, IconeSeta, IconeSol,
 } from '../componentes/icones.jsx'
 import FolhaBase from '../componentes/FolhaBase.jsx'
+import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { cobrancaDaLoja, meuProgramaIndicacao, nomeSituacao } from '../casos-de-uso/cobranca.js'
 
 // "Minha conta" (no mesmo jeito do Brixa): abre por cima da tela ao tocar na foto de perfil.
 // Mostra quem está logado, a loja, o painel da plataforma (para o administrador) e os atalhos.
-export default function MinhaConta({ perfil, nome, email, escuro, onAlternarTema, loja, nomeDaLoja, lojas, adminPlataforma, trocarFoto, irPara, onFechar, onTrocarLoja, onAdmin, onSair }) {
+export default function MinhaConta({ perfil, nome, email, escuro, onAlternarTema, loja, nomeDaLoja, logoDaLoja, lojas, adminPlataforma, trocarFoto, irPara, onFechar, onTrocarLoja, onAdmin, onSair }) {
   const [lojasAbertas, setLojasAbertas] = useState(true)
   const [editandoFoto, setEditandoFoto] = useState(false)
   const ir = (id) => { onFechar(); irPara(id) }
@@ -46,7 +47,10 @@ export default function MinhaConta({ perfil, nome, email, escuro, onAlternarTema
           {loja && (
             <div className="sp-conta-bloco">
               <div className="sp-conta-loja">
-                <span className="sp-conta-sigla">{(nomeAtual.trim()[0] || '?').toUpperCase()}</span>
+                {/* a logo da loja; sem logo, a inicial do nome */}
+                {logoDaLoja
+                  ? <img className="sp-conta-sigla sp-conta-logo" src={urlArquivo(logoDaLoja)} alt="" />
+                  : <span className="sp-conta-sigla">{(nomeAtual.trim()[0] || '?').toUpperCase()}</span>}
                 <span className="sp-conta-txt"><b>{nomeAtual}</b><small>{t('Administrador da loja')}</small></span>
                 {plano && <PlanoSelo c={plano} onAbrir={temCobranca ? () => ir('plano') : null} />}
               </div>
