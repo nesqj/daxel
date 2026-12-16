@@ -608,7 +608,7 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 /* ---------- Minha loja: editor no jeito do editor de temas da Shopify (tela toda) */
 .tela-registro form.dx-editor {
   position: fixed; inset: 0; z-index: 150; margin: 0; padding: 0; border: 0; border-radius: 0; gap: 0;
-  display: grid; grid-template-rows: 52px minmax(0, 1fr); align-items: stretch; flex-wrap: nowrap; background: var(--bg); color: var(--txt)
+  display: grid; grid-template-rows: calc(52px + env(safe-area-inset-top)) minmax(0, 1fr); align-items: stretch; flex-wrap: nowrap; background: var(--bg); color: var(--txt)
 }
 body:has(.dx-editor) { overflow: hidden }
 .dx-editor .dx-ed-icone {
@@ -622,7 +622,8 @@ body:has(.dx-editor) { overflow: hidden }
 .dx-editor .dx-ed-so-celular { display: none }
 
 /* barra do alto: sair e o nome à esquerda, a página no meio, aparelho, desfazer/refazer e Salvar à direita */
-.dx-ed-topo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 0 10px; border-bottom: 1px solid var(--bd); background: var(--card) }
+/* no iPhone (app na tela de início), a barra começa abaixo do relógio e da bateria */
+.dx-ed-topo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; padding: env(safe-area-inset-top) 10px 0; border-bottom: 1px solid var(--bd); background: var(--card) }
 .dx-ed-topo-esq { display: flex; align-items: center; gap: 8px; min-width: 0 }
 .dx-ed-loja { display: flex; align-items: center; gap: 10px; min-width: 0 }
 .dx-ed-loja b { font-size: 14px; font-weight: 600; color: var(--txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -719,7 +720,7 @@ body:has(.dx-editor) { overflow: hidden }
 
 /* celular e telas estreitas: uma coisa de cada vez (seções, ajustes ou a loja), como o editor da Shopify no celular */
 @media (max-width: 899px) {
-  .dx-ed-topo { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; padding: 0 6px }
+  .dx-ed-topo { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; padding: env(safe-area-inset-top) 6px 0 }
   .dx-ed-loja, .dx-editor .dx-ed-so-pc { display: none !important }
   .dx-editor .dx-ed-so-celular { display: grid }
   .tela-registro .dx-ed-pagina { justify-self: stretch; min-width: 0 }
