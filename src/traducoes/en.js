@@ -1059,4 +1059,7 @@ export default {
   'Ainda não há visitas. Divulgue o catálogo': 'No visits yet. Share your catalog',
   '{n} visualização(ões)': '{n} view(s)',
   'Para fazer': 'To do',
+  'Cor da foto {n}': 'Color of photo {n}',
+  'Todas as cores': 'All colors',
+  'Até {n} fotos. A primeira é a capa. Escolha a cor de cada foto: no catálogo, ao escolher a cor, aparecem as fotos dela.': 'Up to {n} photos. The first is the cover. Pick each photo\'s color: in the catalog, choosing a color shows its photos.',
 }

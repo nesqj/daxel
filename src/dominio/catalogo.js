@@ -72,6 +72,30 @@ export function corDoNome(nome) {
   return NOMES_DE_COR[primeira + '-' + segunda] || NOMES_DE_COR[primeira] || null
 }
 export const ehGrupoDeCor = (g) => /^(cor|cores|colou?r)$/.test(semAcento(g?.nome || ''))
+// fotos de cada cor: escolhida a cor, a galeria mostra só as fotos dela (sem fotos marcadas, mostra todas)
+export function fotosDaEscolha(p, escolhas = []) {
+  const todas = Array.isArray(p?.fotos) ? p.fotos : []
+  const vs = variacoesDe(p)
+  const i = vs.findIndex(ehGrupoDeCor)
+  const cor = i >= 0 ? escolhas[i] : null
+  const daCor = cor && vs[i].fotos && typeof vs[i].fotos === 'object' ? (vs[i].fotos[cor] || []).filter((c) => todas.includes(c)) : []
+  return daCor.length ? daCor : todas
+}
+// de que cor é cada foto (para o formulário): { caminho: 'Azul' }
+export function coresDasFotos(variacoes = []) {
+  const g = variacoes.find((v) => v && ehGrupoDeCor(v) && v.fotos && typeof v.fotos === 'object')
+  if (!g) return {}
+  return Object.fromEntries(Object.entries(g.fotos).flatMap(([cor, lista]) => (Array.isArray(lista) ? lista.map((c) => [c, cor]) : [])))
+}
+// grava na variação "Cor" as fotos de cada cor (só cores que existem e fotos que estão no produto)
+export function juntarFotosDasCores(variacoes, fotos) {
+  return variacoes.map((g) => {
+    if (!ehGrupoDeCor(g)) return g
+    const mapa = {}
+    for (const { caminho, cor } of fotos) if (cor && g.opcoes.includes(cor)) (mapa[cor] ||= []).push(caminho)
+    return Object.keys(mapa).length ? { ...g, fotos: mapa } : g
+  })
+}
 export function coresDoProduto(p) {
   const g = (Array.isArray(p?.variacoes) ? p.variacoes : []).find((v) => v && ehGrupoDeCor(v) && Array.isArray(v.opcoes))
   return g ? g.opcoes.map((o) => ({ nome: o, cor: corDoNome(o) })).filter((c) => c.cor) : []
@@ -103,7 +127,7 @@ export const CORES_SUGERIDAS = ['#1e63ff', '#7c3aed', '#db2777', '#e11d48', '#ea
 
 // ---------- fotos: cada foto tem a versão grande e a pequena ("-p"), usada nas listas
 export const fotoPequena = (caminho) => (caminho ? caminho.replace(/(\.[a-z]+)$/i, '-p$1') : '')
-export const MAX_FOTOS = 5
+export const MAX_FOTOS = 15
 // banners da loja: até 3 no topo do catálogo (passam em sequência) e até 3 no meio da página (entre as fileiras de produtos).
 // Aceita o formato antigo (um banner só) para catálogos guardados no celular antes da mudança.
 export const MAX_BANNERS = 3 // em cada lugar

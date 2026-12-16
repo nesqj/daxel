@@ -784,3 +784,12 @@ body:has(.dx-editor) { overflow: hidden }
 .pg-pix-linha > span.pg-pix-campo { flex: none; flex-direction: row; align-items: center; gap: 6px; color: var(--mut); font-weight: 400 }
 .dx-pix-campo { max-width: 160px }
 .dx-pix-campo input::placeholder { color: var(--placeholder) }
+
+/* cor de cada foto (produto com variação "Cor"): a escolha fica embaixo da foto */
+.dx-foto-item:has(.dx-foto-cor) { height: auto; overflow: visible; background: none }
+.dx-foto-item:has(.dx-foto-cor) img { display: block; height: 96px; border-radius: 12px; background: var(--campo) }
+.layout .dx-foto-cor {
+  display: block; width: 96px; min-height: 0; height: 28px; margin-top: 6px; padding: 0 22px 0 8px;
+  border-radius: 8px; font-size: 12px; font-weight: 500; text-overflow: ellipsis
+}
+.dx-foto-item:has(.dx-foto-cor) .dx-capa { top: 72px; bottom: auto }

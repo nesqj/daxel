@@ -11,7 +11,7 @@ import IconeCategoria from '../componentes/IconeCategoria.jsx'
 import Assistencia from './Assistencia.jsx'
 import { skuDaVariacao } from '../dominio/sku.js'
 import { POLITICAS, politicaPorId, textoPolitica, blocosPolitica } from '../dominio/politicas.js'
-import { aparencia, bannersCompletos, ehAparelho, MAX_TEXTO_TROCA, condicoesDaLoja, ehGrupoDeCondicao, soNaCondicao, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, totalNoCartao, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, enderecoNoMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
+import { aparencia, bannersCompletos, ehAparelho, MAX_TEXTO_TROCA, condicoesDaLoja, ehGrupoDeCondicao, soNaCondicao, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, totalNoCartao, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, enderecoNoMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, fotosDaEscolha, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
 
 const chaveCache = (e) => 'daxel-cat-' + e
 const chaveSacola = (e) => 'daxel-sacola-' + e
@@ -498,7 +498,7 @@ function MiniSacola({ itens, novo, qtd, juntos, onAbrir, onSacola, onFechar }) {
       <h2 className="cat-adicionado-titulo">{titulo}</h2>
       {item && (
         <div className="cat-adicionado-item">
-          <span className="cat-adicionado-foto">{item.p.fotos[0] ? <img src={miniatura(item.p.fotos[0])} alt="" /> : <IconeSemFoto />}</span>
+          <span className="cat-adicionado-foto">{fotosDaEscolha(item.p, item.escolhas)[0] ? <img src={miniatura(fotosDaEscolha(item.p, item.escolhas)[0])} alt="" /> : <IconeSemFoto />}</span>
           <span className="cat-adicionado-txt">
             <b>{item.p.nome}</b>
             {item.escolhas.length > 0 && textoEscolhas(item.p, item.escolhas).split(' · ').map((x) => <small key={x}>{x}</small>)}
@@ -965,6 +965,10 @@ function PaginaProduto({ p, condicao = '', troca, mudarTroca, seminovos, loja, e
     setColocou(true)
   }
   const trilho = useRef(null)
+  // fotos da cor escolhida (sem cor escolhida ou sem fotos marcadas, todas); ao trocar de cor, volta para a primeira
+  const fotos = fotosDaEscolha(p, escolhas)
+  const chaveFotos = fotos.join('|')
+  useEffect(() => { setFoto(0); trilho.current?.scrollTo({ left: 0 }) }, [chaveFotos])
   const link = `${window.location.origin}/${endereco}?p=${p.id}`
   const escolhido = completo && vs.length ? `\n${textoEscolhas(p, escolhas)}` : ''
   // SKU: o do produto e, com tudo escolhido, o da variação (ex.: 100015-128GB-PRETO)
@@ -986,27 +990,27 @@ function PaginaProduto({ p, condicao = '', troca, mudarTroca, seminovos, loja, e
   return (
     <div ref={raiz} className="cat-pd">
       <div className="cat-pd-galeria">
-        {p.fotos.length > 0 ? (
+        {fotos.length > 0 ? (
           <div className="cat-galeria">
             <div className="cat-trilho" ref={trilho} onScroll={rolar}>
-              {p.fotos.map((f, i) => <img key={f} src={urlFoto(f)} alt={t('Foto {n} de {total}', { n: i + 1, total: p.fotos.length })} loading={i ? 'lazy' : 'eager'} decoding="async" />)}
+              {fotos.map((f, i) => <img key={f} src={urlFoto(f)} alt={t('Foto {n} de {total}', { n: i + 1, total: fotos.length })} loading={i ? 'lazy' : 'eager'} decoding="async" />)}
             </div>
           </div>
         ) : <div className="cat-galeria vazia"><IconeSemFoto /></div>}
         {/* como na iPlace: setas e bolinhas embaixo da foto, e as miniaturas logo abaixo */}
-        {p.fotos.length > 1 && (
+        {fotos.length > 1 && (
           <div className="cat-fotos-nav">
             <button type="button" className="cat-fotos-seta" onClick={() => irPara(Math.max(0, foto - 1))} disabled={foto === 0} aria-label={t('Foto anterior')}><IconeSeta /></button>
             <div className="cat-pontos">
-              {p.fotos.map((f, i) => <button key={f} className={i === foto ? 'on' : ''} onClick={() => irPara(i)} aria-label={t('Foto {n} de {total}', { n: i + 1, total: p.fotos.length })} />)}
+              {fotos.map((f, i) => <button key={f} className={i === foto ? 'on' : ''} onClick={() => irPara(i)} aria-label={t('Foto {n} de {total}', { n: i + 1, total: fotos.length })} />)}
             </div>
-            <button type="button" className="cat-fotos-seta" onClick={() => irPara(Math.min(p.fotos.length - 1, foto + 1))} disabled={foto === p.fotos.length - 1} aria-label={t('Próxima foto')}><IconeSeta /></button>
+            <button type="button" className="cat-fotos-seta" onClick={() => irPara(Math.min(fotos.length - 1, foto + 1))} disabled={foto === fotos.length - 1} aria-label={t('Próxima foto')}><IconeSeta /></button>
           </div>
         )}
-        {p.fotos.length > 1 && (
+        {fotos.length > 1 && (
           <div className="cat-miniaturas">
-            {p.fotos.map((f, i) => (
-              <button key={f} className={i === foto ? 'on' : ''} onClick={() => irPara(i)} aria-label={t('Foto {n} de {total}', { n: i + 1, total: p.fotos.length })}>
+            {fotos.map((f, i) => (
+              <button key={f} className={i === foto ? 'on' : ''} onClick={() => irPara(i)} aria-label={t('Foto {n} de {total}', { n: i + 1, total: fotos.length })}>
                 <img src={miniatura(f)} alt="" loading="lazy" />
               </button>
             ))}
@@ -1354,7 +1358,7 @@ function Sacola({ itens, loja, endereco, troca, mudarTroca, mudarQtd, esvaziar, 
       <div className="cat-itens">
         {itens.map(({ p, qtd, escolhas }) => (
           <div key={p.id + '|' + escolhas.join('|')} className="cat-item">
-            <span className="cat-item-foto">{p.fotos[0] ? <img src={miniatura(p.fotos[0])} alt="" /> : <IconeSemFoto />}</span>
+            <span className="cat-item-foto">{fotosDaEscolha(p, escolhas)[0] ? <img src={miniatura(fotosDaEscolha(p, escolhas)[0])} alt="" /> : <IconeSemFoto />}</span>
             <span className="cat-item-txt">
               <b>{p.nome}</b>
               {escolhas.length > 0 && <span className="cat-item-var">{textoEscolhas(p, escolhas).split(' · ').map((x) => <small key={x}>{x}</small>)}</span>}

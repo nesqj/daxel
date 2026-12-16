@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { idioma, t } from '../i18n.js'
-import { MAX_FOTOS, desconto, ordenarVariacoes, fotoPequena, lerPreco, moeda, pixValido, precoNoPix, precoParaCampo } from '../dominio/catalogo.js'
+import { MAX_FOTOS, coresDasFotos, ehGrupoDeCor, desconto, ordenarVariacoes, fotoPequena, lerPreco, moeda, pixValido, precoNoPix, precoParaCampo } from '../dominio/catalogo.js'
 import { duplicarProduto, excluirProduto, salvarProduto } from '../casos-de-uso/catalogo.js'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { aviso, confirmar } from '../componentes/avisos-tela.jsx'
@@ -27,7 +27,7 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
       extras: Object.fromEntries(g.opcoes.map((o, i) => [o, g.extras?.[i] ? precoParaCampo(g.extras[i]) : ''])),
       comPreco: !!g.extras?.some((x) => x > 0),
     })),
-    fotos: (produto?.fotos || []).map((caminho) => ({ caminho, previa: urlArquivo(fotoPequena(caminho)) })),
+    fotos: (produto?.fotos || []).map((caminho) => ({ caminho, previa: urlArquivo(fotoPequena(caminho)), cor: coresDasFotos(produto?.variacoes || [])[caminho] || '' })),
   }))
   const [salvando, setSalvando] = useState(false)
   const [emPagina] = useState(() => window.matchMedia('(min-width: 768px)').matches)
@@ -86,6 +86,10 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
     ? (nomeCategoria || t('Sem categoria')) + (produto.sku ? ' · SKU ' + produto.sku : '')
     : t('Fotos, preço e descrição aparecem no seu catálogo.')
 
+  // cores do produto (da variação "Cor"): cada foto pode ser de uma cor; no catálogo, escolher a cor mostra as fotos dela
+  const cores = (form.variacoes.find((g) => ehGrupoDeCor(g))?.opcoes || []).filter(Boolean)
+  const mudarCorDaFoto = (i, cor) => setForm((f) => ({ ...f, fotos: f.fotos.map((x, k) => (k === i ? { ...x, cor } : x)) }))
+
   // pedaços do formulário: a folha (celular) e a página (computador) usam os mesmos, só arrumados de outro jeito
   const partes = (fechar) => ({
     fotos: <>
@@ -96,6 +100,12 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
               {i === 0 && <span className="dx-capa">{t('Capa')}</span>}
               <button type="button" className="dx-foto-x" onClick={() => tirarFoto(i)} aria-label={t('Tirar foto')}><IconeFechar /></button>
               {i > 0 && <button type="button" className="dx-foto-mover" onClick={() => adiantarFoto(i)} aria-label={t('Mover para a esquerda')} title={t('Mover para a esquerda')}><IconeEsquerda /></button>}
+              {cores.length > 0 && (
+                <select className="dx-foto-cor" value={cores.includes(f.cor) ? f.cor : ''} onChange={(e) => mudarCorDaFoto(i, e.target.value)} aria-label={t('Cor da foto {n}', { n: i + 1 })}>
+                  <option value="">{t('Todas as cores')}</option>
+                  {cores.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              )}
             </div>
           ))}
           {form.fotos.length < MAX_FOTOS && (
@@ -106,7 +116,9 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
             </label>
           )}
         </div>
-        <small className="dv-nota">{t('Até {n} fotos. A primeira é a capa do produto.', { n: MAX_FOTOS })}</small>
+        <small className="dv-nota">{cores.length
+          ? t('Até {n} fotos. A primeira é a capa. Escolha a cor de cada foto: no catálogo, ao escolher a cor, aparecem as fotos dela.', { n: MAX_FOTOS })
+          : t('Até {n} fotos. A primeira é a capa do produto.', { n: MAX_FOTOS })}</small>
 
         </>,
     nome: <>

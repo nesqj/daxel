@@ -3,7 +3,7 @@
 // As telas nunca falam com o banco direto: sempre passam por aqui.
 import { t } from '../i18n.js'
 import {
-  aparencia, informacoes, condicoesPreco, lerTaxa, pixValido, MAX_TAXA, MAX_PIX, condicoesDaLoja, iconeValido, MODELOS_CATEGORIAS, LIMITES_INFO, porOrdem, MAX_FOTOS, MAX_BANNERS, LUGARES_BANNER, bannersDe, bannersCompletos, linkBannerValido, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, limparVariacoes, corValida, enderecoValido, fotoPequena, instagramValido, lerInstagram, lerPreco, lerWhatsapp, whatsappValido,
+  aparencia, informacoes, condicoesPreco, lerTaxa, pixValido, MAX_TAXA, MAX_PIX, condicoesDaLoja, iconeValido, MODELOS_CATEGORIAS, LIMITES_INFO, porOrdem, MAX_FOTOS, MAX_BANNERS, LUGARES_BANNER, bannersDe, bannersCompletos, linkBannerValido, MAX_OPCOES, MAX_TEXTO_VARIACAO, MAX_VARIACOES, limparVariacoes, juntarFotosDasCores, coresDasFotos, corValida, enderecoValido, fotoPequena, instagramValido, lerInstagram, lerPreco, lerWhatsapp, whatsappValido,
 } from '../dominio/catalogo.js'
 import { POLITICAS, MAX_POLITICA, textoPadraoPolitica } from '../dominio/politicas.js'
 
@@ -65,7 +65,8 @@ export function salvarProduto(dados, produto, form) {
         mostrar_preco: !!form.mostrarPreco,
         categoria_id: form.categoria || null,
         fotos: caminhos,
-        variacoes,
+        // cada foto com a cor dela (no formulário, "cor" de cada foto; aqui, o caminho já enviado)
+        variacoes: juntarFotosDasCores(variacoes, form.fotos.map((f, i) => ({ caminho: caminhos[i], cor: f.cor || '' }))),
         promo_centavos: promo,
         destaque: !!form.destaque,
         // vazio = segue o desconto da categoria
@@ -95,16 +96,20 @@ export function duplicarProduto(dados, produto) {
   return {
     aplicar: async (R) => {
       const fotos = []
+      const cores = coresDasFotos(produto.variacoes || [])
+      const novasCores = []
       for (const c of produto.fotos || []) {
         const novo = `${lojaId}/p/${novoId()}.${c.split('.').pop()}`
         await R.copiarArquivo(c, novo)
         await R.copiarArquivo(fotoPequena(c), fotoPequena(novo))
         fotos.push(novo)
+        novasCores.push({ caminho: novo, cor: cores[c] || '' })
       }
+      const variacoes = juntarFotosDasCores((produto.variacoes || []).map(({ fotos: _f, ...g }) => g), novasCores)
       await R.salvarProduto(lojaId, null, {
         nome, descricao: produto.descricao, preco_centavos: produto.preco_centavos, mostrar_preco: produto.mostrar_preco,
         promo_centavos: produto.promo_centavos ?? null, destaque: false, categoria_id: produto.categoria_id || null,
-        fotos, variacoes: produto.variacoes || [], ordem: produto.ordem || 0, pix_desconto: produto.pix_desconto ?? null,
+        fotos, variacoes, ordem: produto.ordem || 0, pix_desconto: produto.pix_desconto ?? null,
       })
     },
   }
