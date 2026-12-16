@@ -518,8 +518,7 @@ function MiniSacola({ itens, novo, qtd, juntos, onAbrir, onSacola, onFechar }) {
           {juntos.map((x) => (
             <button key={x.id} type="button" onClick={() => onAbrir(x.id)}>
               <span className="cat-adicionado-foto pequena">{x.fotos[0] ? <img src={miniatura(x.fotos[0])} alt="" loading="lazy" /> : <IconeSemFoto />}</span>
-              <span className="cat-adicionado-txt"><b>{x.nome}</b>{x.preco != null && <small>{valor(precoMinimo(x))}</small>}</span>
-              <IconeSeta />
+              <span className="cat-adicionado-txt"><b>{x.nome}</b></span>
             </button>
           ))}
         </div>

@@ -1563,3 +1563,19 @@ button.cat-banner-meio:active { transform: scale(.995) }
 @media (hover: hover) { .cat-adicionado-botoes .cat-botao.sec:hover { background: color-mix(in srgb, var(--loja-link) 8%, transparent) } }
 :root[data-tema=escuro] .cat-adicionado-botoes .cat-botao.sec { color: var(--loja-link-escuro); box-shadow: inset 0 0 0 1px var(--loja-link-escuro) }
 @media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) .cat-adicionado-botoes .cat-botao.sec { color: var(--loja-link-escuro); box-shadow: inset 0 0 0 1px var(--loja-link-escuro) } }
+/* janelinha da sacolinha mais perto da iPlace: título simples, foto do produto solta (sem quadro), opções
+   pequenas em cinza, botões em pílula com texto forte, "comprados juntos" sem divisória, só foto e nome */
+.cat-adicionado .cat-adicionado-titulo { font-family: inherit; font-size: 19px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 22px }
+.cat-adicionado .cat-adicionado-item { gap: 14px; padding: 0 0 26px 14px }
+.cat-adicionado .cat-adicionado-foto { width: 44px; height: 56px; border-radius: 0; background: none }
+.cat-adicionado .cat-adicionado-foto img { padding: 0 }
+.cat-adicionado .cat-adicionado-txt b { font-family: inherit; font-size: 15px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 4px }
+.cat-adicionado .cat-adicionado-txt small { font-size: 12.5px; line-height: 1.7; color: var(--txt); opacity: .75 }
+.cat-adicionado .cat-adicionado-botoes { gap: 16px; padding: 0 14px }
+.cat-adicionado .cat-adicionado-botoes .cat-botao { min-height: 50px; font-size: 15px; font-weight: 600; letter-spacing: 0 }
+.cat-adicionado .cat-adicionado-botoes .cat-sacola-continuar { font-size: 15px; padding: 4px 8px }
+.cat-adicionado .cat-adicionado-juntos { margin-top: 18px; padding: 0 24px; border-top: 0 }
+.cat-adicionado .cat-adicionado-juntos h3 { margin: 0 0 6px; font-family: inherit; font-size: 19px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25 }
+.cat-adicionado .cat-adicionado-juntos button { gap: 22px; padding: 16px 0; border-top: 0 }
+.cat-adicionado .cat-adicionado-foto.pequena { width: 40px; height: 40px }
+.cat-adicionado .cat-adicionado-juntos button b { font-size: 14px; font-weight: 500; margin: 0 }
