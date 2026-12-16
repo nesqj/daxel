@@ -78,8 +78,21 @@ export function fotosDaEscolha(p, escolhas = []) {
   const vs = variacoesDe(p)
   const i = vs.findIndex(ehGrupoDeCor)
   const cor = i >= 0 ? escolhas[i] : null
-  const daCor = cor && vs[i].fotos && typeof vs[i].fotos === 'object' ? (vs[i].fotos[cor] || []).filter((c) => todas.includes(c)) : []
-  return daCor.length ? daCor : todas
+  const mapa = i >= 0 && vs[i].fotos && typeof vs[i].fotos === 'object' ? vs[i].fotos : {}
+  const daCor = cor ? (mapa[cor] || []).filter((c) => todas.includes(c)) : []
+  if (!daCor.length) return todas
+  // as fotos da cor e, depois delas, as que valem para todas as cores (ex.: caixa, itens inclusos)
+  const comCor = new Set(Object.values(mapa).flat())
+  return [...daCor, ...todas.filter((c) => !comCor.has(c))]
+}
+// cor que já vem escolhida ao abrir o produto: a da foto de capa (ou a primeira cor que tem fotos)
+export function corDaCapa(p) {
+  const g = variacoesDe(p).find(ehGrupoDeCor)
+  const mapa = g?.fotos && typeof g.fotos === 'object' ? g.fotos : null
+  if (!mapa) return null
+  const capa = Array.isArray(p.fotos) ? p.fotos[0] : null
+  const daCapa = g.opcoes.find((o) => (mapa[o] || []).includes(capa))
+  return daCapa || g.opcoes.find((o) => (mapa[o] || []).some((c) => p.fotos.includes(c))) || null
 }
 // de que cor é cada foto (para o formulário): { caminho: 'Azul' }
 export function coresDasFotos(variacoes = []) {

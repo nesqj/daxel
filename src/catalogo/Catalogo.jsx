@@ -11,7 +11,7 @@ import IconeCategoria from '../componentes/IconeCategoria.jsx'
 import Assistencia from './Assistencia.jsx'
 import { skuDaVariacao } from '../dominio/sku.js'
 import { POLITICAS, politicaPorId, textoPolitica, blocosPolitica } from '../dominio/politicas.js'
-import { aparencia, bannersCompletos, ehAparelho, MAX_TEXTO_TROCA, condicoesDaLoja, ehGrupoDeCondicao, soNaCondicao, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, totalNoCartao, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, enderecoNoMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, fotosDaEscolha, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
+import { aparencia, bannersCompletos, ehAparelho, MAX_TEXTO_TROCA, condicoesDaLoja, ehGrupoDeCondicao, soNaCondicao, iconeDaCategoria, corDoNome, ehGrupoDeCor, condicoesPreco, precoNoPix, totalNoCartao, valorDaParcela, coresDoProduto, corAutomatica, corValida, desconto, escolhaValida, linkMapa, enderecoNoMapa, temInformacoes, extraDe, filtrarProdutos, precoComEscolhas, fotosDaEscolha, corDaCapa, precoMinimo, temExtras, textoEscolhas, variacoesDe, fotoPequena, linkWhatsapp, moeda, mostrarWhatsapp, textoSobre } from '../dominio/catalogo.js'
 
 const chaveCache = (e) => 'daxel-cat-' + e
 const chaveSacola = (e) => 'daxel-sacola-' + e
@@ -938,8 +938,10 @@ function PaginaProduto({ p, condicao = '', troca, mudarTroca, seminovos, loja, e
   const vs = variacoesDe(p)
   // variação com uma opção só já vem escolhida
   // (e a condição escolhida no filtro do catálogo, se o produto tiver)
+  // já vem escolhido: opção única, a condição do filtro e a cor da foto de capa (para as fotos não virem todas misturadas)
   const [escolhas, setEscolhas] = useState(() => vs.map((g) => (g.opcoes.length === 1 ? g.opcoes[0]
-    : condicao && ehGrupoDeCondicao(g) ? g.opcoes.find((o) => o.toLowerCase() === condicao.toLowerCase()) || null : null)))
+    : condicao && ehGrupoDeCondicao(g) ? g.opcoes.find((o) => o.toLowerCase() === condicao.toLowerCase()) || null
+      : ehGrupoDeCor(g) ? corDaCapa(p) : null)))
   const [falta, setFalta] = useState(-1) // variação que o cliente esqueceu de escolher (fica destacada)
   const [verFormas, setVerFormas] = useState(false) // "Veja todas as formas de pagamento" aberto
   const [colocou, setColocou] = useState(false) // confirmação rápida no botão

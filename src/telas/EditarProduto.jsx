@@ -97,10 +97,10 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
   // cores do produto (da variação "Cor"): cada foto pode ser de uma cor; no catálogo, escolher a cor mostra as fotos dela
   const cores = (form.variacoes.find((g) => ehGrupoDeCor(g))?.opcoes || []).filter(Boolean)
   const mudarCorDaFoto = (i, cor) => setForm((f) => ({ ...f, fotos: f.fotos.map((x, k) => (k === i ? { ...x, cor } : x)) }))
-  // as fotos ficam em grupos: primeiro as de todas as cores, depois uma fileira para cada cor
+  // as fotos ficam em grupos: uma fileira para cada cor e, por último, as que valem para todas as cores
   const grupoDe = (x) => (cores.includes(x.cor) ? x.cor : '')
-  const grupos = ['', ...cores].map((cor) => ({ cor, fotos: form.fotos.map((x, i) => ({ x, i })).filter(({ x }) => grupoDe(x) === cor) }))
-  // a capa é a primeira foto da primeira fileira que tiver fotos
+  const grupos = [...cores, ''].map((cor) => ({ cor, fotos: form.fotos.map((x, i) => ({ x, i })).filter(({ x }) => grupoDe(x) === cor) }))
+  // a capa é a primeira foto da primeira fileira que tiver fotos (a da primeira cor; sem cores com foto, a de todas)
   const capa = grupos.find((g) => g.fotos.length)?.fotos[0]?.i
   const fotoNaTela = ({ x, i }, k) => (
     <div key={x.caminho || x.previa} className="dx-foto-item">
