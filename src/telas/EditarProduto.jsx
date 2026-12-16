@@ -343,8 +343,8 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
           <div className="sp-prod-col">
             <section className="sp-cartao">{p.nome}{p.descricao}</section>
             <section className="sp-cartao"><h3>{t('Mídia')}</h3>{p.fotos}</section>
-            <section className="sp-cartao"><h3>{t('Preço')}</h3>{p.preco}</section>
             <section className="sp-cartao"><h3>{t('Variações')}</h3>{p.variacoes}</section>
+            <section className="sp-cartao"><h3>{t('Preço')}</h3>{p.preco}</section>
           </div>
           <div className="sp-prod-col">
             <section className="sp-cartao"><h3>{t('Status')}</h3>{p.status}</section>
