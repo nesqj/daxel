@@ -1091,4 +1091,7 @@ export default {
   'Sem taxa no 1x: o desconto não aparece': 'No fee on 1x: the discount does not show',
   '{n}% em algumas categorias': '{n}% in some categories',
   'No catálogo: {valor} no Pix, com o desconto de verdade escrito embaixo (a diferença para o cartão à vista, pela taxa da maquininha).': 'In the catalog: {valor} with Pix, with the real discount written below (the difference to the one-time card price, from the card machine fee).',
+  'No catálogo aparece "{n}% de desconto no Pix": a diferença entre o preço do produto (o do Pix) e o cartão à vista, com a taxa do 1x.': 'The catalog shows "{n}% Pix discount": the difference between the product price (the Pix price) and the one-time card price, with the 1x fee.',
+  'Com uma taxa no 1x, o catálogo mostra sozinho o desconto no Pix (a diferença para o cartão à vista).': 'With a fee on 1x, the catalog shows the Pix discount by itself (the difference to the one-time card price).',
+  'Como o cliente paga: o preço do produto é o do Pix; no cartão, entra a taxa da sua maquininha.': 'How the customer pays: the product price is the Pix price; on card, your card machine fee is added.',
 }

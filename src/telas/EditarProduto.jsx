@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { idioma, t } from '../i18n.js'
-import { MAX_FOTOS, corDoNome, coresDasFotos, ehGrupoDeCor, desconto, ordenarVariacoes, fotoPequena, lerPreco, moeda, pixValido, precoNoPix, precoParaCampo } from '../dominio/catalogo.js'
+import { MAX_FOTOS, corDoNome, coresDasFotos, ehGrupoDeCor, desconto, ordenarVariacoes, fotoPequena, lerPreco, moeda, precoParaCampo } from '../dominio/catalogo.js'
 import { duplicarProduto, excluirProduto, salvarProduto } from '../casos-de-uso/catalogo.js'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { aviso, confirmar } from '../componentes/avisos-tela.jsx'
@@ -282,24 +282,6 @@ export default function EditarProduto({ dados, produto, executar, irPara, onFech
           )
         })()}
 
-        {(() => {
-          const daCategoria = pixValido(dados.categorias.find((c) => c.id === form.categoria)?.pix_desconto)
-          const vale = form.pix === '' ? daCategoria : pixValido(form.pix)
-          const base = form.emPromocao ? lerPreco(form.promo) : lerPreco(form.preco)
-          // vazio = o da categoria (aparece apagado no campo); digitar um número vale só para este produto (0 = sem desconto)
-          return (
-            <label>{t('Desconto no Pix')}
-              <span className="lf-preco dx-pix-campo">
-                <input inputMode="numeric" placeholder={String(daCategoria)} value={form.pix} onChange={(e) => setForm({ ...form, pix: e.target.value.replace(/\D/g, '').slice(0, 2) })} />
-                <span>%</span>
-              </span>
-              <small className="dv-nota">{form.pix === ''
-                ? (form.categoria ? t('Vazio: usa o da categoria ({n}%). Digite outro valor só para este produto.', { n: daCategoria }) : t('Digite o desconto no Pix deste produto.'))
-                : form.categoria ? t('Só este produto. Apague para voltar ao da categoria ({n}%).', { n: daCategoria }) : t('Desconto no Pix deste produto.')}</small>
-              {vale > 0 && base > 0 && <small className="dv-nota dx-promo-ok">{t('No catálogo: {valor} no Pix, com o desconto de verdade escrito embaixo (a diferença para o cartão à vista, pela taxa da maquininha).', { valor: moeda(precoNoPix(base), idioma()) })}</small>}
-            </label>
-          )
-        })()}
         <label className="chave">
           <input type="checkbox" checked={form.mostrarPreco} onChange={(e) => setForm({ ...form, mostrarPreco: e.target.checked })} />
           <span className="trilho" />

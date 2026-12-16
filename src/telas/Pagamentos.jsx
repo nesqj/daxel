@@ -1,6 +1,6 @@
 // Pagamentos: como o cliente paga.
 // Cartão: em até quantas vezes e a taxa da maquininha de cada número de parcelas (a taxa entra no preço, para a loja receber o valor cheio).
-// Pix: o desconto de cada categoria (cada produto pode ter o seu, no cadastro do produto).
+// Pix: o preço do produto é o do Pix; o catálogo mostra sozinho o desconto de verdade (a diferença para o cartão à vista).
 import { useState } from 'react'
 import { t } from '../i18n.js'
 import { PARCELAS, condicoesPreco, moeda, pixValido, taxaParaCampo, lerTaxa, totalNoCartao, valorDaParcela } from '../dominio/catalogo.js'
@@ -36,20 +36,15 @@ export default function Pagamentos({ dados, executar, irPara }) {
   const [form, setForm] = useState(() => formDe(dados))
   const [salvando, setSalvando] = useState(false)
   const mudou = JSON.stringify(form) !== JSON.stringify(formDe(dados))
-  const proprios = dados.produtos.filter((p) => p.pix_desconto != null).length
-  const [aberto, setAberto] = useState(null) // 'cartao', 'pix' ou nenhum (os dois começam fechados)
+  const [aberto, setAberto] = useState(null) // 'cartao' ou nenhum (começa fechado)
   const alternar = (q) => setAberto((a) => (a === q ? null : q))
   // resumos dos quadros fechados
   const comTaxa = form.taxas.slice(0, form.parcelas).some((x) => lerTaxa(x) > 0)
   const resumoCartao = form.parcelas > 1
     ? t('Até {n}x', { n: form.parcelas }) + ' · ' + (comTaxa ? t('com a taxa da maquininha') : t('sem juros'))
     : t('Não parcela')
-  const pixes = dados.categorias.map((c) => pixValido(form.pix[c.id]) || 0)
   // desconto de verdade no Pix: quanto o Pix sai mais barato que o cartão à vista (taxa do 1x), arredondado para baixo
   const pixReal = Math.max(0, Math.floor((1 - EXEMPLO / totalNoCartao(EXEMPLO, lerTaxa(form.taxas[0]))) * 100))
-  const resumoPix = !pixes.length || pixes.every((x) => !x) ? t('Sem desconto')
-    : pixReal > 0 ? (pixes.every(Boolean) ? t('{n}% em todas as categorias', { n: pixReal }) : t('{n}% em algumas categorias', { n: pixReal }))
-      : t('Sem taxa no 1x: o desconto não aparece')
 
   async function salvar(e) {
     e?.preventDefault()
@@ -64,7 +59,7 @@ export default function Pagamentos({ dados, executar, irPara }) {
       <div className="pag-acoes">
         <button type="button" className="botao-novo" disabled={!mudou || salvando} onClick={salvar}>{salvando ? t('Salvando...') : t('Salvar')}</button>
       </div>
-      <p className="texto-precos">{t('Como o cliente paga: o desconto no Pix e as parcelas no cartão com a taxa da sua maquininha.')}</p>
+      <p className="texto-precos">{t('Como o cliente paga: o preço do produto é o do Pix; no cartão, entra a taxa da sua maquininha.')}</p>
 
       <form className="pf" onSubmit={salvar}>
         <Quadro titulo={t('Cartão de crédito')} resumo={resumoCartao} aberto={aberto === 'cartao'} alternar={() => alternar('cartao')}>
@@ -73,6 +68,9 @@ export default function Pagamentos({ dados, executar, irPara }) {
               {opcoesCom(PARCELAS, form.parcelas).map((n) => <option key={n} value={n}>{n > 1 ? t('{n}x', { n }) : t('Não parcelar (não mostrar)')}</option>)}
             </select>
           </label>
+          <p className="pf-dica pg-dica">{pixReal > 0
+            ? t('No catálogo aparece "{n}% de desconto no Pix": a diferença entre o preço do produto (o do Pix) e o cartão à vista, com a taxa do 1x.', { n: pixReal })
+            : t('Com uma taxa no 1x, o catálogo mostra sozinho o desconto no Pix (a diferença para o cartão à vista).')}</p>
           {form.parcelas > 1 && <>
             <p className="pf-dica pg-dica">{t('Digite a taxa que a sua maquininha cobra em cada parcela (veja no app da maquininha). A taxa é somada ao preço, para você receber o valor cheio. Deixe vazio para "sem juros".')}</p>
             <div className="pg-taxas" role="table" aria-label={t('Taxas da maquininha')}>
@@ -101,27 +99,6 @@ export default function Pagamentos({ dados, executar, irPara }) {
               })}
             </div>
           </>}
-        </Quadro>
-
-        <Quadro titulo={t('Desconto no Pix')} resumo={resumoPix} aberto={aberto === 'pix'} alternar={() => alternar('pix')}>
-          <p className="pf-dica pg-dica">{t('Ligue o desconto no Pix nas categorias que quiser (qualquer número acima de 0). O catálogo mostra o desconto de verdade: a diferença entre o preço do produto (que é o do Pix) e o cartão à vista com a taxa da maquininha do 1x. Um produto pode ser diferente: abra o produto em Catálogo e mude em "Desconto no Pix".')}</p>
-          {dados.categorias.length === 0
-            ? <p className="pf-dica pg-dica">{t('Você ainda não tem categorias.')} <button type="button" className="link pequeno" onClick={() => irPara('categorias')}>{t('Criar categorias')}</button></p>
-            : (
-              <div className="pg-pix">
-                {dados.categorias.map((c) => (
-                  <label key={c.id} className="pg-pix-linha">
-                    <span>{c.nome}{pixValido(form.pix[c.id]) > 0 && <small>{pixReal > 0 ? t('Aparece "{n}% de desconto no Pix"', { n: pixReal }) : t('Sem taxa no 1x: o desconto não aparece')}</small>}</span>
-                    <span className="pg-taxa pg-pix-campo">
-                      <input inputMode="numeric" placeholder="0" aria-label={t('Desconto no Pix de {nome}', { nome: c.nome })} value={form.pix[c.id]}
-                        onChange={(e) => setForm({ ...form, pix: { ...form.pix, [c.id]: e.target.value.replace(/\D/g, '').slice(0, 2) } })} />
-                      <span>%</span>
-                    </span>
-                  </label>
-                ))}
-              </div>
-            )}
-          {proprios > 0 && <p className="pf-dica pg-dica">{t('{n} produto(s) com desconto próprio, que vale no lugar do da categoria.', { n: proprios })}</p>}
         </Quadro>
 
         <button type="submit" className="pf-salvar so-celular" disabled={!mudou || salvando}>{salvando ? t('Salvando...') : t('Salvar')}</button>

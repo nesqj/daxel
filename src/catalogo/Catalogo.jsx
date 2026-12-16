@@ -68,8 +68,6 @@ function Aviso({ titulo, texto, botao, aoTocar }) {
 const valor = (c) => moeda(c, idioma())
 const preco = (p) => (p.preco == null ? t('Consulte') : valor(p.preco))
 let COND = { parcelas: 1, taxas_cartao: [0] } // parcelas e taxas da maquininha da loja aberta
-// desconto no Pix ligado neste produto (o dele ou o da categoria; vem pronto do banco)
-const pixDe = (p) => (p?.pix_desconto > 0 ? p.pix_desconto : 0)
 // o preço cadastrado é o do Pix; no cartão, cada parcela sobe só pela taxa da maquininha
 const taxa = (n) => COND.taxas_cartao[n - 1] || 0
 const comJuros = (n) => taxa(n) > 0 // com taxa: aparece o total
@@ -77,8 +75,8 @@ const noCartao = (centavos) => totalNoCartao(centavos, taxa(1)) // preço no car
 // desconto de verdade do Pix: quanto o Pix sai mais barato que o cartão à vista, arredondado para baixo
 // (ex.: R$ 950,00 no Pix e R$ 980,90 no cartão = 3%). Sem taxa no 1x não há desconto
 const descontoReal = (centavos) => (centavos > 0 ? Math.floor((1 - centavos / noCartao(centavos)) * 100) : 0)
-// o produto mostra o desconto do Pix? (a loja liga por categoria ou produto) e quanto ele é de verdade
-const pixReal = (p, centavos) => (pixDe(p) > 0 ? descontoReal(centavos) : 0)
+// desconto do Pix que o produto mostra: o de verdade, em todo produto
+const pixReal = (p, centavos) => descontoReal(centavos)
 // "ou 12x de R$ 84,00" (com a taxa da maquininha, se houver); vazio se a loja não parcela
 const textoParcelas = (centavos) => (COND.parcelas > 1 && centavos > 0 ? t('ou {n}x de {valor}', { n: COND.parcelas, valor: valor(valorDaParcela(centavos, COND.parcelas, taxa(COND.parcelas))) }) : '')
 // no cartão: se alguma opção muda o preço, mostra o menor ("A partir de R$ 50,00");
@@ -1069,7 +1067,7 @@ function PaginaProduto({ p, condicao = '', troca, mudarTroca, seminovos, loja, e
         <h2>{p.nome}</h2>
         {sku && <p className="cat-pd-sku">SKU: <span>{sku}</span></p>}
         <div className={'cat-pd-preco' + (mudaPreco ? ' muda' : '')} key={precoAgora}><BlocoPreco p={p} precoAgora={precoAgora} faltaPreco={faltaPreco} /></div>
-        {p.preco != null && (pixDe(p) > 0 || COND.parcelas > 1 || loja.pagamento) && <>
+        {p.preco != null && (descontoReal(precoAgora) > 0 || COND.parcelas > 1 || loja.pagamento) && <>
           <button type="button" className="cat-pd-formas" aria-expanded={verFormas} onClick={() => setVerFormas((v) => !v)}>
             {verFormas ? t('Ocultar as formas de pagamento') : t('Veja todas as formas de pagamento')} <IconeSeta />
           </button>
