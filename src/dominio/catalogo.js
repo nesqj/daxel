@@ -271,6 +271,9 @@ const posicaoVariacao = (nome) => {
   if (ehGrupoDeCondicao({ nome })) return 2
   return 3
 }
+export const ehGrupoDeArmazenamento = (g) => posicaoVariacao(g?.nome || '') === 1
+// opção que já vem escolhida (ex.: armazenamento, como na iPlace): a mais barata; empatando, a primeira
+export const opcaoMaisBarata = (g) => g.opcoes.reduce((m, o) => (extraDe(g, o) < extraDe(g, m) ? o : m), g.opcoes[0])
 export const ordenarVariacoes = (lista) => lista.map((g, i) => [g, i]).sort((a, b) => posicaoVariacao(a[0].nome) - posicaoVariacao(b[0].nome) || a[1] - b[1]).map(([g]) => g)
 export const variacoesDe = (p) => (Array.isArray(p?.variacoes) ? ordenarVariacoes(p.variacoes.filter((g) => g && typeof g.nome === 'string' && Array.isArray(g.opcoes) && g.opcoes.length)) : [])
 
