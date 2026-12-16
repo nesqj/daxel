@@ -3,7 +3,7 @@
 // Pix: o desconto de cada categoria (cada produto pode ter o seu, no cadastro do produto).
 import { useState } from 'react'
 import { t } from '../i18n.js'
-import { PARCELAS, condicoesPreco, moeda, pixValido, precoNoPix, taxaParaCampo, lerTaxa, totalNoCartao, valorDaParcela } from '../dominio/catalogo.js'
+import { PARCELAS, condicoesPreco, moeda, pixValido, taxaParaCampo, lerTaxa, totalNoCartao, valorDaParcela } from '../dominio/catalogo.js'
 import { salvarPagamentos } from '../casos-de-uso/catalogo.js'
 import { IconeDireita } from '../componentes/icones.jsx'
 
@@ -102,14 +102,14 @@ export default function Pagamentos({ dados, executar, irPara }) {
         </Quadro>
 
         <Quadro titulo={t('Desconto no Pix')} resumo={resumoPix} aberto={aberto === 'pix'} alternar={() => alternar('pix')}>
-          <p className="pf-dica pg-dica">{t('Escolha o desconto de cada categoria. Um produto pode ter um desconto diferente: abra o produto em Catálogo e mude em "Desconto no Pix".')}</p>
+          <p className="pf-dica pg-dica">{t('O preço do produto já é o do Pix: o desconto só aparece escrito ("7% de desconto no Pix"), sem mudar o valor. Um produto pode ter um diferente: abra o produto em Catálogo e mude em "Desconto no Pix".')}</p>
           {dados.categorias.length === 0
             ? <p className="pf-dica pg-dica">{t('Você ainda não tem categorias.')} <button type="button" className="link pequeno" onClick={() => irPara('categorias')}>{t('Criar categorias')}</button></p>
             : (
               <div className="pg-pix">
                 {dados.categorias.map((c) => (
                   <label key={c.id} className="pg-pix-linha">
-                    <span>{c.nome}{pixValido(form.pix[c.id]) > 0 && <small>{t('{a} vira {b} no Pix', { a: moeda(EXEMPLO), b: moeda(precoNoPix(EXEMPLO, pixValido(form.pix[c.id]))) })}</small>}</span>
+                    <span>{c.nome}{pixValido(form.pix[c.id]) > 0 && <small>{t('Aparece "{n}% de desconto no Pix"', { n: pixValido(form.pix[c.id]) })}</small>}</span>
                     <span className="pg-taxa pg-pix-campo">
                       <input inputMode="numeric" placeholder="0" aria-label={t('Desconto no Pix de {nome}', { nome: c.nome })} value={form.pix[c.id]}
                         onChange={(e) => setForm({ ...form, pix: { ...form.pix, [c.id]: e.target.value.replace(/\D/g, '').slice(0, 2) } })} />

@@ -920,7 +920,7 @@ function BlocoPreco({ p, precoAgora, faltaPreco, compacto }) {
       {!compacto && (economia > 0 ? <span className="cat-bp-economia">-{economia}%</span>
         : pix != null && <span className="cat-bp-economia">{t('{n}% de desconto no Pix', { n: pct })}</span>)}
       {parcelas ? <span className="cat-bp-parcelas">{t('ou até {n}x de {valor}', { n: COND.parcelas, valor: valor(valorDaParcela(precoAgora, COND.parcelas, taxa(COND.parcelas))) })}</span>
-        : pix != null && <span className="cat-bp-parcelas">{t('ou {valor} nas outras formas', { valor: valor(precoAgora) })}</span>}
+        : pix != null && pix !== precoAgora && <span className="cat-bp-parcelas">{t('ou {valor} nas outras formas', { valor: valor(precoAgora) })}</span>}
     </div>
   )
 }
@@ -1369,7 +1369,7 @@ function Sacola({ itens, loja, endereco, troca, mudarTroca, mudarQtd, esvaziar, 
   const mensagem = [
     t('Olá, {loja}! Quero fazer um pedido pelo catálogo:', { loja: loja.nome }), '', ...linhas, '',
     comPreco.length ? `*${t('Total')}: ${moeda(total, idioma())}*` + (semPreco ? ` ${t('+ itens sob consulta')}` : '') : '',
-    comPreco.length && temPix ? `${t('No Pix')}: *${moeda(totalPix, idioma())}*` : '',
+    comPreco.length && temPix && totalPix !== total ? `${t('No Pix')}: *${moeda(totalPix, idioma())}*` : '',
     troca != null ? `${t('Buyback')}: *${troca.trim() || t('vou informar')}*` : '',
     textoReceber && `${t('Receber')}: *${textoReceber}*`,
     receber === 'entrega' ? `${t('Nome')}: ${dados.nome.trim()}` : '',
@@ -1487,7 +1487,7 @@ function Sacola({ itens, loja, endereco, troca, mudarTroca, mudarQtd, esvaziar, 
               <span>{t('Total')}</span>
               <b>{moeda(total, idioma())}</b>
             </div>
-            {temPix && total > 0 && <small className="cat-obs cat-total-pix">{t('ou {valor} no Pix', { valor: moeda(totalPix, idioma()) })}</small>}
+            {temPix && total > 0 && totalPix !== total && <small className="cat-obs cat-total-pix">{t('ou {valor} no Pix', { valor: moeda(totalPix, idioma()) })}</small>}
             {semPreco && <small className="cat-obs">{t('+ itens sob consulta')}</small>}
           </div>
           <div className="cat-acoes">

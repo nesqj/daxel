@@ -339,7 +339,9 @@ export const condicoesPreco = (l = {}) => {
 // desconto no Pix de um produto no painel: o dele ou, se vazio, o da categoria
 export const pixDoProduto = (p, categorias = []) => (p?.pix_desconto != null ? pixValido(p.pix_desconto) : pixValido(categorias.find((c) => c.id === p?.categoria_id)?.pix_desconto))
 // em centavos: preço com o desconto do Pix (arredondado)
-export const precoNoPix = (centavos, pct) => Math.round(centavos * (100 - (pct || 0)) / 100)
+// o preço cadastrado já é o do Pix (o mais barato): o "x% de desconto no Pix" é só escrito, não muda o valor.
+// O cartão fica mais caro pela taxa da maquininha (totalNoCartao)
+export const precoNoPix = (centavos) => centavos
 // no cartão, a taxa da maquininha entra no preço para a loja receber o valor cheio:
 // total = preço ÷ (1 − taxa). Ex.: R$ 1.000,00 com taxa de 10% = R$ 1.111,12
 export const totalNoCartao = (centavos, taxa = 0) => (taxa > 0 ? Math.ceil(centavos / (1 - taxa / 100)) : centavos)
