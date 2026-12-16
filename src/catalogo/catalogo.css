@@ -832,6 +832,12 @@ body:has(.cat-detalhe) .cat-fixo { transform: none; transition: none }
 .cat-banner { overflow: visible; margin-bottom: 18px }
 .cat-banner-trilho { overflow-y: hidden }
 .cat-banner-pontos { bottom: -15px }
+/* celular, como na iPlace: com foto do celular, o banner ocupa a largura toda num formato quase quadrado (6 × 5)
+   e a foto preenche tudo (ideal: 1080 × 900). Sem foto do celular, aparece a do computador inteira */
+@media (max-width: 767px) {
+  .cat-banner.com-celular { aspect-ratio: 6 / 5; max-height: none }
+  .cat-banner-item.tem-celular img { object-fit: cover }
+}
 @media (min-width: 768px) {
   .cat-banner { aspect-ratio: auto; height: 407px; max-height: none; margin-bottom: 22px }
   .cat-banner img { object-fit: cover }

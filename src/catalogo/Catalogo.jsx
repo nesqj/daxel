@@ -1602,7 +1602,7 @@ function Banners({ banners, nome, onAbrir }) {
   const mediu = (e) => { const { naturalWidth: w, naturalHeight: h } = e.currentTarget; if (w && h) setProporcao(w / h) }
 
   return (
-    <section className="cat-banner" data-secao="banners-topo" aria-label={nome} aria-roledescription={n > 1 ? t('carrossel') : undefined}
+    <section className={'cat-banner' + (banners.some((b) => b.celular) ? ' com-celular' : '')} data-secao="banners-topo" aria-label={nome} aria-roledescription={n > 1 ? t('carrossel') : undefined}
       style={proporcao ? { '--banner-proporcao': proporcao } : undefined}>
       <div ref={trilho} className="cat-banner-trilho" onScroll={n > 1 ? aoRolar : undefined}
         onPointerDown={n > 1 ? mexeu : undefined} onWheel={n > 1 ? mexeu : undefined}>
@@ -1616,9 +1616,9 @@ function Banners({ banners, nome, onAbrir }) {
           const escondido = i !== atual || undefined
           // banner com destino: tocar leva à categoria, ao produto ou a todos os produtos
           return b.link
-            ? <button key={b.foto} type="button" className="cat-banner-item" onClick={() => onAbrir(b.link)} aria-hidden={escondido} tabIndex={escondido ? -1 : undefined}
+            ? <button key={b.foto} type="button" className={'cat-banner-item' + (b.celular ? ' tem-celular' : '')} onClick={() => onAbrir(b.link)} aria-hidden={escondido} tabIndex={escondido ? -1 : undefined}
                 aria-label={t('Banner {n} de {total}', { n: i + 1, total: n })}>{foto}</button>
-            : <div key={b.foto} className="cat-banner-item" aria-hidden={escondido}>{foto}</div>
+            : <div key={b.foto} className={'cat-banner-item' + (b.celular ? ' tem-celular' : '')} aria-hidden={escondido}>{foto}</div>
         })}
       </div>
       {n > 1 && (

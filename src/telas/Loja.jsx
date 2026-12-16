@@ -126,7 +126,7 @@ export default function Loja({ dados, executar, aoSalvar, irPara }) {
             </button>
             <span>
               <b>{t('Foto do celular')}</b>
-              <small>{b.celular ? t('Foto em pé') : t('Opcional. Sem ela, aparece a do computador.')}</small>
+              <small>{b.celular ? t('Ideal: 1080 × 900') : t('Opcional. Sem ela, aparece a do computador.')}</small>
               {b.celular && <button type="button" className="dx-link-pequeno" onClick={() => tirarCelular(i)}>{t('Tirar')}</button>}
             </span>
           </div>
