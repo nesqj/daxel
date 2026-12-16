@@ -1,10 +1,9 @@
 // Pagamentos: como o cliente paga.
 // Cartão: em até quantas vezes e a taxa da maquininha de cada número de parcelas (a taxa entra no preço, para a loja receber o valor cheio).
 // Pix: o desconto de cada categoria (cada produto pode ter o seu, no cadastro do produto).
-// E o texto com as formas que a loja aceita, que aparece no catálogo.
 import { useState } from 'react'
 import { t } from '../i18n.js'
-import { LIMITES_INFO, PARCELAS, PIX_DESCONTOS, condicoesPreco, moeda, pixValido, precoNoPix, taxaParaCampo, lerTaxa, totalNoCartao, valorDaParcela } from '../dominio/catalogo.js'
+import { PARCELAS, PIX_DESCONTOS, condicoesPreco, moeda, pixValido, precoNoPix, taxaParaCampo, lerTaxa, totalNoCartao, valorDaParcela } from '../dominio/catalogo.js'
 import { salvarPagamentos } from '../casos-de-uso/catalogo.js'
 
 const EXEMPLO = 100000 // as contas de exemplo usam um produto de R$ 1.000,00
@@ -14,7 +13,6 @@ const formDe = (dados) => {
   return {
     parcelas: c.parcelas,
     taxas: Array.from({ length: 24 }, (_, i) => taxaParaCampo(c.taxas_cartao[i] || 0)),
-    pagamento: dados.loja.pagamento || '',
     pix: Object.fromEntries(dados.categorias.map((cat) => [cat.id, pixValido(cat.pix_desconto)])),
   }
 }
@@ -39,7 +37,7 @@ export default function Pagamentos({ dados, executar, irPara }) {
       <div className="pag-acoes">
         <button type="button" className="botao-novo" disabled={!mudou || salvando} onClick={salvar}>{salvando ? t('Salvando...') : t('Salvar')}</button>
       </div>
-      <p className="texto-precos">{t('Como o cliente paga: o desconto no Pix, as parcelas no cartão com a taxa da sua maquininha e as formas que você aceita.')}</p>
+      <p className="texto-precos">{t('Como o cliente paga: o desconto no Pix e as parcelas no cartão com a taxa da sua maquininha.')}</p>
 
       <form className="pf" onSubmit={salvar}>
         <div className="pf-grupo">
@@ -99,13 +97,6 @@ export default function Pagamentos({ dados, executar, irPara }) {
           {proprios > 0 && <p className="pf-dica pg-dica">{t('{n} produto(s) com desconto próprio, que vale no lugar do da categoria.', { n: proprios })}</p>}
         </div>
 
-        <div className="pf-grupo">
-          <h3 className="pg-titulo">{t('Formas de pagamento')}</h3>
-          <label>{t('O que a loja aceita')}
-            <input maxLength={LIMITES_INFO.pagamento} placeholder={t('Ex: Pix, cartão e dinheiro')} value={form.pagamento} onChange={(e) => setForm({ ...form, pagamento: e.target.value })} />
-            <small className="pf-dica">{t('Aparece no catálogo, em "Veja todas as formas de pagamento" e nas informações da loja.')}</small>
-          </label>
-        </div>
         <button type="submit" className="pf-salvar so-celular" disabled={!mudou || salvando}>{salvando ? t('Salvando...') : t('Salvar')}</button>
       </form>
     </section>

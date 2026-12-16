@@ -186,7 +186,7 @@ const NOMES_INFO = { aviso: 'Aviso no topo do catálogo', horario: 'Horário de 
 // logo: undefined = não mexe; null = tirar; File = foto nova
 // banners: undefined = não mexe; ou a lista nova, na ordem: { foto, celular, link, lugar ('topo' | 'meio') }
 //   foto: caminho (já existia) ou File (nova); celular: '' (sem), caminho ou File; link: '' | 'todos' | 'c:<id>' | 'p:<id>'
-// ---------- pagamentos: parcelas com a taxa da maquininha, desconto no Pix de cada categoria e as formas aceitas
+// ---------- pagamentos: parcelas com a taxa da maquininha e desconto no Pix de cada categoria
 export function salvarPagamentos(dados, form) {
   const { parcelas } = condicoesPreco({ parcelas: form.parcelas })
   const taxas = []
@@ -196,12 +196,10 @@ export function salvarPagamentos(dados, form) {
     if (!Number.isFinite(numero) || numero < 0 || numero > MAX_TAXA) return { erro: t('Taxa inválida em {n}x. Use um número de 0 a {max}. Exemplo: 4,99', { n, max: MAX_TAXA }) }
     taxas.push(lerTaxa(texto))
   }
-  const pagamento = form.pagamento.trim()
-  if (pagamento.length > LIMITES_INFO.pagamento) return { erro: t('Texto muito longo em "{campo}". Use até {n} letras.', { campo: t(NOMES_INFO.pagamento), n: LIMITES_INFO.pagamento }) }
   const mudaram = dados.categorias.filter((c) => pixValido(form.pix[c.id]) !== pixValido(c.pix_desconto))
   return {
     aplicar: async (R) => {
-      await R.salvarLoja(dados.loja.id, { parcelas, taxas_cartao: parcelas > 1 ? taxas : [], pagamento })
+      await R.salvarLoja(dados.loja.id, { parcelas, taxas_cartao: parcelas > 1 ? taxas : [] })
       for (const c of mudaram) await R.mudarCategoria(c.id, { pix_desconto: pixValido(form.pix[c.id]) })
     },
   }

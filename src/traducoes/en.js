@@ -1015,7 +1015,7 @@ export default {
   'Prévia da loja': 'Store preview',
   'Voltar a editar': 'Back to editing',
   'Pesquisar produtos': 'Search products',  'Pagamentos salvos.': 'Payments saved.',
-  'Como o cliente paga: o desconto no Pix, as parcelas no cartão com a taxa da sua maquininha e as formas que você aceita.': 'How customers pay: the Pix discount, card installments with your card machine fee and the methods you accept.',
+  'Como o cliente paga: o desconto no Pix e as parcelas no cartão com a taxa da sua maquininha.': 'How customers pay: the Pix discount and card installments with your card machine fee.',
   'Cartão de crédito': 'Credit card',
   'Parcelar em até': 'Installments up to',
   '{n}x': '{n}x',

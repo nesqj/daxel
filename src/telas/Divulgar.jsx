@@ -1,5 +1,5 @@
 // Divulgar: tudo o que serve para levar clientes até o catálogo, num lugar só.
-// QR Code (ver, baixar e imprimir), o link, mensagens prontas e o link de uma categoria ou de um produto.
+// QR Code (ver, baixar e imprimir), o link do catálogo e o link de um produto (com arte para o Story).
 import { useState } from 'react'
 import { idioma, t } from '../i18n.js'
 import { fotoPequena, moeda, norm } from '../dominio/catalogo.js'
@@ -9,16 +9,9 @@ import { aviso } from '../componentes/avisos-tela.jsx'
 import { abrirCatalogo } from '../componentes/LinkDoCatalogo.jsx'
 import QrCode, { baixarQr } from '../componentes/QrCode.jsx'
 import ArteStory from '../componentes/ArteStory.jsx'
-import { IconeAbrir, IconeBaixar, IconeCompartilhar, IconeCopiar, IconeEtiqueta, IconeFoto, IconeStory, IconeWhats } from '../componentes/icones.jsx'
+import { IconeAbrir, IconeBaixar, IconeCompartilhar, IconeCopiar, IconeFoto, IconeStory, IconeWhats } from '../componentes/icones.jsx'
 
 const POR_VEZ = 8 // produtos mostrados antes do "Mostrar mais"
-
-// mensagens prontas: o lojista escolhe, ajusta o texto se quiser e manda
-const MENSAGENS = [
-  { id: 'apresentar', nome: 'Apresentar a loja', texto: 'Olá! Conheça o catálogo da {loja}: {link}\nÉ só escolher os produtos e mandar o pedido pelo WhatsApp.' },
-  { id: 'novidades', nome: 'Novidades', texto: 'Tem novidade na {loja}! Veja os produtos novos no nosso catálogo: {link}' },
-  { id: 'encomendas', nome: 'Encomendas', texto: 'Estamos aceitando encomendas! Veja tudo o que a {loja} tem e faça o seu pedido pelo catálogo: {link}' },
-]
 
 async function copiar(texto, ok = t('Link copiado!')) {
   try { await navigator.clipboard.writeText(texto); aviso.ok(ok) }
@@ -47,19 +40,9 @@ export default function Divulgar({ dados }) {
   const { loja, categorias, produtos } = dados
   const link = linkDoCatalogo(loja.slug)
   const linkCurto = link.replace(/^https?:\/\//, '')
-  const [msgId, setMsgId] = useState(MENSAGENS[0].id)
-  const modelo = (id) => t(MENSAGENS.find((m) => m.id === id).texto, { loja: loja.nome, link })
-  const [texto, setTexto] = useState(() => modelo(MENSAGENS[0].id))
   const [busca, setBusca] = useState('')
   const [quantos, setQuantos] = useState(POR_VEZ)
   const [story, setStory] = useState(null) // produto com a arte aberta
-
-  function escolherMensagem(id) { setMsgId(id); setTexto(modelo(id)) }
-
-  // só as categorias que aparecem para o cliente (com produto)
-  const porCategoria = {}
-  for (const p of produtos) if (p.categoria_id) porCategoria[p.categoria_id] = (porCategoria[p.categoria_id] || 0) + 1
-  const cats = categorias.filter((c) => porCategoria[c.id])
 
   const achados = produtos
     .filter((p) => !busca.trim() || norm(p.nome).includes(norm(busca)))
@@ -90,37 +73,6 @@ export default function Divulgar({ dados }) {
           </div>
         </div>
       </div>
-
-      {/* mensagens prontas */}
-      <h3 className="dg-titulo">{t('Mensagens prontas')}</h3>
-      <div className="painel dg-msg">
-        <div className="an-pilulas">
-          {MENSAGENS.map((m) => <button key={m.id} type="button" className={msgId === m.id ? 'on' : ''} onClick={() => escolherMensagem(m.id)}>{t(m.nome)}</button>)}
-        </div>
-        <textarea rows={4} maxLength={1000} value={texto} onChange={(e) => setTexto(e.target.value)} aria-label={t('Texto da mensagem')} />
-        <small className="pf-dica">{t('Pode mudar o texto como quiser antes de mandar.')}</small>
-        <div className="dg-botoes">
-          <button type="button" className="dg-botao-whats" onClick={() => abrirWhats(texto)} disabled={!texto.trim()}><IconeWhats /> {t('Mandar no WhatsApp')}</button>
-          <button type="button" className="sec" onClick={() => copiar(texto, t('Texto copiado!'))} disabled={!texto.trim()}><IconeCopiar /> {t('Copiar texto')}</button>
-        </div>
-      </div>
-
-      {/* uma categoria só (abre o catálogo já nela) */}
-      {cats.length > 0 && (
-        <>
-          <h3 className="dg-titulo">{t('Divulgar uma categoria')}</h3>
-          <p className="dg-sub">{t('O link abre o catálogo direto na categoria.')}</p>
-          <div className="painel dg-lista">
-            {cats.map((c) => (
-              <div key={c.id} className="dg-linha">
-                <span className="dg-icone"><IconeEtiqueta /></span>
-                <span className="dg-linha-txt"><b>{c.nome}</b><small>{t('{n} produto(s)', { n: porCategoria[c.id] })}</small></span>
-                <Acoes nome={c.nome} link={`${link}?c=${encodeURIComponent(c.id)}`} texto={t('Veja {categoria} na {loja}:', { categoria: c.nome, loja: loja.nome })} />
-              </div>
-            ))}
-          </div>
-        </>
-      )}
 
       {/* um produto só (abre o catálogo já com o produto aberto) */}
       {produtos.length > 0 && (
