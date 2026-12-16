@@ -1075,10 +1075,9 @@ function PaginaProduto({ p, condicao = '', troca, mudarTroca, seminovos, loja, e
               <div className={'cat-var-ops' + (deCor ? ' cores' : ' caixas')} role="radiogroup" aria-label={g.nome}>
                 {g.opcoes.map((o) => {
                   const cor = deCor && corDoNome(o)
-                  const extra = p.preco != null && extraDe(g, o) > 0 && <small>+{valor(extraDe(g, o))}</small>
                   return cor
-                    ? <button key={o} role="radio" aria-checked={escolhas[i] === o} aria-label={o} title={o} className={'cat-var-cor' + (escolhas[i] === o ? ' on' : '')} onClick={() => escolher(i, o)}><i style={{ background: cor }} />{extra}</button>
-                    : <button key={o} role="radio" aria-checked={escolhas[i] === o} className={escolhas[i] === o ? 'on' : ''} onClick={() => escolher(i, o)}><span>{o}</span>{extra}</button>
+                    ? <button key={o} role="radio" aria-checked={escolhas[i] === o} aria-label={o} title={o} className={'cat-var-cor' + (escolhas[i] === o ? ' on' : '')} onClick={() => escolher(i, o)}><i style={{ background: cor }} /></button>
+                    : <button key={o} role="radio" aria-checked={escolhas[i] === o} className={escolhas[i] === o ? 'on' : ''} onClick={() => escolher(i, o)}><span>{o}</span></button>
                 })}
               </div>
               {deCor && escolhas[i] && <p className="cat-var-escolhida">{g.nome} – {escolhas[i]}</p>}
