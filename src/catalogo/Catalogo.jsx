@@ -286,10 +286,10 @@ function Vitrine({ cat, endereco }) {
   const filtrados = condicaoAtiva ? achados.map((p) => soNaCondicao(p, condicaoAtiva)).filter(Boolean) : achados
   const agrupar = inicio && categorias.length > 0
   // Destaques (escolhidos pelo lojista) vêm primeiro, na página inicial; continuam também na categoria deles
-  const destaques = agrupar ? filtrados.filter((p) => p.destaque) : []
-  // "Veja o que há de novo.": os destaques primeiro e, completando, os produtos mais recentes que têm foto
-  // (marcar um destaque para o quadro da categoria não esconde os outros)
-  const novidades = [...destaques, ...filtrados.filter((p) => p.fotos[0] && !p.destaque).reverse()].slice(0, 10)
+  // "Veja o que há de novo.": os produtos com foto que entraram por último no catálogo (criados ou reativados
+  // depois de ocultos). O destaque não muda isto: ele escolhe o produto do quadro da categoria
+  const comFoto = filtrados.filter((p) => p.fotos[0])
+  const novidades = (comFoto.some((p) => p.novo_em) ? [...comFoto].sort((a, b) => String(b.novo_em || '').localeCompare(String(a.novo_em || ''))) : [...comFoto].reverse()).slice(0, 10)
   const grupos = agrupar
     ? categorias.map((c) => ({ id: c.id, nome: c.nome, lista: filtrados.filter((p) => p.categoria === c.id) }))
       .concat({ id: 'sem', nome: t('Outros'), lista: filtrados.filter((p) => !p.categoria) }).filter((g) => g.lista.length)

@@ -127,8 +127,9 @@ export async function salvarProduto(lojaId, pid, campos) {
   if (!pid) Cob.conferirLimite(d, lojaId)
   if (!pid) auditar(d, lojaId, 'produto.criado', campos.nome)
   delete campos.sku // o SKU é dado pelo sistema e não muda
-  if (pid) d.produtos = d.produtos.map((p) => (p.id === pid ? { ...p, ...campos, atualizado_em: soOrdem ? p.atualizado_em : new Date().toISOString() } : p))
-  else d.produtos.push({ id: 'p-' + id(), loja_id: lojaId, descricao: '', preco_centavos: null, mostrar_preco: true, fotos: [], variacoes: [], categoria_id: null, ordem: 0, destaque: false, promo_centavos: null, ...campos, sku: proximoSku(d.produtos.filter((p) => p.loja_id === lojaId).map((p) => p.sku)), atualizado_em: new Date().toISOString() })
+  // "novo_em": ao criar e ao voltar de oculto para ativo (como no banco de verdade)
+  if (pid) d.produtos = d.produtos.map((p) => (p.id === pid ? { ...p, ...campos, atualizado_em: soOrdem ? p.atualizado_em : new Date().toISOString(), novo_em: p.oculto && campos.oculto === false ? new Date().toISOString() : p.novo_em } : p))
+  else d.produtos.push({ id: 'p-' + id(), loja_id: lojaId, descricao: '', preco_centavos: null, mostrar_preco: true, fotos: [], variacoes: [], categoria_id: null, ordem: 0, destaque: false, promo_centavos: null, ...campos, sku: proximoSku(d.produtos.filter((p) => p.loja_id === lojaId).map((p) => p.sku)), atualizado_em: new Date().toISOString(), novo_em: new Date().toISOString() })
   gravar(d)
 }
 export async function excluirProduto(pid) {

@@ -21,7 +21,7 @@ export async function buscarCatalogo(endereco) {
       id: p.id, categoria: d.categorias.some((c) => c.id === p.categoria_id && !c.oculta) ? p.categoria_id : null, nome: p.nome, descricao: p.descricao,
       preco: p.mostrar_preco ? (p.promo_centavos ?? p.preco_centavos) : null,
       preco_antigo: p.mostrar_preco && p.promo_centavos != null ? p.preco_centavos : null,
-      destaque: !!p.destaque, fotos: p.fotos, variacoes: p.variacoes || [], sku: p.sku || null,
+      destaque: !!p.destaque, novo_em: p.novo_em || p.atualizado_em || null, fotos: p.fotos, variacoes: p.variacoes || [], sku: p.sku || null,
       pix_desconto: p.pix_desconto ?? d.categorias.find((c) => c.id === p.categoria_id)?.pix_desconto ?? 0,
     })),
   }
