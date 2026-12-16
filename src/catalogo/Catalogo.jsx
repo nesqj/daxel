@@ -1367,10 +1367,12 @@ function Sacola({ itens, loja, endereco, troca, mudarTroca, mudarQtd, esvaziar, 
   const unitario = (i) => precoComEscolhas(i.p, i.escolhas) // preço de uma unidade, com o acréscimo das opções
   const comPreco = itens.filter((i) => i.p.preco != null)
   const total = comPreco.reduce((s, i) => s + unitario(i) * i.qtd, 0)
-  // no Pix: cada item com o desconto dele (o do produto ou o da categoria)
+  // o total é o do Pix (o preço cadastrado); no cartão, em quantas vezes a loja deixar, com a taxa da maquininha
   const temPix = comPreco.some((i) => pixReal(i.p, unitario(i)) > 0)
-  const totalPix = comPreco.reduce((s, i) => s + precoNoPix(unitario(i) * i.qtd, pixDe(i.p)), 0)
-  const totalCartao = comPreco.reduce((s, i) => s + noCartao(unitario(i) * i.qtd), 0)
+  const vezes = Math.max(1, COND.parcelas || 1)
+  const totalCartao = comPreco.reduce((s, i) => s + totalNoCartao(unitario(i) * i.qtd, taxa(vezes)), 0)
+  const textoCartao = vezes > 1 ? t('{n}x de {valor} no cartão', { n: vezes, valor: moeda(Math.ceil(totalCartao / vezes), idioma()) }) : t('{valor} no cartão', { valor: moeda(totalCartao, idioma()) })
+  const mostrarCartao = total > 0 && (vezes > 1 || totalCartao !== total)
   const semPreco = itens.length > comPreco.length
   const qtd = itens.reduce((s, i) => s + i.qtd, 0)
   const linhas = itens.map((i) => `• ${i.qtd}x ${i.p.nome}` + (i.escolhas.length ? ` [${textoEscolhas(i.p, i.escolhas)}]` : '') + (i.p.preco != null ? ` (${t('{preco} cada', { preco: valor(unitario(i)) })})` : ` (${t('Consulte')})`)
@@ -1378,7 +1380,7 @@ function Sacola({ itens, loja, endereco, troca, mudarTroca, mudarQtd, esvaziar, 
   const mensagem = [
     t('Olá, {loja}! Quero fazer um pedido pelo catálogo:', { loja: loja.nome }), '', ...linhas, '',
     comPreco.length ? `*${temPix ? t('Total no Pix') : t('Total')}: ${moeda(total, idioma())}*` + (semPreco ? ` ${t('+ itens sob consulta')}` : '') : '',
-    comPreco.length && totalCartao !== total ? `${t('No cartão')}: *${moeda(totalCartao, idioma())}*` : '',
+    comPreco.length && mostrarCartao ? `${t('Ou')} ${textoCartao}` : '',
     troca != null ? `${t('Buyback')}: *${troca.trim() || t('vou informar')}*` : '',
     textoReceber && `${t('Receber')}: *${textoReceber}*`,
     receber === 'entrega' ? `${t('Nome')}: ${dados.nome.trim()}` : '',
@@ -1496,7 +1498,7 @@ function Sacola({ itens, loja, endereco, troca, mudarTroca, mudarQtd, esvaziar, 
               <span>{temPix ? t('Total no Pix') : t('Total')}</span>
               <b>{moeda(total, idioma())}</b>
             </div>
-            {total > 0 && totalCartao !== total && <small className="cat-obs cat-total-pix">{t('ou {valor} no cartão', { valor: moeda(totalCartao, idioma()) })}</small>}
+            {mostrarCartao && <small className="cat-obs cat-total-pix">{t('ou')} {textoCartao}</small>}
             {semPreco && <small className="cat-obs">{t('+ itens sob consulta')}</small>}
           </div>
           <div className="cat-acoes">
