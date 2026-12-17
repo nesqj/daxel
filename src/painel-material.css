@@ -1,47 +1,47 @@
 /* ==========================================================================
    Identidade do painel no padrão Google Material 3 (Material You):
-   cores tonais a partir de um azul-índigo, trilho de navegação com o item aberto numa pílula,
+   cores tonais a partir de um violeta, trilho de navegação com o item aberto numa pílula,
    botão flutuante "+" para novo produto, botões em pílula, cartões com cantos de 16px sem sombra
    e barra de navegação de baixo no celular. Vale nos dois temas. Só o painel: o catálogo dos clientes não usa este arquivo.
    ========================================================================== */
 :root {
-  /* tema escuro (tons do Material 3 a partir da cor-semente #4355B9) */
-  --m3-pri: #bac3ff;
-  --m3-on-pri: #08218a;
-  --m3-pri-cont: #293ca0;
-  --m3-on-pri-cont: #dee0ff;
-  --m3-sec-cont: #424659;
-  --m3-on-sec-cont: #e0e1f9;
-  --m3-ter: #e4bad9;
-  --m3-sup: #121318;
-  --m3-sup-baixo: #1b1b21;
-  --m3-sup-meio: #1f1f25;
-  --m3-sup-alto: #2a292f;
-  --m3-sup-max: #35343a;
-  --m3-on-sup: #e4e1e9;
-  --m3-on-sup-var: #c6c5d0;
-  --m3-contorno: #90909a;
-  --m3-contorno-var: #46464f;
-  --m3-erro: #ffb4ab;
+  /* tema escuro (tons do Material 3 a partir da cor-semente violeta #6750A4) */
+  --m3-pri: #d0bcff;
+  --m3-on-pri: #381e72;
+  --m3-pri-cont: #4f378b;
+  --m3-on-pri-cont: #eaddff;
+  --m3-sec-cont: #4a4458;
+  --m3-on-sec-cont: #e8def8;
+  --m3-ter: #efb8c8;
+  --m3-sup: #141218;
+  --m3-sup-baixo: #1d1b20;
+  --m3-sup-meio: #211f26;
+  --m3-sup-alto: #2b2930;
+  --m3-sup-max: #36343b;
+  --m3-on-sup: #e6e0e9;
+  --m3-on-sup-var: #cac4d0;
+  --m3-contorno: #938f99;
+  --m3-contorno-var: #49454f;
+  --m3-erro: #f2b8b5;
 }
 :root[data-theme="light"] {
-  --m3-pri: #4355b9;
+  --m3-pri: #6750a4;
   --m3-on-pri: #ffffff;
-  --m3-pri-cont: #dee0ff;
-  --m3-on-pri-cont: #00105c;
-  --m3-sec-cont: #e0e1f9;
-  --m3-on-sec-cont: #181a2c;
-  --m3-ter: #75546f;
-  --m3-sup: #fbf8ff;
-  --m3-sup-baixo: #f5f2fa;
-  --m3-sup-meio: #efedf4;
-  --m3-sup-alto: #e9e7ef;
-  --m3-sup-max: #e3e1e9;
-  --m3-on-sup: #1b1b21;
-  --m3-on-sup-var: #46464f;
-  --m3-contorno: #767680;
-  --m3-contorno-var: #c6c5d0;
-  --m3-erro: #ba1a1a;
+  --m3-pri-cont: #eaddff;
+  --m3-on-pri-cont: #21005d;
+  --m3-sec-cont: #e8def8;
+  --m3-on-sec-cont: #1d192b;
+  --m3-ter: #7d5260;
+  --m3-sup: #fef7ff;
+  --m3-sup-baixo: #f7f2fa;
+  --m3-sup-meio: #f3edf7;
+  --m3-sup-alto: #ece6f0;
+  --m3-sup-max: #e6e0e9;
+  --m3-on-sup: #1d1b20;
+  --m3-on-sup-var: #49454f;
+  --m3-contorno: #79747e;
+  --m3-contorno-var: #cac4d0;
+  --m3-erro: #b3261e;
 }
 
 /* as cores do painel passam a ser as do Material 3 */
