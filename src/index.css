@@ -1190,3 +1190,8 @@ main .linha-titulo:has(+ form), main .linha-titulo + form { animation: form-apar
 
 /* Dinheiro que conta até o valor novo quando muda com a tela aberta (Dinheiro.jsx): números de largura igual, para não tremer */
 .dinheiro { font-variant-numeric: tabular-nums }
+/* logo do Daxel (símbolo + nome), no padrão Material 3 */
+.logo-dx { display: inline-flex; align-items: center; gap: 10px; color: var(--txt); white-space: nowrap }
+.logo-dx-simbolo { width: 32px; height: 32px; flex: none; display: block }
+.logo-dx-nome { font-size: 22px; font-weight: 400; letter-spacing: 0; line-height: 1 }
+.recolhida .logo-dx-nome { display: none }

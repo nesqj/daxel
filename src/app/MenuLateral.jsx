@@ -2,7 +2,7 @@
 import { t } from '../i18n.js'
 import pacote from '../../package.json'
 import { logoDoSistema, logoProprio, nomeDoSistema } from '../marca.js'
-import { IconeRecolher, IconeSair, IconeSeta, IconeVoltar } from '../componentes/icones.jsx'
+import { IconeMais, IconeRecolher, IconeSair, IconeSeta, IconeVoltar } from '../componentes/icones.jsx'
 import LogoDx from '../componentes/LogoDx.jsx'
 
 // item aberto com partes (Catálogo: Produtos e Categorias): as partes aparecem embaixo, como no menu da Shopify
@@ -27,7 +27,7 @@ function Item({ id, nome, icone: Icone, tambem, sub, atual, aoEscolher }) {
   )
 }
 
-export default function MenuLateral({ noAdmin, grupos, atual, aoEscolher, fechados, setFechados, recolhida, setRecolhida, voltarParaLoja, nomeDaLoja, sair }) {
+export default function MenuLateral({ noAdmin, grupos, atual, aoEscolher, fechados, setFechados, recolhida, setRecolhida, voltarParaLoja, nomeDaLoja, sair, novoProduto }) {
   return (
     <aside className="lateral">
       <div className="topo">
@@ -44,6 +44,11 @@ export default function MenuLateral({ noAdmin, grupos, atual, aoEscolher, fechad
         </button>
       </div>
 
+      {novoProduto && (
+        <div className="m3-fab-area">
+          <button type="button" className="m3-fab" onClick={novoProduto} aria-label={t('Novo produto')} title={t('Novo produto')}><IconeMais /></button>
+        </div>
+      )}
       <nav>
         {grupos.map((g) => (
           <div key={g.nome || 'soltos'} className={'grupo' + (g.nome ? '' : ' soltos')}>

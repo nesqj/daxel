@@ -1,6 +1,6 @@
 // Marca do sistema (arquivos em public/logos). O administrador da plataforma pode trocar
 // o nome, as cores e os logos (painel → Marca); sem isso, valem os padrões abaixo.
-export const LOGO_PADRAO = '/logos/daxel-simbolo.svg'
+export const LOGO_PADRAO = '/logos/daxel.svg'
 export const NOME_APP = 'Daxel'
 // endereço público dos catálogos: <site>/<endereço da loja>
 export const linkDoCatalogo = (slug) => `${window.location.origin}/${slug}`

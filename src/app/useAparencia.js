@@ -40,7 +40,7 @@ export function useAparencia({ perfil, mudarPerfil, trocarTema }) {
       const claro = temaFinal === 'claro' || (temaFinal === 'auto' && mq?.matches)
       document.documentElement.dataset.theme = claro ? 'light' : 'dark'
       setTemaAtivo(claro ? 'light' : 'dark')
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', claro ? '#f4f5f7' : '#1a1a1a')
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', claro ? '#fbf8ff' : '#121318')
     }
     aplicar()
     if (temaFinal !== 'auto' || !mq) return

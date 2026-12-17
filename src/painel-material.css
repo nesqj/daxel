@@ -1,0 +1,258 @@
+/* ==========================================================================
+   Identidade do painel no padrão Google Material 3 (Material You):
+   cores tonais a partir de um azul-índigo, trilho de navegação com o item aberto numa pílula,
+   botão flutuante "+" para novo produto, botões em pílula, cartões com cantos de 16px sem sombra
+   e barra de navegação de baixo no celular. Vale nos dois temas. Só o painel: o catálogo dos clientes não usa este arquivo.
+   ========================================================================== */
+:root {
+  /* tema escuro (tons do Material 3 a partir da cor-semente #4355B9) */
+  --m3-pri: #bac3ff;
+  --m3-on-pri: #08218a;
+  --m3-pri-cont: #293ca0;
+  --m3-on-pri-cont: #dee0ff;
+  --m3-sec-cont: #424659;
+  --m3-on-sec-cont: #e0e1f9;
+  --m3-ter: #e4bad9;
+  --m3-sup: #121318;
+  --m3-sup-baixo: #1b1b21;
+  --m3-sup-meio: #1f1f25;
+  --m3-sup-alto: #2a292f;
+  --m3-sup-max: #35343a;
+  --m3-on-sup: #e4e1e9;
+  --m3-on-sup-var: #c6c5d0;
+  --m3-contorno: #90909a;
+  --m3-contorno-var: #46464f;
+  --m3-erro: #ffb4ab;
+}
+:root[data-theme="light"] {
+  --m3-pri: #4355b9;
+  --m3-on-pri: #ffffff;
+  --m3-pri-cont: #dee0ff;
+  --m3-on-pri-cont: #00105c;
+  --m3-sec-cont: #e0e1f9;
+  --m3-on-sec-cont: #181a2c;
+  --m3-ter: #75546f;
+  --m3-sup: #fbf8ff;
+  --m3-sup-baixo: #f5f2fa;
+  --m3-sup-meio: #efedf4;
+  --m3-sup-alto: #e9e7ef;
+  --m3-sup-max: #e3e1e9;
+  --m3-on-sup: #1b1b21;
+  --m3-on-sup-var: #46464f;
+  --m3-contorno: #767680;
+  --m3-contorno-var: #c6c5d0;
+  --m3-erro: #ba1a1a;
+}
+
+/* as cores do painel passam a ser as do Material 3 */
+.layout.modo-loja {
+  --bg: var(--m3-sup);
+  --card: var(--m3-sup-baixo);
+  --campo: var(--m3-sup-alto);
+  --bd: var(--m3-contorno-var);
+  --bd-forte: var(--m3-contorno);
+  --txt: var(--m3-on-sup);
+  --mut: var(--m3-on-sup-var);
+  --hover: var(--m3-sup-meio);
+  --pri: var(--m3-pri);
+  --pri-txt: var(--m3-on-pri);
+  --marca: var(--m3-pri);
+  --marca-txt: var(--m3-on-pri);
+  --marca-fundo: var(--m3-pri-cont);
+  --marca-borda: color-mix(in srgb, var(--m3-pri) 40%, transparent);
+  --link: var(--m3-pri);
+  --sp-lateral: var(--m3-sup);
+  --sp-item-hover: color-mix(in srgb, var(--m3-on-sup) 8%, transparent);
+  --sp-item-ativo: var(--m3-sec-cont);
+  --sp-icone: var(--m3-on-sup-var);
+  --sp-cabeca: var(--m3-sup-meio);
+  --sp-linha-hover: color-mix(in srgb, var(--m3-on-sup) 5%, transparent);
+  --sp-aba-on: var(--m3-sec-cont);
+  --sp-foco: var(--m3-pri);
+  --sp-sombra: none;
+  --raio-cartao: 16px;
+  background: var(--m3-sup);
+}
+.layout.modo-loja .avatar-letra { background: var(--m3-pri-cont); color: var(--m3-on-pri-cont) }
+
+/* ---------- barra do alto (computador): da cor da página, com a busca em pílula */
+@media (min-width: 768px) {
+  .layout.modo-loja { grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: 64px auto }
+  .layout.modo-loja .sp-topo {
+    height: 64px; grid-template-columns: 220px minmax(0, 1fr) 220px; padding: 0 16px 0 24px;
+    background: var(--m3-sup); color: var(--m3-on-sup)
+  }
+  .layout.modo-loja .lateral { top: 64px; height: calc(100vh - 64px); width: 96px !important; background: var(--m3-sup) }
+  .layout.modo-loja .conteudo { min-height: calc(100vh - 64px) }
+}
+.layout.modo-loja .sp-topo-logo { gap: 10px }
+.layout.modo-loja .sp-topo-logo .logo-bx { height: 32px; color: inherit }
+.layout.modo-loja .sp-busca svg { left: 16px; color: var(--m3-on-sup-var) }
+.layout.modo-loja .sp-busca input {
+  height: 48px; padding: 0 72px 0 48px; border-radius: 999px; border: 0;
+  background: var(--m3-sup-alto); color: var(--m3-on-sup); font-size: 15px
+}
+.layout.modo-loja .sp-busca input::placeholder { color: var(--m3-on-sup-var) }
+.layout.modo-loja .sp-busca input:focus { background: var(--m3-sup-max); border: 0; box-shadow: 0 0 0 2px var(--m3-pri) }
+.layout.modo-loja .sp-busca kbd { right: 16px; background: var(--m3-sup); color: var(--m3-on-sup-var) }
+.layout.modo-loja .sp-topo-icone { width: 40px; height: 40px; border-radius: 50%; color: var(--m3-on-sup-var) }
+.layout.modo-loja .sp-topo-icone:hover { background: var(--sp-item-hover); color: var(--m3-on-sup) }
+.layout.modo-loja .sp-topo-loja { padding: 4px 4px 4px 16px; border-radius: 999px; color: var(--m3-on-sup); font-weight: 500 }
+.layout.modo-loja .sp-topo-loja:hover { background: var(--sp-item-hover) }
+.layout.modo-loja .sp-topo-loja .avatar { width: 32px; height: 32px; border-radius: 50% }
+
+/* ---------- trilho de navegação (computador): botão "+", ícone na pílula e o nome embaixo */
+@media (min-width: 768px) {
+  .layout.modo-loja .lateral nav { display: flex; flex-direction: column; align-items: center; padding: 4px 0 8px }
+  .layout.modo-loja .grupo { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100% }
+  .layout.modo-loja .lateral .item {
+    width: 80px; margin: 0; padding: 0; min-height: 0; flex-direction: column; justify-content: center; gap: 4px;
+    background: none !important; box-shadow: none !important; border-radius: 0;
+    font-size: 12px; font-weight: 500; letter-spacing: .01em; color: var(--m3-on-sup-var); text-align: center
+  }
+  .layout.modo-loja .lateral .item .rotulo { display: block; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .layout.modo-loja .lateral .item svg {
+    box-sizing: content-box; width: 22px; height: 22px; padding: 5px 17px; border-radius: 999px;
+    color: var(--m3-on-sup-var); transition: background-color .2s
+  }
+  .layout.modo-loja .lateral .item:hover svg { background: var(--sp-item-hover); color: var(--m3-on-sup) }
+  .layout.modo-loja .lateral .item.ativo { color: var(--m3-on-sup); font-weight: 600 }
+  .layout.modo-loja .lateral .item.ativo svg { background: var(--m3-sec-cont); color: var(--m3-on-sec-cont) }
+  /* as partes (Produtos/Categorias, Temas/Informações) viram as abas no alto da página */
+  .layout.modo-loja .lateral .sub-itens { display: none }
+  .layout.modo-loja .rodape-lateral { display: flex; flex-direction: column; align-items: center; padding: 8px 0 16px }
+  .layout.modo-loja .rodape-lateral .versao { display: none }
+  .layout.modo-loja .dx-cat-cabeca.so-celular-bloco { display: block }
+  .layout.modo-loja .dx-cat-cabeca h2 { display: none }
+}
+/* botão flutuante (FAB) do Material 3 para criar produto */
+.m3-fab { display: none }
+@media (min-width: 768px) {
+  .layout.modo-loja .m3-fab {
+    display: grid; place-items: center; width: 56px; height: 56px; min-height: 0 !important; margin: 4px 0 20px; padding: 0;
+    border: 0; border-radius: 16px; background: var(--m3-pri-cont); color: var(--m3-on-pri-cont); cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .15), 0 4px 8px 3px rgba(0, 0, 0, .08); transition: box-shadow .2s, filter .2s
+  }
+  .layout.modo-loja .m3-fab:hover { filter: none; box-shadow: 0 2px 3px rgba(0, 0, 0, .2), 0 6px 10px 4px rgba(0, 0, 0, .1) }
+  .layout.modo-loja .m3-fab svg { width: 24px; height: 24px }
+}
+
+/* ---------- títulos e área da página */
+@media (min-width: 768px) {
+  .layout.modo-loja .barra-topo { padding: 20px 24px 12px }
+  .layout.modo-loja .barra-topo h1 { font-size: 28px; line-height: 36px; font-weight: 400; letter-spacing: 0 }
+  .layout.modo-loja main .pag-acoes { top: -52px }
+  .sp-prod-cabeca h1 { font-size: 24px; line-height: 32px; font-weight: 400; letter-spacing: 0 }
+}
+.layout.modo-loja h2 { font-weight: 500 }
+.layout.modo-loja .painel-titulo h3, .layout.modo-loja .painel h3, .layout.modo-loja .sp-cartao > h3, .layout.modo-loja .sp-lista-cartao h3 { font-size: 16px; font-weight: 500; letter-spacing: .01em }
+
+/* ---------- botões: pílulas de 40px. Principal preenchido; secundário contornado */
+.layout.modo-loja main button:not(.aba):not(.link):not(.sp-met):not(.icone-btn):not(.sp-prod-voltar):not(.sw):not([role=switch]):not(.dx-var-x) { border-radius: 999px }
+.layout.modo-loja main .botao-novo, .layout.modo-loja .sp-produto .sp-prod-acoes button, .layout.modo-loja .sp-produto .sp-prod-rodape button {
+  min-height: 40px !important; padding: 0 24px; border-radius: 999px; font-size: 14px; font-weight: 500; letter-spacing: .01em
+}
+.layout.modo-loja main .botao-novo:not(.sec), .layout.modo-loja .sp-produto button[type=submit] { box-shadow: none; background: var(--m3-pri); color: var(--m3-on-pri); border-color: var(--m3-pri) }
+.layout.modo-loja main .botao-novo:not(.sec):hover, .layout.modo-loja .sp-produto button[type=submit]:hover { filter: none; box-shadow: 0 1px 3px rgba(0, 0, 0, .2) }
+.layout.modo-loja main button.sec { background: transparent; border: 1px solid var(--m3-contorno); color: var(--m3-pri); box-shadow: none }
+.layout.modo-loja main button.sec:hover { background: color-mix(in srgb, var(--m3-pri) 8%, transparent) }
+.layout.modo-loja .sp-produto .sp-excluir { box-shadow: none; background: var(--m3-erro); border-color: var(--m3-erro); color: var(--m3-sup) }
+
+/* ---------- cartões: superfície tonal, sem sombra e sem borda, cantos de 16px */
+.layout.modo-loja .painel, .layout.modo-loja .tw, .layout.modo-loja .card, .layout.modo-loja .pf-grupo, .layout.modo-loja .sp-cartao {
+  border-radius: 16px; box-shadow: none; border-color: transparent; background: var(--m3-sup-baixo)
+}
+
+/* ---------- campos: contornados, cantos de 4px, foco com a cor principal */
+.layout.modo-loja main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),
+.layout.modo-loja main select, .layout.modo-loja main textarea { border-radius: 4px; border-color: var(--m3-contorno); background: transparent }
+.layout.modo-loja main input:focus, .layout.modo-loja main select:focus, .layout.modo-loja main textarea:focus { border-color: var(--m3-pri); box-shadow: 0 0 0 1px var(--m3-pri) }
+
+/* ---------- tabelas */
+.layout.modo-loja th { background: var(--m3-sup-meio); font-weight: 500 }
+.layout.modo-loja td { padding: 10px 12px }
+.layout.modo-loja tbody tr:hover { background: var(--sp-linha-hover) }
+
+/* ---------- abas do Material 3: indicador de 3px com cantos arredondados embaixo do texto */
+.layout.modo-loja .abas { border-bottom: 1px solid var(--m3-sup-max); gap: 0 }
+.layout.modo-loja button.aba { flex: 0 0 auto; padding: 14px 20px; color: var(--m3-on-sup-var); font-weight: 500; font-size: 14px; border-bottom-width: 3px }
+.layout.modo-loja button.aba:hover { background: var(--sp-item-hover); color: var(--m3-on-sup) }
+.layout.modo-loja button.aba.ativa { color: var(--m3-pri); border-bottom-color: var(--m3-pri); font-weight: 600 }
+.layout.modo-loja .abas.com-marca::after { height: 3px; border-radius: 3px 3px 0 0; background: var(--m3-pri); transform: translate(var(--marca-x), calc(var(--marca-y) + var(--marca-a) - 3px)) }
+
+/* ---------- filtros e período viram "chips" e botões segmentados */
+.layout.modo-loja .an-pilulas { gap: 8px }
+.layout.modo-loja .an-pilulas button { height: 32px; padding: 0 16px; border: 1px solid var(--m3-contorno) !important; border-radius: 8px; color: var(--m3-on-sup-var); font-weight: 500 }
+.layout.modo-loja .an-pilulas button.on { background: var(--m3-sec-cont); color: var(--m3-on-sec-cont); border-color: transparent !important }
+.layout.modo-loja .an-pilulas.com-marca::after { border-radius: 8px; background: var(--m3-sec-cont) }
+.layout.modo-loja .an-pilulas.com-marca button.on { border-color: transparent !important }
+.layout.modo-loja .sp-periodo { padding: 0; gap: 0; border-radius: 999px; background: transparent; border: 1px solid var(--m3-contorno); box-shadow: none; overflow: hidden }
+.layout.modo-loja .sp-periodo button { min-height: 36px; padding: 0 18px; border-radius: 0; color: var(--m3-on-sup); font-weight: 500 }
+.layout.modo-loja .sp-periodo button + button { border-left: 1px solid var(--m3-contorno) }
+.layout.modo-loja .sp-periodo button.on { background: var(--m3-sec-cont); color: var(--m3-on-sec-cont) }
+
+/* ---------- Início: números em cartões tonais, o escolhido em destaque */
+.layout.modo-loja .sp-met-cartao { padding: 12px }
+.layout.modo-loja .sp-mets { gap: 8px; margin-bottom: 12px }
+.layout.modo-loja .sp-met { padding: 12px 16px; border-radius: 12px; background: var(--m3-sup-meio) }
+.layout.modo-loja .sp-met:hover { background: var(--m3-sup-alto) }
+.layout.modo-loja .sp-met.on { background: var(--m3-pri-cont) }
+.layout.modo-loja .sp-met.on small, .layout.modo-loja .sp-met.on b { color: var(--m3-on-pri-cont) }
+.layout.modo-loja .sp-met small { font-weight: 500; text-decoration: none }
+.layout.modo-loja .sp-met b { font-size: 24px; font-weight: 400 }
+.layout.modo-loja .sp-graf-linha { stroke-width: 3 }
+.layout.modo-loja .sp-lista-foto { border-radius: 12px; border: 0 }
+.layout.modo-loja .sp-lista-nome { font-weight: 500 }
+.layout.modo-loja .sp-lista li { border-top-color: var(--m3-sup-max) }
+
+/* ---------- menu da conta e janelas: cantos de 28px (diálogos do Material 3) */
+.sp-conta { border-radius: 16px; border: 0; background: var(--m3-sup-meio) }
+.sp-conta .sp-conta-item { min-height: 40px; border-radius: 999px; padding: 0 12px }
+
+/* ---------- celular: barra de navegação do Material 3 e o botão flutuante "+ Produto" */
+@media (max-width: 767px) {
+  .layout.modo-loja .barra-baixo {
+    left: 0; right: 0; bottom: 0; gap: 0; padding: 12px 0 calc(16px + env(safe-area-inset-bottom));
+    background: var(--m3-sup-meio); pointer-events: auto
+  }
+  .layout.modo-loja .barra-baixo::before { display: none }
+  .layout.modo-loja .bb-item { gap: 4px; padding: 0; min-height: 56px !important; color: var(--m3-on-sup-var); font-size: 12px; font-weight: 500 }
+  .layout.modo-loja .bb-item svg { box-sizing: content-box; width: 24px; height: 24px; padding: 4px 20px; border-radius: 999px; transition: background-color .2s }
+  .layout.modo-loja .bb-item.ativo { color: var(--m3-on-sup); font-weight: 600 }
+  .layout.modo-loja .bb-item.ativo svg { background: var(--m3-sec-cont); color: var(--m3-on-sec-cont) }
+  .layout.modo-loja .bb-vender {
+    position: absolute; right: 16px; bottom: calc(100% + 16px); width: auto; height: 56px; flex: none; flex-direction: row; gap: 8px;
+    padding: 0 20px 0 16px; border-radius: 16px; font-size: 14px; font-weight: 500;
+    background: var(--m3-pri-cont); color: var(--m3-on-pri-cont);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .2), 0 4px 8px 3px rgba(0, 0, 0, .12)
+  }
+  .layout.modo-loja main { padding-bottom: calc(176px + env(safe-area-inset-bottom)) !important }
+}
+@media (prefers-reduced-motion: reduce) {
+  .layout.modo-loja .lateral .item svg, .layout.modo-loja .bb-item svg, .layout.modo-loja .m3-fab { transition: none }
+}
+
+.m3-fab-area { display: none }
+@media (min-width: 768px) { .layout.modo-loja .m3-fab-area { display: flex; justify-content: center; padding-top: 8px } }
+
+/* ---------- Produtos: busca em pílula e o bloco de cima com a mesma superfície da tabela */
+@media (min-width: 768px) {
+  .layout.modo-loja .dx-produtos .cb-busca, .layout.modo-loja .dx-produtos .info-produtos { border-color: transparent; background: var(--m3-sup-baixo) }
+  .layout.modo-loja .dx-produtos .cb-busca { border-radius: 16px 16px 0 0; padding: 12px 12px 8px }
+  .layout.modo-loja .dx-produtos .tw { border-radius: 0 0 16px 16px }
+  .layout.modo-loja .dx-produtos .cb-busca .busca { height: 40px; border-radius: 999px; padding-left: 16px; background: var(--m3-sup-alto); border-color: transparent }
+  .layout.modo-loja .dx-produtos .cb-avatar { border-radius: 12px; border: 0 }
+}
+.layout.modo-loja main input.busca { border-radius: 999px }
+@media (min-width: 768px) { .layout.modo-loja:has(.sp-produto) .dx-cat-cabeca.so-celular-bloco { display: none } }
+
+/* ---------- Início no celular: cartões tonais, sem borda */
+.layout.modo-loja .in-cartao { background: var(--m3-sup-meio); border: 0; border-radius: 28px }
+.layout.modo-loja .in-cartao-extrato { border-radius: 50% !important; border: 0; background: var(--m3-sup-alto) }
+.layout.modo-loja .in-cartao-receber { border-color: var(--m3-sup-max) }
+.layout.modo-loja .in-acoes { background: var(--m3-sup-baixo); border: 0; border-radius: 28px }
+.layout.modo-loja main .in-acao { border-radius: 16px; border: 0 }
+.layout.modo-loja .in-acao + .in-acao { border-left: 0 }
+.layout.modo-loja .in-acao-circulo { width: 56px; height: 40px; border-radius: 999px; border: 0; background: var(--m3-sup-alto) }
+.layout.modo-loja .in-acao.destaque .in-acao-circulo { background: var(--m3-pri-cont); color: var(--m3-on-pri-cont) }
+.layout.modo-loja main .dx-in-resumo > button { border-radius: 16px; border: 0; background: var(--m3-sup-meio) }

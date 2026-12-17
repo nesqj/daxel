@@ -12,7 +12,7 @@ import {
 import Estatisticas from '../componentes/Estatisticas.jsx'
 
 // Início: como está o catálogo, numa olhada só (no mesmo jeito do Início do Brixa).
-// No computador, no jeito da Shopify: o desempenho com o gráfico de linha, os produtos mais vistos e o que falta fazer.
+// No computador: o desempenho com o gráfico de linha e os produtos mais vistos.
 // No celular, o cartão do link, os atalhos, os números e o desempenho.
 
 
@@ -63,21 +63,15 @@ export default function Inicio({ dados, executar, irPara, nome, perfil, abrirCon
   )
 
   // ---------- computador: no jeito da página inicial da Shopify ----------
-  // os botões do catálogo ao lado do título, o desempenho com o gráfico e, ao lado dos mais vistos, o que falta fazer
+  // os botões do catálogo ao lado do título, o desempenho com o gráfico e os mais vistos
   if (!celular) {
-    const paraFazer = avisos.length > 0 && (
-      <div className="painel sp-lista-cartao sp-fazer">
-        <h3>{t('Para fazer')}</h3>
-        {listaAvisos()}
-      </div>
-    )
     return (
       <section className="inicio inicio-pc sp-inicio">
         <div className="pag-acoes">
           <button className="botao-novo sec" onClick={() => copiarLink(loja.slug)}><IconeCopiar /> {t('Copiar link')}</button>
           <button className="botao-novo" onClick={() => abrirCatalogo(loja.slug)}><IconeAbrir /> {t('Ver catálogo')}</button>
         </div>
-        <Estatisticas dados={dados} irPara={irPara} lado={paraFazer} />
+        <Estatisticas dados={dados} irPara={irPara} />
       </section>
     )
   }

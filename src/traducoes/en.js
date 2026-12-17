@@ -958,7 +958,6 @@ export default {
   '{nome} por dia nos últimos {n} dias': '{nome} per day in the last {n} days',
   'Ainda não há visitas. Divulgue o catálogo': 'No visits yet. Share your catalog',
   '{n} visualização(ões)': '{n} view(s)',
-  'Para fazer': 'To do',
   'Todas as cores': 'All colors',
   'Aparecem em qualquer cor': 'Shown for any color',
   'com a taxa da maquininha': 'with the card machine fee',

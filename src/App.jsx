@@ -134,7 +134,7 @@ export default function App() {
       )}
       <MenuLateral noAdmin={noAdmin} grupos={grupos} atual={noAdmin ? telaAdmin : aba} aoEscolher={noAdmin ? irParaAdmin : irPara}
         fechados={fechados} setFechados={setFechados} recolhida={recolhida} setRecolhida={setRecolhida}
-        nomeDaLoja={dados?.loja?.nome || loja?.nome || ''} sair={conta.sairDoSistema}
+        nomeDaLoja={dados?.loja?.nome || loja?.nome || ''} sair={conta.sairDoSistema} novoProduto={noAdmin ? null : criarProduto}
         voltarParaLoja={loja && dados ? () => { setModo('loja'); setMenuAberto(false) } : null} />
 
       <div className="fundo-menu" onClick={() => setMenuAberto(false)} />

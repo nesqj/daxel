@@ -225,7 +225,7 @@ form.sp-busca { position: relative; justify-self: center; width: min(560px, 100%
 .sp-conta .sp-conta-foto .avatar { width: 32px; height: 32px; font-size: 13px }
 .sp-conta-logo { object-fit: contain; background: #fff; border: 1px solid var(--bd) }
 
-/* ---------- Início no jeito da Shopify: período, cartão com os 4 números e o gráfico de linha, mais vistos e "Para fazer" */
+/* ---------- Início no jeito da Shopify: período, cartão com os 4 números e o gráfico de linha e os mais vistos */
 .sp-inicio-est { display: flex; flex-direction: column; gap: 12px }
 .sp-periodo { display: inline-flex; align-self: flex-start; padding: 2px; gap: 2px; border-radius: 10px; background: var(--card); border: 1px solid var(--bd); box-shadow: var(--sp-sombra) }
 .layout .sp-periodo button { min-height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--mut); font-size: 13px; font-weight: 600; box-shadow: none; filter: none }
@@ -281,7 +281,6 @@ form.sp-busca { position: relative; justify-self: center; width: min(560px, 100%
 .sp-lista-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600 }
 .sp-lista b { flex: none; color: var(--mut); font-weight: 500; font-variant-numeric: tabular-nums }
 .sp-nada { margin: 4px 0 0; font-size: 13px }
-.sp-fazer .notif-item { padding: 8px 4px; border-radius: 8px }
 .sp-inicio-est .dx-est-nota { margin: 0 2px }
 @media (max-width: 767px) {
   .sp-mets { grid-template-columns: repeat(2, minmax(0, 1fr)) }
