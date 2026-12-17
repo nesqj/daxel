@@ -15,7 +15,7 @@ const GRUPOS = [
   {
     nome: 'Loja',
     itens: [
-      { id: 'loja', nome: 'Minha loja', icone: IconeLoja },
+      { id: 'temas', nome: 'Minha loja', icone: IconeLoja, tambem: ['informacoes', 'loja'], sub: [{ id: 'temas', nome: 'Temas' }, { id: 'informacoes', nome: 'Informações' }] },
       { id: 'pagamentos', nome: 'Pagamentos', icone: IconeCartao },
     ],
   },
@@ -55,6 +55,6 @@ export const todosOsItens = () => GRUPOS.flatMap((g) => g.itens)
 export const itemDaTela = (aba) => todosOsItens().find((i) => i.id === aba || i.tambem?.includes(aba))
 
 // barra de baixo no celular (o botão "+" cria um produto)
-export const BARRA_BAIXO = ['inicio', 'produtos', 'divulgar', 'loja']
+export const BARRA_BAIXO = ['inicio', 'produtos', 'divulgar', 'temas']
 
 export const gruposDoMenu = (noAdmin) => (noAdmin ? GRUPOS_ADMIN : GRUPOS)

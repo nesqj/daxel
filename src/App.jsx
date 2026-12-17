@@ -26,6 +26,8 @@ import FaixaCobranca from './app/FaixaCobranca.jsx'
 // telas menos usadas ficam em arquivos à parte (o painel abre mais leve)
 const Categorias = lazy(() => import('./telas/Categorias.jsx'))
 const Loja = lazy(() => import('./telas/Loja.jsx'))
+const Temas = lazy(() => import('./telas/Temas.jsx'))
+const Informacoes = lazy(() => import('./telas/Informacoes.jsx'))
 const Plataforma = lazy(() => import('./telas/Plataforma.jsx'))
 const Divulgar = lazy(() => import('./telas/Divulgar.jsx'))
 const Pagamentos = lazy(() => import('./telas/Pagamentos.jsx'))
@@ -100,6 +102,7 @@ export default function App() {
   const itemAtual = itemDaTela(aba)
   // Catálogo: o título é a parte aberta (Produtos ou Categorias), como na Shopify
   const titulo = noAdmin ? t(itemDoAdmin(telaAdmin)?.nome || 'Dashboard') : aba === 'produtos' ? t('Produtos') : aba === 'categorias' ? t('Categorias')
+    : aba === 'temas' ? t('Temas') : aba === 'informacoes' ? t('Informações')
     : itemAtual ? t(itemAtual.nome) : FORA_DO_MENU[aba] ? t(FORA_DO_MENU[aba]) : ''
   const nomeUsuario = perfil?.nome || sessao?.usuario?.nome || sessao?.usuario?.email || ''
 
@@ -162,6 +165,19 @@ export default function App() {
           {!noAdmin && aba === 'produtos' && <Produtos key={buscas} {...comum} novo={novoProduto} semTitulo />}
           {!noAdmin && aba === 'categorias' && <Categorias {...comum} semTitulo />}
           {!noAdmin && aba === 'divulgar' && <Divulgar {...comum} />}
+          {/* Minha loja: Temas (com o Personalizar, que abre o editor) e Informações, com as abinhas no topo no celular */}
+          {!noAdmin && (aba === 'temas' || aba === 'informacoes') && (
+            <div className="dx-cat-cabeca so-celular-bloco">
+              <h2>{t('Minha loja')}</h2>
+              <div className="abas" role="tablist">
+                {[['temas', 'Temas'], ['informacoes', 'Informações']].map(([id, nome]) => (
+                  <button key={id} role="tab" aria-selected={aba === id} className={'aba' + (aba === id ? ' ativa' : '')} onClick={() => aba !== id && irPara(id)}>{t(nome)}</button>
+                ))}
+              </div>
+            </div>
+          )}
+          {!noAdmin && aba === 'temas' && <Temas {...comum} />}
+          {!noAdmin && aba === 'informacoes' && <Informacoes {...comum} aoSalvar={conta.atualizarLojas} />}
           {!noAdmin && aba === 'loja' && <Loja {...comum} aoSalvar={conta.atualizarLojas} />}
           {!noAdmin && aba === 'pagamentos' && <Pagamentos {...comum} />}
           {!noAdmin && aba === 'config' && <Configuracoes conta={contaDaPessoa} />}

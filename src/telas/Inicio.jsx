@@ -28,7 +28,7 @@ export default function Inicio({ dados, executar, irPara, nome, perfil, abrirCon
 
   // avisos: o que falta ou pede atenção
   const avisos = [
-    !loja.whatsapp && { classe: 'bad', titulo: t('Falta o WhatsApp da loja'), desc: t('Sem ele, os clientes não conseguem mandar pedidos.'), acao: () => irPara('loja') },
+    !loja.whatsapp && { classe: 'bad', titulo: t('Falta o WhatsApp da loja'), desc: t('Sem ele, os clientes não conseguem mandar pedidos.'), acao: () => irPara('informacoes') },
     produtos.length === 0 && { classe: 'warn', titulo: t('Seu catálogo ainda está vazio'), desc: t('Cadastre o primeiro produto com fotos, preço e descrição.'), acao: novoProduto },
     categorias.length === 0 && { classe: 'neutro', titulo: t('Crie as categorias'), desc: t('Categorias ajudam o cliente a achar o que procura. Ex: Camisetas, Calças, iPhones.'), acao: () => irPara('categorias') },
     r.semFoto.length > 0 && { classe: 'warn', titulo: t('{n} produto(s) sem foto', { n: r.semFoto.length }), desc: t('Produtos com foto chamam muito mais atenção.'), acao: () => verProdutos('semfoto') },
@@ -42,7 +42,7 @@ export default function Inicio({ dados, executar, irPara, nome, perfil, abrirCon
     { nome: 'Novo produto', icone: IconeMais, acao: novoProduto, destaque: true },
     { nome: 'Ver catálogo', icone: IconeAbrir, acao: () => abrirCatalogo(loja.slug) },
     { nome: 'Divulgar', icone: IconeCompartilhar, acao: () => irPara('divulgar') },
-    { nome: 'Minha loja', icone: IconeLoja, acao: () => irPara('loja') },
+    { nome: 'Minha loja', icone: IconeLoja, acao: () => irPara('temas') },
   ].filter(Boolean)
 
   const listaAvisos = (fecharAntes) => avisos.length === 0

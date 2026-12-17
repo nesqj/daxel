@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { IDIOMAS, t } from '../i18n.js'
-import { COR_AUTOMATICA, CORES_SUGERIDAS, LIMITES_INFO, corAutomatica, MAX_BANNERS, MAX_BANNERS_TOTAL, bannersCompletos, aparencia, informacoes, condicoesPreco, condicoesDaLoja, lerWhatsapp, moeda, corValida, enderecoValido, limparEndereco, mostrarWhatsapp, lerInstagram, temInformacoes } from '../dominio/catalogo.js'
+import { t } from '../i18n.js'
+import { COR_AUTOMATICA, CORES_SUGERIDAS, LIMITES_INFO, corAutomatica, MAX_BANNERS, MAX_BANNERS_TOTAL, bannersCompletos, aparencia, informacoes, condicoesPreco, lerWhatsapp, corValida, lerInstagram, temInformacoes } from '../dominio/catalogo.js'
 import { salvarLoja } from '../casos-de-uso/catalogo.js'
-import { POLITICAS, politicasDe } from '../dominio/politicas.js'
-import EditarPoliticas from './EditarPoliticas.jsx'
+import { POLITICAS } from '../dominio/politicas.js'
+import { formDaLoja } from './formLoja.js'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
-import { linkDoCatalogo } from '../marca.js'
-import { abrirCatalogo, copiarLink } from '../componentes/LinkDoCatalogo.jsx'
-import { IconeAbrir, IconeCopiar, IconeEsquerda, IconeFechar, IconeFoto, IconeLapis, IconeLixo, IconeMais, IconeDireita } from '../componentes/icones.jsx'
+import { abrirCatalogo } from '../componentes/LinkDoCatalogo.jsx'
+import { IconeAbrir, IconeEsquerda, IconeFechar, IconeFoto, IconeLapis, IconeLixo, IconeMais, IconeDireita } from '../componentes/icones.jsx'
 import { useOrdenarArrastando } from '../componentes/useOrdenarArrastando.js'
 
 // Minha loja no jeito do editor de temas da Shopify: a tela toda vira o editor. No alto, sair, o nome da loja,
@@ -25,34 +24,22 @@ const SECOES = [
   ] },
   { grupo: 'Rodapé', itens: [
     { id: 'rodape', nome: 'Rodapé', icone: 'rodape' },
-    { id: 'politicas', nome: 'Termos e políticas', icone: 'documento' },
   ] },
 ]
 // configurações do tema: valem para a loja toda (abrem como sanfona, na coluna da esquerda)
 const CONFIG_TEMA = [
   { id: 'cores', nome: 'Cores e tema' },
-  { id: 'entrega', nome: 'Entrega e retirada' },
-  { id: 'buyback', nome: 'Buyback' },
-  { id: 'idioma', nome: 'Idioma' },
-  { id: 'link', nome: 'Link do catálogo' },
 ]
+// os dados da loja (nome, contato, atendimento, entrega, Buyback, idioma, link e termos) ficam em Minha loja → Informações
 // campos de cada seção (para marcar a que tem alteração por salvar)
 const CAMPOS = {
-  aviso: ['aviso'], cabecalho: ['nome'],
-  rodape: ['descricao', 'whatsapp', 'instagram', 'horario', 'endereco_loja'], politicas: POLITICAS.map((p) => 'pol_' + p.id),
-  cores: ['cor', 'tema'], entrega: ['entrega', 'entrega_info', 'retirada'],
-  buyback: ['aceita_troca'], idioma: ['idioma'], link: ['slug'],
+  aviso: ['aviso'], rodape: ['descricao'], cores: ['cor', 'tema'],
 }
 const nomeDaSecao = (id) => [...SECOES.flatMap((g) => g.itens), ...CONFIG_TEMA].find((x) => x.id === id)?.nome || ''
 
 export default function Loja({ dados, executar, aoSalvar, irPara }) {
   const l = dados.loja
-  const inicial = () => ({
-    nome: l.nome, slug: l.slug, descricao: l.descricao, cor: l.cor,
-    whatsapp: mostrarWhatsapp(l.whatsapp), instagram: l.instagram ? '@' + l.instagram : '', idioma: l.idioma, ...aparencia(l), ...informacoes(l), ...condicoesPreco(l),
-    // termos e políticas: um texto por política ('' = usa o texto pronto)
-    ...Object.fromEntries(Object.entries(politicasDe(l)).map(([id, texto]) => ['pol_' + id, texto])),
-  })
+  const inicial = () => formDaLoja(l)
   const [form, setForm] = useState(inicial)
   const [logo, setLogo] = useState(undefined) // undefined = não mexeu; null = tirar; File = nova
   const [previa, setPrevia] = useState('')
@@ -66,7 +53,6 @@ export default function Loja({ dados, executar, aoSalvar, irPara }) {
   const trocandoCelular = useRef(0) // posição do banner que recebe a foto do celular
   const previasBanner = useRef([])
   const [salvando, setSalvando] = useState(false)
-  const [erros, setErros] = useState({}) // { nome, slug }: aparecem depois de tentar salvar
   const [lado, setLado] = useState('secoes') // coluna da esquerda: 'secoes' ou 'tema'
   const [secao, setSecao] = useState(null) // seção aberta (os ajustes dela aparecem à direita)
   const [configAberta, setConfigAberta] = useState(null) // item aberto nas configurações do tema
@@ -75,8 +61,6 @@ export default function Loja({ dados, executar, aoSalvar, irPara }) {
   const [telaCheia, setTelaCheia] = useState(false) // esconde as colunas e deixa só a loja
   const [vendoLoja, setVendoLoja] = useState(false) // celular: a prévia aparece no lugar dos ajustes
   const refArquivo = useRef(null)
-  const refNome = useRef(null)
-  const refEndereco = useRef(null)
   const refQuadro = useRef(null)
   const rolarPrevia = useRef(true) // escolher a seção no editor rola a prévia até ela (tocada na própria prévia, não)
   const [prontas, setProntas] = useState(0) // conta as vezes que a prévia abriu (a cada vez, recebe o rascunho de novo)
@@ -106,7 +90,6 @@ export default function Loja({ dados, executar, aoSalvar, irPara }) {
   }
   const ordenarTopo = useOrdenarArrastando(bannersTopo.length, reordenar(0))
   const ordenarMeio = useOrdenarArrastando(bannersMeio.length, reordenar(bannersTopo.length))
-  const enderecoOk = enderecoValido(form.slug)
 
   // cartão de um banner: foto do computador à esquerda; à direita, a foto do celular, para onde leva e os botões.
   // i = posição na lista toda; k = posição dentro do grupo
@@ -157,14 +140,13 @@ export default function Loja({ dados, executar, aoSalvar, irPara }) {
 
   // o que mudou e ainda não foi salvo
   const antes = inicial()
-  const mudados = Object.keys(form).filter((k) => form[k] !== antes[k])
+  const mudados = Object.keys(form).filter((k) => JSON.stringify(form[k]) !== JSON.stringify(antes[k])) // listas (ex.: taxas do cartão) comparadas pelo conteúdo
   const totalMudado = mudados.length + (logo !== undefined ? 1 : 0) + (banners !== undefined ? 1 : 0)
   const mudou = totalMudado > 0
   const bannersMudaram = (lugar) => banners !== undefined && JSON.stringify(listaBanners.filter((b) => (b.lugar === 'meio') === (lugar === 'meio')).map((b) => [b.caminho || b.previa, b.celular?.caminho || b.celular?.previa || '', b.link || '']))
     !== JSON.stringify(bannersCompletos(l).filter((b) => (b.lugar === 'meio') === (lugar === 'meio')).map((b) => [b.foto, b.celular || '', b.link || '']))
   const secaoMudou = (id) => (CAMPOS[id] || []).some((k) => mudados.includes(k)) ||
     (id === 'cabecalho' && logo !== undefined) || (id === 'banners-topo' && bannersMudaram('topo')) || (id === 'banners-meio' && bannersMudaram('meio'))
-  const secaoComErro = (id) => (id === 'cabecalho' && erros.nome && !form.nome.trim()) || (id === 'link' && !enderecoOk)
 
   // fechar ou recarregar a página com alteração por salvar: o navegador pergunta antes
   useEffect(() => {
@@ -221,26 +203,15 @@ export default function Loja({ dados, executar, aoSalvar, irPara }) {
   // passa o banner uma posição para a frente (o 1º é o que aparece primeiro)
   const subirBanner = (i) => setBanners(listaBanners.map((b, k) => (k === i - 1 ? listaBanners[i] : k === i ? listaBanners[i - 1] : b)))
 
-  // leva até o campo com problema (abre a seção ou a configuração dele)
-  function mostrarCampo(id, ref) {
-    setVendoLoja(false); setTelaCheia(false)
-    if (id === 'link') { setLado('tema'); setConfigAberta('link') } else { setLado('secoes'); setSecao(id) }
-    setTimeout(() => { ref.current?.focus(); ref.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, 80)
-  }
-
   async function salvar(e) {
     e.preventDefault()
-    const problemas = { nome: !form.nome.trim(), slug: !enderecoOk }
-    setErros(problemas)
-    if (problemas.nome) return mostrarCampo('cabecalho', refNome)
-    if (problemas.slug) return mostrarCampo('link', refEndereco)
     setSalvando(true)
     const ok = await executar(salvarLoja(dados, form, logo, banners?.map((b) => ({ foto: b.arquivo || b.caminho, celular: b.celular ? b.celular.arquivo || b.celular.caminho : '', link: b.link || '', lugar: b.lugar || 'topo' }))), t('Loja salva.'))
     setSalvando(false)
-    if (ok) { setLogo(undefined); setBanners(undefined); setErros({}); aoSalvar?.() }
+    if (ok) { setLogo(undefined); setBanners(undefined); aoSalvar?.() }
   }
   function desfazer() {
-    setForm(inicial()); setLogo(undefined); setPrevia(''); setBanners(undefined); setErros({})
+    setForm(inicial()); setLogo(undefined); setPrevia(''); setBanners(undefined)
   }
 
   // ---------- desfazer e refazer (como no editor da Shopify): guarda cada mudança (ao digitar, depois de uma pausa)
@@ -335,11 +306,10 @@ export default function Loja({ dados, executar, aoSalvar, irPara }) {
     setSecao((s) => (s === id ? null : id))
     // a página da seção aparece na prévia (banners e produtos ficam na página inicial; as políticas, na delas)
     if (['banners-topo', 'banners-meio'].includes(id)) setPagina('inicio')
-    if (id === 'politicas') setPagina('politicas')
   }
   function sair() {
     if (mudou && !window.confirm(t('Sair sem salvar? As alterações feitas aqui serão perdidas.'))) return
-    irPara?.('inicio')
+    irPara?.('temas')
   }
 
   const auto = corAutomatica(form.cor)
@@ -370,14 +340,7 @@ export default function Loja({ dados, executar, aoSalvar, irPara }) {
         </div>
         <small className="pf-dica">{t('Aparece no cabeçalho do catálogo, no lugar do nome. Fica melhor com fundo transparente (PNG).')}</small>
       </Bloco>
-      <Bloco>
-        <label>{t('Nome da loja')}
-          <input ref={refNome} maxLength={60} {...campo('nome')} aria-invalid={erros.nome && !form.nome.trim() ? true : undefined} />
-          {erros.nome && !form.nome.trim()
-            ? <small className="pf-dica bad">{t('Dê um nome à loja.')}</small>
-            : <small className="pf-dica">{t('Sem logo, o nome aparece no cabeçalho do catálogo.')}</small>}
-        </label>
-      </Bloco>
+      <small className="pf-dica dx-info-dica">{t('O nome da loja muda em Minha loja → Informações.')}</small>
     </>,
     'banners-topo': (
       <Bloco>
@@ -414,33 +377,8 @@ export default function Loja({ dados, executar, aoSalvar, irPara }) {
           <small className="pf-dica">{t('Aparece no rodapé do catálogo.')}</small>
         </label>
       </Bloco>
-      <Bloco titulo={t('Contato')}>
-        <label>{t('WhatsApp da loja')}
-          <input type="tel" inputMode="tel" placeholder="(11) 98888-7777" {...campo('whatsapp')} />
-          <small className="pf-dica">{t('Os pedidos dos clientes chegam neste número.')}</small>
-        </label>
-        <label>{t('Instagram')}
-          <input placeholder="@sualoja" autoCapitalize="none" {...campo('instagram')} />
-        </label>
-      </Bloco>
-      <Bloco titulo={t('Atendimento')}>
-        <small className="pf-dica dx-info-dica">{t('Aparecem em "Informações da loja", no topo do catálogo. Respondem as perguntas que todo cliente faz.')}</small>
-        <label>{t('Horário de atendimento')}
-          <textarea rows={2} maxLength={LIMITES_INFO.horario} placeholder={t('Ex: Seg a Sex: 9h às 18h. Sábado: 9h às 13h')} {...campo('horario')} />
-        </label>
-        <label>{t('Endereço')}
-          <input maxLength={LIMITES_INFO.endereco_loja} placeholder={t('Ex: Rua das Flores, 123 - Centro, Fortaleza - CE')} {...campo('endereco_loja')} />
-          <small className="pf-dica">{t('Coloque a cidade e o estado para o mapa achar a loja. Se você só vende online, deixe vazio.')}</small>
-        </label>
-      </Bloco>
+      <small className="pf-dica dx-info-dica">{t('WhatsApp, Instagram, horário, endereço e os termos e políticas mudam em Minha loja → Informações.')}</small>
     </>,
-    politicas: (
-      <Bloco>
-        <small className="pf-dica dx-info-dica">{t('Aparecem no rodapé do catálogo. Os textos prontos já usam o nome, o WhatsApp, o endereço e o jeito de vender da sua loja. Leia e ajuste ao seu jeito; em caso de dúvida, peça ajuda a um contador ou advogado.')}</small>
-        <EditarPoliticas form={form} setForm={setForm} loja={{ ...l, ...form, whatsapp: lerWhatsapp(form.whatsapp) }}
-          seminovos={condicoesDaLoja(dados.produtos).some((c) => !/^novo$/i.test(c))} />
-      </Bloco>
-    ),
     cores: <>
       <Bloco titulo={t('Cor da loja')}>
         <div className="dx-cores">
@@ -469,67 +407,9 @@ export default function Loja({ dados, executar, aoSalvar, irPara }) {
         ]} />
       </Bloco>
     </>,
-    entrega: (
-      <Bloco>
-        <label className="chave dx-ajuste">
-          <input type="checkbox" checked={form.entrega} onChange={(e) => setForm({ ...form, entrega: e.target.checked })} />
-          <span className="trilho" />
-          <span className="chave-texto">{t('Faço entrega')}<small>{t('O cliente pode pedir para receber em casa.')}</small></span>
-        </label>
-        {form.entrega && (
-          <label>{t('Sobre a entrega')}
-            <input maxLength={LIMITES_INFO.entrega_info} placeholder={t('Ex: Grátis no centro. Outros bairros: R$ 10,00')} {...campo('entrega_info')} />
-          </label>
-        )}
-        <label className="chave dx-ajuste">
-          <input type="checkbox" checked={form.retirada} onChange={(e) => setForm({ ...form, retirada: e.target.checked })} />
-          <span className="trilho" />
-          <span className="chave-texto">{t('O cliente pode retirar')}<small>{t('Na sacolinha, o cliente escolhe entre entrega e retirada.')}</small></span>
-        </label>
-      </Bloco>
-    ),
-    buyback: (
-      <Bloco>
-        <label className="chave dx-ajuste">
-          <input type="checkbox" checked={form.aceita_troca} onChange={(e) => setForm({ ...form, aceita_troca: e.target.checked })} />
-          <span className="trilho" />
-          <span className="chave-texto">{t('Aceito Buyback (aparelho na troca)')}<small>{t('Nos aparelhos (iPhone, iPad, Mac, relógio, celular), o cliente escolhe "Com Buyback" e diz qual aparelho tem. Isso vai junto no pedido do WhatsApp.')}</small></span>
-        </label>
-      </Bloco>
-    ),
-    idioma: (
-      <Bloco>
-        <label className="dx-sem-rotulo">
-          <select aria-label={t('Idioma do catálogo')} {...campo('idioma')}>
-            {IDIOMAS.map((i) => <option key={i.id} value={i.id}>{i.nome}</option>)}
-          </select>
-          <small className="pf-dica">{t('Os textos do catálogo (botões, sacolinha, avisos) aparecem neste idioma.')}</small>
-        </label>
-      </Bloco>
-    ),
-    link: (
-      <Bloco>
-        <label>{t('Endereço do catálogo')}
-          <span className="dx-endereco">
-            <span>{linkDoCatalogo('').replace(/^https?:\/\//, '')}</span>
-            <input ref={refEndereco} maxLength={40} value={form.slug} autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-invalid={!enderecoOk || undefined}
-              onChange={(e) => setForm({ ...form, slug: limparEndereco(e.target.value) })} />
-          </span>
-          {!enderecoOk
-            ? <small className="pf-dica bad">{t('Use de 3 a 40 letras minúsculas, números e hífen (sem hífen no começo ou no fim).')}</small>
-            : form.slug !== l.slug
-              ? <small className="pf-dica warn">{t('Atenção: o link antigo para de funcionar. Mande o novo para seus clientes.')}</small>
-              : <small className="pf-dica">{t('É o link que você manda para os clientes.')}</small>}
-        </label>
-        <div className="dx-pf-botoes">
-          <button type="button" className="sec" onClick={() => copiarLink(l.slug)}><IconeCopiar /> {t('Copiar link')}</button>
-          <button type="button" className="sec" onClick={() => abrirCatalogo(l.slug)}><IconeAbrir /> {t('Abrir catálogo')}</button>
-        </div>
-      </Bloco>
-    ),
   }
 
-  const marca = (id) => (secaoComErro(id) ? <i className="dx-ed-marca erro" title={t('Precisa de ajuste')} /> : secaoMudou(id) ? <i className="dx-ed-marca" title={t('Alterado')} /> : null)
+  const marca = (id) => (secaoMudou(id) ? <i className="dx-ed-marca" title={t('Alterado')} /> : null)
   const comAjustes = !!secao && lado === 'secoes'
 
   return (
