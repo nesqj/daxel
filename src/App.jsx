@@ -150,7 +150,7 @@ export default function App() {
             <button className="voltar-conta so-celular" onClick={voltarParaConta} aria-label={t('Voltar')}><IconeVoltar /><span>{t('Minha conta')}</span></button>
           )}
           {noAdmin && <Plataforma tela={telaAdmin} irPara={irParaAdmin} meuId={uid} email={sessao?.usuario?.email} aoMudarLojas={conta.atualizarLojas} aoMudarMarca={setMarca} />}
-          {!noAdmin && aba === 'inicio' && <Inicio {...comum} nome={nomeUsuario} perfil={perfil} abrirConta={abrirConta} novoProduto={criarProduto} />}
+          {!noAdmin && aba === 'inicio' && <Inicio {...comum} nome={nomeUsuario} perfil={perfil} abrirConta={abrirConta} />}
           {/* Catálogo: Produtos e Categorias na mesma aba, com as abinhas no topo (ficam montadas: a marca desliza) */}
           {!noAdmin && (aba === 'produtos' || aba === 'categorias') && (
             <div className="dx-cat-cabeca so-celular-bloco">

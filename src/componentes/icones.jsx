@@ -86,9 +86,6 @@ export const IconeLapis = () => (
 export const IconeDireita = () => (
   <Svg size={18}><path d="M9 6l6 6-6 6" /></Svg>
 )
-export const IconeSino = () => (
-  <Svg size={22}><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 0 0 4 0" /></Svg>
-)
 export const IconeMais = () => (
   <Svg size={20}><path d="M12 5v14M5 12h14" /></Svg>
 )

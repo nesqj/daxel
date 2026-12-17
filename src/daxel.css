@@ -39,8 +39,6 @@ label.dx-foto-add:hover { border-color: var(--pri); color: var(--pri) !important
 .pc-ola > .dx-ola-link { display: flex; flex-direction: row; gap: 8px; flex: 0 0 auto }
 .dx-ola-link button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap }
 .pc-ola > span:first-child { min-width: 0 }
-.dx-barra { display: block; height: 6px; border-radius: 999px; background: var(--campo); overflow: hidden; margin-top: 4px }
-.dx-barra i { display: block; height: 100%; border-radius: inherit; background: var(--marca); transition: width .4s }
 .dx-barras { display: flex; flex-direction: column; gap: 4px; margin-top: 6px }
 .dx-barras-linha { display: grid; grid-template-columns: minmax(90px, 160px) 1fr 36px; align-items: center; gap: 12px; padding: 8px 6px; background: none; border: none; color: var(--txt); text-align: left; border-radius: var(--raio) }
 .dx-barras-linha:hover { background: var(--hover); filter: none }
@@ -54,10 +52,7 @@ label.dx-foto-add:hover { border-color: var(--pri); color: var(--pri) !important
 .pc-baixo .dx-link-url { display: block; margin-top: 4px }
 .in-foto + .dx-in-ola { padding-left: 0 } /* só um ícone do lado direito: o texto fica no meio */
 .dx-cartao-link { font-size: 26px !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.dx-cartao-saude { cursor: default; display: block }
-.dx-saude { display: flex; flex-direction: column; gap: 6px; width: 100% }
-.dx-saude-topo { display: flex; justify-content: space-between; align-items: baseline }
-.dx-saude-topo small { color: var(--mut); font-size: 13px }
+
 .dx-in-resumo > button { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: var(--card); border: 1px solid var(--bd); border-radius: 12px; padding: 10px 12px; color: var(--txt); text-align: left }
 .dx-in-resumo { margin-bottom: 16px }
 .in-cartao-botoes button.sec { background: transparent }

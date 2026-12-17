@@ -249,10 +249,5 @@
 /* ---------- Início no celular: cartões tonais, sem borda */
 .layout.modo-loja .in-cartao { background: var(--m3-sup-meio); border: 0; border-radius: 28px }
 .layout.modo-loja .in-cartao-extrato { border-radius: 50% !important; border: 0; background: var(--m3-sup-alto) }
-.layout.modo-loja .in-cartao-receber { border-color: var(--m3-sup-max) }
-.layout.modo-loja .in-acoes { background: var(--m3-sup-baixo); border: 0; border-radius: 28px }
-.layout.modo-loja main .in-acao { border-radius: 16px; border: 0 }
-.layout.modo-loja .in-acao + .in-acao { border-left: 0 }
-.layout.modo-loja .in-acao-circulo { width: 56px; height: 40px; border-radius: 999px; border: 0; background: var(--m3-sup-alto) }
-.layout.modo-loja .in-acao.destaque .in-acao-circulo { background: var(--m3-pri-cont); color: var(--m3-on-pri-cont) }
+
 .layout.modo-loja main .dx-in-resumo > button { border-radius: 16px; border: 0; background: var(--m3-sup-meio) }
