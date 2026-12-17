@@ -49,7 +49,7 @@ export default function App() {
   useMenuArrastavel(menuAberto, () => setMenuAberto(false))
   const [contaAberta, setContaAberta] = useState(false)
   const [telaAdmin, setTelaAdmin] = useState('dashboard') // tela aberta no painel da plataforma
-  const [novoProduto, setNovoProduto] = useState(0) // muda a cada toque em "+ Produto": a tela de Produtos abre o formulário
+  const [novoProduto, setNovoProduto] = useState(0) // muda a cada toque em "+ Produto": a tela de Produtos abre o formulário (volta a 0 ao trocar de aba)
 
   const conta = useConta({ setAba })
   const { dados, sessao, loja, perfil, modo, setModo, executar } = conta
@@ -66,6 +66,7 @@ export default function App() {
     setMenuAberto(false)
     setContaAberta(false)
     setDaConta(pelaConta)
+    setNovoProduto(0) // ir para uma aba não abre o formulário de produto novo (só o "+" abre)
     setAba(id)
     window.scrollTo(0, 0)
   }
@@ -93,7 +94,7 @@ export default function App() {
   }
   function criarProduto() {
     irPara('produtos')
-    setNovoProduto((n) => n + 1)
+    setNovoProduto(Date.now())
   }
 
   const noAdmin = modo === 'admin'
