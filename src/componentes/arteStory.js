@@ -4,7 +4,20 @@
 // Tudo desenhado no próprio aparelho; nada é enviado para lugar nenhum.
 
 const W = 1080, H = 1920
-const FONTE = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+// a letra Inter (gratuita, parecida com a da Apple) vai junto com o Daxel: a arte sai igual em qualquer aparelho
+const FONTE = 'DaxelInter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif'
+let inter = null
+function carregarInter() {
+  if (!inter) {
+    inter = typeof FontFace === 'undefined' ? Promise.resolve()
+      : new FontFace('DaxelInter', 'url(/fontes/InterVariable.woff2)', { weight: '100 900' }).load()
+        .then((f) => { document.fonts.add(f) })
+        .catch(() => { inter = null }) // sem internet: usa a letra do aparelho
+  }
+  return inter
+}
+// letras um pouco mais juntas nos textos grandes, como nos títulos da Apple
+const juntar = (g, px) => { if ('letterSpacing' in g) g.letterSpacing = px + 'px' }
 
 function carregar(url) {
   return new Promise((ok) => {
@@ -60,7 +73,7 @@ function conter(g, img, x, y, w, h, folga = 0.1) {
  * devolve uma Promise com a imagem PNG (Blob)
  */
 export async function desenharStory(d) {
-  const [foto, logo] = await Promise.all([carregar(d.foto), carregar(d.logo)])
+  const [foto, logo] = await Promise.all([carregar(d.foto), carregar(d.logo), carregarInter()])
   const tela = document.createElement('canvas')
   tela.width = W; tela.height = H
   const g = tela.getContext('2d')
@@ -69,7 +82,7 @@ export async function desenharStory(d) {
   g.textBaseline = 'middle'
 
   // topo: logo pequena + nome da loja, no meio (deixa livre o alto, onde o Instagram põe o nome e a barrinha)
-  const yTopo = 250
+  const yTopo = 210
   g.font = `700 40px ${FONTE}`
   const nomeLoja = linhas(g, d.loja, W - 360, 1)[0]
   const lLogo = logo ? 72 + 22 : 0
@@ -81,32 +94,33 @@ export async function desenharStory(d) {
   g.fillStyle = TINTA; g.textAlign = 'left'; g.fillText(nomeLoja, xIni + lLogo, yTopo)
 
   // rótulo (condição), nome grande e os detalhes
-  let y = 400
-  if (d.rotulo) { g.fillStyle = LARANJA; g.font = `500 40px ${FONTE}`; meio(g, d.rotulo, y); y += 120 } else y += 50
+  let y = 330
+  if (d.rotulo) { g.fillStyle = LARANJA; g.font = `500 40px ${FONTE}`; meio(g, d.rotulo, y); y += 105 } else y += 50
   g.fillStyle = TINTA
   let tam = 170
   g.font = `600 ${tam}px ${FONTE}`
-  while (tam > 96 && g.measureText(d.nome).width > W - 140) { tam -= 6; g.font = `600 ${tam}px ${FONTE}` }
+  juntar(g, -tam * 0.02)
+  while (tam > 96 && g.measureText(d.nome).width > W - 140) { tam -= 6; g.font = `600 ${tam}px ${FONTE}`; juntar(g, -tam * 0.02) }
   const nomes = linhas(g, d.nome, W - 140, 2)
   for (const l of nomes) { meio(g, l, y); y += tam * 1.02 }
+  juntar(g, 0)
   y += 6
-  if (d.detalhes) { g.fillStyle = CINZA; g.font = `400 42px ${FONTE}`; meio(g, linhas(g, d.detalhes, W - 160, 1)[0], y); y += 60 }
+  if (d.detalhes) { g.fillStyle = CINZA; g.font = `400 42px ${FONTE}`; meio(g, linhas(g, d.detalhes, W - 160, 1)[0], y); y += 50 }
 
   // de baixo para cima: o espaço da figurinha "Link", a chamada, as parcelas e o preço; a foto ocupa o que sobra no meio
   const bw = 720, bh = 150, bx = (W - bw) / 2, by = H - 330 - (d.rodape ? 20 : 0)
-  const yChamada = by - 54, yParcelas = yChamada - 110, yPreco = d.parcelas ? yParcelas - 70 : yChamada - 130
+  const yChamada = by - 54, yParcelas = yChamada - 95, yPreco = d.parcelas ? yParcelas - 65 : yChamada - 115
 
   // foto do produto inteira, num quadro cinza claro de cantos arredondados
-  const topoFoto = y + 40, baseFoto = yPreco - 90
-  const lado = Math.max(360, Math.min(760, baseFoto - topoFoto))
-  const fx = (W - lado) / 2, fy = topoFoto + Math.max(0, (baseFoto - topoFoto - lado) / 2)
-  retangulo(g, fx, fy, lado, lado, 56); g.fillStyle = '#f5f5f7'; g.fill()
-  if (foto) { g.save(); retangulo(g, fx, fy, lado, lado, 56); g.clip(); conter(g, foto, fx, fy, lado, lado); g.restore() }
+  // o quadro usa a largura toda e a altura que sobra, para a foto sair grande
+  const fy = y + 30, fh = Math.max(360, yPreco - 80 - fy), fw = W - 160, fx = 80
+  retangulo(g, fx, fy, fw, fh, 56); g.fillStyle = '#f5f5f7'; g.fill()
+  if (foto) { g.save(); retangulo(g, fx, fy, fw, fh, 56); g.clip(); conter(g, foto, fx, fy, fw, fh, 0.05); g.restore() }
 
   // preço (no Pix) e as parcelas
   if (d.preco) {
-    g.fillStyle = TINTA; g.font = `700 76px ${FONTE}`
-    meio(g, (d.aPartir ? 'A partir de ' : '') + d.preco + (d.noPix ? ' no Pix' : ''), yPreco)
+    g.fillStyle = TINTA; g.font = `700 76px ${FONTE}`; juntar(g, -1)
+    meio(g, (d.aPartir ? 'A partir de ' : '') + d.preco + (d.noPix ? ' no Pix' : ''), yPreco); juntar(g, 0)
     if (d.parcelas) { g.fillStyle = CINZA; g.font = `400 40px ${FONTE}`; meio(g, d.parcelas, yParcelas) }
   } else { g.fillStyle = TINTA; g.font = `700 64px ${FONTE}`; meio(g, d.consulte || 'Consulte', yPreco) }
 
