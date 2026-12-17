@@ -44,10 +44,11 @@ export async function prepararFoto(arquivo) {
   return { grande, pequena }
 }
 
-// banner (foto de capa do catálogo): até 1800 px de largura
+// banner (foto de capa do catálogo): até 2560 px de largura e qualidade alta, porque ocupa a tela toda
+// (em monitor grande ou tela de alta definição, foto pequena fica borrada)
 export async function prepararBanner(arquivo) {
   const img = await carregar(arquivo)
-  const banner = await reduzirUma(img, 1800, { qualidade: 0.8 })
+  const banner = await reduzirUma(img, 2560, { qualidade: 0.92 })
   if (!banner) throw new Error('imagem')
   return banner
 }
