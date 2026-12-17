@@ -1,19 +1,35 @@
 // Minha loja → Temas, no jeito da Shopify: o tema da loja com uma miniatura dela e o botão Personalizar (abre o editor)
+import { useEffect, useRef, useState } from 'react'
 import { t } from '../i18n.js'
 import { corAutomatica } from '../dominio/catalogo.js'
 import { abrirCatalogo } from '../componentes/LinkDoCatalogo.jsx'
 import { IconeAbrir } from '../componentes/icones.jsx'
+
+// a miniatura mostra a loja como num computador (1440 px de largura), encolhida para caber na largura toda do quadro
+const LARGURA = 1440
 
 const NOME_DO_TEMA = { auto: 'Automático', escuro: 'Escuro', claro: 'Claro' }
 
 export default function Temas({ dados, irPara }) {
   const l = dados.loja
   const modo = t(NOME_DO_TEMA[l.tema] || NOME_DO_TEMA.auto)
+  const refQuadro = useRef(null)
+  const [escala, setEscala] = useState(0)
+  useEffect(() => {
+    const el = refQuadro.current
+    if (!el) return
+    const medir = () => setEscala(el.clientWidth / LARGURA)
+    medir()
+    const obs = new ResizeObserver(medir)
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [])
   return (
     <section className="tela-registro dx-temas">
       <div className="dx-tema-atual">
-        <div className="dx-tema-miniatura" aria-hidden="true">
-          <iframe src={`/${l.slug}?previa=1`} title="" tabIndex={-1} loading="lazy" scrolling="no" />
+        <div ref={refQuadro} className="dx-tema-miniatura" aria-hidden="true">
+          {escala > 0 && <iframe src={`/${l.slug}?previa=1`} title="" tabIndex={-1} loading="lazy" scrolling="no"
+            style={{ width: LARGURA, height: `calc(100% / ${escala})`, transform: `scale(${escala})` }} />}
         </div>
         <div className="dx-tema-rodape">
           <div className="dx-tema-info">

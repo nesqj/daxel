@@ -864,8 +864,8 @@ h1 .dx-selo-oculto { font-size: 12px }
 /* Minha loja → Temas: o tema da loja com uma miniatura e o Personalizar (como na Shopify) */
 .dx-temas { max-width: 980px }
 .dx-tema-atual { border: 1px solid var(--bd); border-radius: 14px; background: var(--card); overflow: hidden }
-.dx-tema-miniatura { position: relative; aspect-ratio: 16 / 9; max-height: 420px; overflow: hidden; background: var(--campo); border-bottom: 1px solid var(--bd) }
-.dx-tema-miniatura iframe { position: absolute; top: 0; left: 0; width: 250%; height: 250%; border: 0; transform: scale(.4); transform-origin: 0 0; pointer-events: none }
+.dx-tema-miniatura { position: relative; width: 100%; height: clamp(200px, 42vw, 440px); overflow: hidden; background: var(--campo); border-bottom: 1px solid var(--bd) }
+.dx-tema-miniatura iframe { position: absolute; top: 0; left: 0; max-width: none; max-height: none; border: 0; transform-origin: 0 0; pointer-events: none }
 .dx-tema-rodape { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px }
 .dx-tema-info { display: flex; flex-direction: column; gap: 4px; min-width: 0 }
 .dx-tema-nome { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px }
@@ -876,7 +876,6 @@ h1 .dx-selo-oculto { font-size: 12px }
 .dx-tema-acoes { display: flex; gap: 8px }
 .dx-tema-acoes button { display: inline-flex; align-items: center; gap: 6px }
 @media (max-width: 767px) {
-  .dx-tema-miniatura iframe { width: 400%; height: 400%; transform: scale(.25) }
   .dx-tema-acoes { width: 100% }
   .dx-tema-acoes button { flex: 1; justify-content: center }
 }
