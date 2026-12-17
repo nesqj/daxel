@@ -72,7 +72,7 @@ form.sp-busca { position: relative; justify-self: center; width: min(560px, 100%
 }
 .layout.modo-loja .sp-busca input::placeholder { color: var(--sp-topo-mut) }
 .layout.modo-loja .sp-busca input:focus { border-color: #8a8a8a; box-shadow: none; background: #3a3a3a }
-.sp-busca kbd { position: absolute; right: 8px; padding: 2px 6px; border-radius: 6px; background: #474747; color: var(--sp-topo-mut); font: 500 11px/1.4 system-ui, sans-serif; pointer-events: none }
+.sp-busca kbd { position: absolute; right: 8px; padding: 2px 6px; border-radius: 6px; background: #474747; color: var(--sp-topo-mut); font-size: 11px; font-weight: 500; line-height: 1.4; pointer-events: none }
 .sp-topo-dir { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0 }
 .sp-topo button { filter: none }
 .sp-topo-icone { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--sp-topo-mut) }
