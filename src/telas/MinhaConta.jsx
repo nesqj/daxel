@@ -67,7 +67,7 @@ export default function MinhaConta({ perfil, nome, email, escuro, onAlternarTema
             </div>
           )}
           <div className="sp-conta-bloco">
-            {loja && <button type="button" className="sp-conta-item" onClick={() => ir('pagamentos')}><IconeCartao /><span>{t('Pagamentos')}</span></button>}
+            {loja && <button type="button" className="sp-conta-item" onClick={() => ir('informacoes')}><IconeCartao /><span>{t('Pagamentos')}</span></button>}
             {temCobranca && <button type="button" className="sp-conta-item" onClick={() => ir('plano')}><IconeCobranca /><span>{t('Plano e cobrança')}</span></button>}
             {indicacao && (
               <button type="button" className="sp-conta-item" onClick={() => ir('indicacao')}>
@@ -152,7 +152,7 @@ export default function MinhaConta({ perfil, nome, email, escuro, onAlternarTema
           </button>
           {/* Pagamentos também aqui: no celular não está na barra de baixo */}
           {loja && (
-            <button className="mc-item" onClick={() => ir('pagamentos')}>
+            <button className="mc-item" onClick={() => ir('informacoes')}>
               <IconeCartao /><span>{t('Pagamentos')}</span><IconeDireita />
             </button>
           )}

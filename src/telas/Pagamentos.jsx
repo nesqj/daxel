@@ -1,28 +1,11 @@
-// Pagamentos: como o cliente paga.
-// Cartão: em até quantas vezes e a taxa da maquininha de cada número de parcelas (a taxa entra no preço, para a loja receber o valor cheio).
-// Pix: o preço do produto é o do Pix; o catálogo mostra sozinho o desconto de verdade (a diferença para o cartão à vista).
-import { useState } from 'react'
+// Pagamentos (dentro de Minha loja → Informações): o quadro "Cartão de crédito", com em até quantas vezes
+// e a taxa da maquininha de cada número de parcelas (a taxa entra no preço, para a loja receber o valor cheio).
 import { t } from '../i18n.js'
 import { PARCELAS, condicoesPreco, moeda, pixValido, taxaParaCampo, lerTaxa, totalNoCartao, valorDaParcela } from '../dominio/catalogo.js'
-import { salvarPagamentos } from '../casos-de-uso/catalogo.js'
-import { IconeDireita } from '../componentes/icones.jsx'
-
-// quadro que abre e fecha: fechado, mostra só o título e um resumo do que está configurado
-function Quadro({ titulo, resumo, aberto, alternar, children }) {
-  return (
-    <div className={'pf-grupo pg-quadro' + (aberto ? ' aberto' : '')}>
-      <button type="button" className="pg-quadro-topo" aria-expanded={aberto} onClick={alternar}>
-        <span><b className="pg-titulo">{titulo}</b><small>{resumo}</small></span>
-        <IconeDireita />
-      </button>
-      {aberto && <div className="pg-quadro-corpo">{children}</div>}
-    </div>
-  )
-}
 
 const EXEMPLO = 100000 // as contas de exemplo usam um produto de R$ 1.000,00
 
-const formDe = (dados) => {
+export const formPagamentos = (dados) => {
   const c = condicoesPreco(dados.loja)
   return {
     parcelas: c.parcelas,
@@ -32,37 +15,17 @@ const formDe = (dados) => {
 }
 const opcoesCom = (lista, atual) => (lista.includes(atual) ? lista : [...lista, atual].sort((a, b) => a - b))
 
-export default function Pagamentos({ dados, executar, irPara }) {
-  const [form, setForm] = useState(() => formDe(dados))
-  const [salvando, setSalvando] = useState(false)
-  const mudou = JSON.stringify(form) !== JSON.stringify(formDe(dados))
-  const [aberto, setAberto] = useState(null) // 'cartao' ou nenhum (começa fechado)
-  const alternar = (q) => setAberto((a) => (a === q ? null : q))
-  // resumos dos quadros fechados
+export function QuadroCartao({ Quadro, form, setForm, aberto, alternar }) {
   const comTaxa = form.taxas.slice(0, form.parcelas).some((x) => lerTaxa(x) > 0)
   const resumoCartao = form.parcelas > 1
     ? t('Até {n}x', { n: form.parcelas }) + ' · ' + (comTaxa ? t('com a taxa da maquininha') : t('sem juros'))
     : t('Não parcela')
   // desconto de verdade no Pix: quanto o Pix sai mais barato que o cartão à vista (taxa do 1x), arredondado para baixo
   const pixReal = Math.max(0, Math.floor((1 - EXEMPLO / totalNoCartao(EXEMPLO, lerTaxa(form.taxas[0]))) * 100))
-
-  async function salvar(e) {
-    e?.preventDefault()
-    setSalvando(true)
-    await executar(salvarPagamentos(dados, form), t('Pagamentos salvos.'))
-    setSalvando(false)
-  }
   const mudarTaxa = (i, v) => setForm((f) => ({ ...f, taxas: f.taxas.map((x, k) => (k === i ? v.replace(/[^\d,.]/g, '').slice(0, 5) : x)) }))
-
   return (
-    <section className="tela-registro dx-pagamentos">
-      <div className="pag-acoes">
-        <button type="button" className="botao-novo" disabled={!mudou || salvando} onClick={salvar}>{salvando ? t('Salvando...') : t('Salvar')}</button>
-      </div>
-      <p className="texto-precos">{t('Como o cliente paga: o preço do produto é o do Pix; no cartão, entra a taxa da sua maquininha.')}</p>
-
-      <form className="pf" onSubmit={salvar}>
-        <Quadro titulo={t('Cartão de crédito')} resumo={resumoCartao} aberto={aberto === 'cartao'} alternar={() => alternar('cartao')}>
+    <Quadro titulo={t('Cartão de crédito')} resumo={resumoCartao} aberto={aberto} alternar={alternar}>
+          <p className="pf-dica pg-dica">{t('Como o cliente paga: o preço do produto é o do Pix; no cartão, entra a taxa da sua maquininha.')}</p>
           <label>{t('Parcelar em até')}
             <select value={form.parcelas} onChange={(e) => setForm({ ...form, parcelas: Number(e.target.value) })}>
               {opcoesCom(PARCELAS, form.parcelas).map((n) => <option key={n} value={n}>{n > 1 ? t('{n}x', { n }) : t('Não parcelar (não mostrar)')}</option>)}
@@ -100,9 +63,5 @@ export default function Pagamentos({ dados, executar, irPara }) {
             </div>
           </>}
         </Quadro>
-
-        <button type="submit" className="pf-salvar so-celular" disabled={!mudou || salvando}>{salvando ? t('Salvando...') : t('Salvar')}</button>
-      </form>
-    </section>
   )
 }

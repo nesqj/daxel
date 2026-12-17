@@ -3,13 +3,14 @@
 import { useEffect, useState } from 'react'
 import { IDIOMAS, t } from '../i18n.js'
 import { LIMITES_INFO, condicoesDaLoja, enderecoValido, lerWhatsapp, limparEndereco } from '../dominio/catalogo.js'
-import { salvarLoja } from '../casos-de-uso/catalogo.js'
+import { salvarLoja, salvarPagamentos } from '../casos-de-uso/catalogo.js'
 import { POLITICAS } from '../dominio/politicas.js'
 import { linkDoCatalogo } from '../marca.js'
 import { abrirCatalogo, copiarLink } from '../componentes/LinkDoCatalogo.jsx'
 import { IconeAbrir, IconeCopiar, IconeDireita } from '../componentes/icones.jsx'
 import EditarPoliticas from './EditarPoliticas.jsx'
 import { formDaLoja } from './formLoja.js'
+import { QuadroCartao, formPagamentos } from './Pagamentos.jsx'
 
 // quadro que abre e fecha: fechado, mostra só o título e um resumo
 function Quadro({ titulo, resumo, aberto, alternar, children }) {
@@ -31,7 +32,12 @@ export default function Informacoes({ dados, executar, aoSalvar }) {
   const [aberto, setAberto] = useState(null)
   const alternar = (q) => setAberto((a) => (a === q ? null : q))
   const campo = (k) => ({ value: form[k], onChange: (e) => setForm({ ...form, [k]: e.target.value }) })
-  const mudou = JSON.stringify(form) !== JSON.stringify(formDaLoja(l))
+  const [pag, setPag] = useState(() => formPagamentos(dados)) // cartão de crédito (parcelas e taxas da maquininha)
+  // as parcelas e taxas são do quadro do cartão (pag): ficam fora da comparação dos dados da loja
+  const semCartao = ({ parcelas, taxas_cartao, ...resto }) => resto // eslint-disable-line no-unused-vars
+  const lojaMudou = JSON.stringify(semCartao(form)) !== JSON.stringify(semCartao(formDaLoja(l)))
+  const pagMudou = JSON.stringify(pag) !== JSON.stringify(formPagamentos(dados))
+  const mudou = lojaMudou || pagMudou
   const enderecoOk = enderecoValido(form.slug)
   const idiomaNome = IDIOMAS.find((i) => i.id === form.idioma)?.nome || ''
   const politicasProprias = POLITICAS.filter((p) => (form['pol_' + p.id] || '').trim()).length
@@ -49,7 +55,10 @@ export default function Informacoes({ dados, executar, aoSalvar }) {
     if (!form.nome.trim()) { setAberto('dados'); return }
     if (!enderecoOk) { setAberto('link'); return }
     setSalvando(true)
-    const ok = await executar(salvarLoja(dados, form), t('Informações salvas.'))
+    // salva só o que mudou: os dados da loja e/ou o cartão
+    const casos = [lojaMudou && salvarLoja(dados, form), pagMudou && salvarPagamentos(dados, pag)].filter(Boolean)
+    const erro = casos.find((c) => c.erro)
+    const ok = await executar(erro || { aplicar: async (R) => { for (const c of casos) await c.aplicar(R) } }, t('Informações salvas.'))
     setSalvando(false)
     if (ok) aoSalvar?.()
   }
@@ -110,6 +119,8 @@ export default function Informacoes({ dados, executar, aoSalvar }) {
           )}
           {chave('retirada', t('O cliente pode retirar'), t('Na sacolinha, o cliente escolhe entre entrega e retirada.'))}
         </Quadro>
+
+        <QuadroCartao Quadro={Quadro} form={pag} setForm={setPag} aberto={aberto === 'cartao'} alternar={() => alternar('cartao')} />
 
         <Quadro titulo={t('Buyback')} resumo={form.aceita_troca ? t('Ligado') : t('Desligado')} aberto={aberto === 'buyback'} alternar={() => alternar('buyback')}>
           {chave('aceita_troca', t('Aceito Buyback (aparelho na troca)'), t('Nos aparelhos (iPhone, iPad, Mac, relógio, celular), o cliente escolhe "Com Buyback" e diz qual aparelho tem. Isso vai junto no pedido do WhatsApp.'))}

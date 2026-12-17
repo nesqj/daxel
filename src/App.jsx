@@ -30,7 +30,6 @@ const Temas = lazy(() => import('./telas/Temas.jsx'))
 const Informacoes = lazy(() => import('./telas/Informacoes.jsx'))
 const Plataforma = lazy(() => import('./telas/Plataforma.jsx'))
 const Divulgar = lazy(() => import('./telas/Divulgar.jsx'))
-const Pagamentos = lazy(() => import('./telas/Pagamentos.jsx'))
 const Configuracoes = lazy(() => import('./telas/Configuracoes.jsx'))
 const Termos = lazy(() => import('./telas/Termos.jsx'))
 const CobrancaLoja = lazy(() => import('./telas/CobrancaLoja.jsx'))
@@ -179,7 +178,6 @@ export default function App() {
           {!noAdmin && aba === 'temas' && <Temas {...comum} />}
           {!noAdmin && aba === 'informacoes' && <Informacoes {...comum} aoSalvar={conta.atualizarLojas} />}
           {!noAdmin && aba === 'loja' && <Loja {...comum} aoSalvar={conta.atualizarLojas} />}
-          {!noAdmin && aba === 'pagamentos' && <Pagamentos {...comum} />}
           {!noAdmin && aba === 'config' && <Configuracoes conta={contaDaPessoa} />}
           {!noAdmin && aba === 'termos' && <Termos />}
           {!noAdmin && aba === 'plano' && loja && (
