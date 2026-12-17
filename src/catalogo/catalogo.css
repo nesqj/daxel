@@ -717,9 +717,11 @@ button.cat-banner-item:focus-visible { outline: 2px solid var(--loja); outline-o
    iPhone, iPad e Mac; nos outros aparelhos, a mais parecida que eles têm), textos com espaçamento
    apertado nos títulos grandes, botões em pílula, topo de vidro, rodapé cinza e movimentos suaves.
    ===================================================================================================== */
+/* fora dos aparelhos da Apple: a Inter (gratuita, parecida com a da Apple). Só é baixada quando o aparelho não tem a letra da Apple */
+@font-face { font-family: DaxelInter; src: url('/fontes/InterVariable.woff2') format('woff2'); font-weight: 100 900; font-display: swap }
 :root {
-  --fonte: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Icons', 'Helvetica Neue', 'Segoe UI Variable Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --fonte-titulo: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Icons', 'Helvetica Neue', 'Segoe UI Variable Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --fonte: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Icons', DaxelInter, 'Helvetica Neue', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --fonte-titulo: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Icons', DaxelInter, 'Helvetica Neue', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --suave: cubic-bezier(.25, .1, .25, 1); /* a curva padrão dos movimentos da Apple */
   /* escuro, como a Apple: preto puro, cartões em grafite */
   --bg: #000; --card: #1d1d1f; --campo: #1d1d1f; --poco: #1d1d1f; --bd: #333336; --bd-forte: #424245;
