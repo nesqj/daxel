@@ -128,7 +128,6 @@ form.sp-busca { position: relative; justify-self: center; width: min(560px, 100%
 /* ---------- cartões */
 .layout.modo-loja .painel, .layout.modo-loja .tw, .layout.modo-loja .card, .layout.modo-loja .pf-grupo { border-radius: 12px; box-shadow: var(--sp-sombra) }
 .layout.modo-loja .painel-titulo h3, .layout.modo-loja .painel h3 { font-size: 14px; font-weight: 650 }
-.layout.modo-loja .dg-titulo { margin: 24px 2px 8px; font-size: 14px; font-weight: 650; text-transform: none; letter-spacing: 0; color: var(--txt) }
 
 /* ---------- tabelas compactas */
 .layout.modo-loja th { text-transform: none; letter-spacing: 0; padding: 8px 12px; background: var(--sp-cabeca); font-size: 12px; font-weight: 600; color: var(--mut) }

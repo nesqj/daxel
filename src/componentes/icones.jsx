@@ -21,9 +21,6 @@ export const IconeCelular = () => (
 export const IconePaleta = () => (
   <Svg><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" /><circle cx="7.5" cy="11" r="1" /><circle cx="10" cy="7" r="1" /><circle cx="15" cy="7" r="1" /></Svg>
 )
-export const IconeEtiqueta = () => (
-  <Svg><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7a1 1 0 0 1 .7.3l8 8a1 1 0 0 1 0 1.4l-7.7 7.7a1 1 0 0 1-1.4 0l-8-8a1 1 0 0 1-.3-.7z" /><circle cx="8" cy="8" r="1.4" /></Svg>
-)
 export const IconeSair = () => (
   <Svg><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 8l-4 4 4 4" /><path d="M6 12h10" /></Svg>
 )
@@ -140,12 +137,6 @@ export const IconeWhats = () => (
   </svg>
 )
 
-// arte para Story (retângulo em pé com uma imagem)
-export const IconeStory = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="6" y="2.5" width="12" height="19" rx="3" /><path d="M9 15l2-2.5 1.6 1.8L14 13l1.5 2" /><circle cx="10.5" cy="8.5" r="1.2" />
-  </svg>
-)
 export const IconeOlho = () => (
   <Svg><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></Svg>
 )

@@ -1,55 +1,26 @@
 // Divulgar: tudo o que serve para levar clientes até o catálogo, num lugar só.
-// QR Code (ver, baixar e imprimir), o link do catálogo e o link de um produto (com arte para o Story).
-import { useState } from 'react'
-import { idioma, t } from '../i18n.js'
-import { fotoPequena, moeda, norm } from '../dominio/catalogo.js'
-import { urlArquivo } from '../casos-de-uso/fotos.js'
+// QR Code (ver, baixar e imprimir) e o link do catálogo.
+import { t } from '../i18n.js'
 import { linkDoCatalogo } from '../marca.js'
 import { aviso } from '../componentes/avisos-tela.jsx'
 import { abrirCatalogo } from '../componentes/LinkDoCatalogo.jsx'
 import QrCode, { baixarQr } from '../componentes/QrCode.jsx'
-import ArteStory from '../componentes/ArteStory.jsx'
-import { IconeAbrir, IconeBaixar, IconeCompartilhar, IconeCopiar, IconeFoto, IconeStory, IconeWhats } from '../componentes/icones.jsx'
-
-const POR_VEZ = 8 // produtos mostrados antes do "Mostrar mais"
+import { IconeAbrir, IconeBaixar, IconeCompartilhar, IconeCopiar } from '../componentes/icones.jsx'
 
 async function copiar(texto, ok = t('Link copiado!')) {
   try { await navigator.clipboard.writeText(texto); aviso.ok(ok) }
   catch { aviso.info(texto) }
 }
-// WhatsApp sem número: a pessoa escolhe para quem (ou para qual grupo) mandar
-const abrirWhats = (texto) => window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener')
 // celular: a lista do aparelho (Instagram, Telegram...); sem isso, copia
 async function mandar(titulo, texto, url) {
   if (!navigator.share) return copiar(url)
   try { await navigator.share({ title: titulo, text: texto, url }) } catch { /* cancelou */ }
 }
 
-// os dois botões de cada linha (categoria ou produto)
-function Acoes({ link, texto, nome, onStory }) {
-  return (
-    <span className="dg-acoes">
-      {onStory && <button type="button" className="icone-btn" onClick={onStory} aria-label={t('Arte para Story de {nome}', { nome })} title={t('Arte para Story')}><IconeStory /></button>}
-      <button type="button" className="icone-btn" onClick={() => copiar(link)} aria-label={t('Copiar link de {nome}', { nome })} title={t('Copiar link')}><IconeCopiar /></button>
-      <button type="button" className="icone-btn dg-whats" onClick={() => abrirWhats(`${texto}\n${link}`)} aria-label={t('Mandar {nome} no WhatsApp', { nome })} title={t('Mandar no WhatsApp')}><IconeWhats /></button>
-    </span>
-  )
-}
-
 export default function Divulgar({ dados }) {
-  const { loja, categorias, produtos } = dados
+  const { loja } = dados
   const link = linkDoCatalogo(loja.slug)
   const linkCurto = link.replace(/^https?:\/\//, '')
-  const [busca, setBusca] = useState('')
-  const [quantos, setQuantos] = useState(POR_VEZ)
-  const [story, setStory] = useState(null) // produto com a arte aberta
-
-  const achados = produtos
-    .filter((p) => !busca.trim() || norm(p.nome).includes(norm(busca)))
-    .sort((a, b) => a.nome.localeCompare(b.nome))
-  // preço como o cliente vê (escondido = "Consulte")
-  // (em promoção: o preço da promoção)
-  const valor = (p) => (p.preco_centavos == null || !p.mostrar_preco ? null : moeda(p.promo_centavos ?? p.preco_centavos, idioma()))
 
   return (
     <section className="tela-registro dg">
@@ -74,30 +45,6 @@ export default function Divulgar({ dados }) {
         </div>
       </div>
 
-      {/* um produto só (abre o catálogo já com o produto aberto) */}
-      {produtos.length > 0 && (
-        <>
-          <h3 className="dg-titulo">{t('Divulgar um produto')}</h3>
-          <p className="dg-sub">{t('O link abre o catálogo já mostrando o produto. No primeiro botão, uma arte pronta para o Story.')}</p>
-          <div className="painel dg-lista">
-            {produtos.length > POR_VEZ && (
-              <input className="busca dg-busca" type="search" placeholder={t('Buscar produto...')} value={busca} onChange={(e) => { setBusca(e.target.value); setQuantos(POR_VEZ) }} />
-            )}
-            {achados.length === 0 && <p className="vazio">{t('Nada encontrado.')}</p>}
-            {achados.slice(0, quantos).map((p) => (
-              <div key={p.id} className="dg-linha">
-                <span className="dg-icone dg-foto">{p.fotos[0] ? <img src={urlArquivo(fotoPequena(p.fotos[0]))} alt="" loading="lazy" /> : <IconeFoto />}</span>
-                <span className="dg-linha-txt"><b>{p.nome}</b><small>{valor(p) ?? t('Consulte')}</small></span>
-                <Acoes nome={p.nome} link={`${link}?p=${encodeURIComponent(p.id)}`} texto={p.nome + (valor(p) ? ' · ' + valor(p) : '')} onStory={() => setStory(p)} />
-              </div>
-            ))}
-            {achados.length > quantos && (
-              <button type="button" className="link pequeno dg-mais" onClick={() => setQuantos((n) => n + POR_VEZ * 2)}>{t('Mostrar mais')}</button>
-            )}
-          </div>
-        </>
-      )}
-      {story && <ArteStory loja={loja} produto={story} link={`${link}?p=${encodeURIComponent(story.id)}`} onFechar={() => setStory(null)} />}
     </section>
   )
 }

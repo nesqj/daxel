@@ -132,65 +132,6 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .dx-opcao.escolhida .dx-op-vitrine.lista i { background: linear-gradient(90deg, var(--pri) 0 26%, transparent 26% 34%, color-mix(in srgb, var(--pri) 55%, transparent) 34%) }
 @media (prefers-reduced-motion: reduce) { .dx-opcao:active, .dx-cor:active { transform: none } }
 
-/* ---------- prévia do catálogo: um celular desenhado */
-.pv-celular {
-  --pv-bg: #0b0b0c; --pv-card: #141416; --pv-campo: #1a1a1d; --pv-bd: #242428; --pv-bd-forte: #34343a; --pv-txt: #f4f4f5; --pv-mut: #9b9ba3;
-  align-self: center; width: 240px; height: 460px; border-radius: 36px; padding: 8px; background: #050505; box-shadow: 0 0 0 1px var(--bd-forte), 0 16px 40px #0006;
-}
-.pv-celular.pv-claro { --pv-bg: #fff; --pv-card: #fff; --pv-campo: #f4f4f5; --pv-bd: #e8e8eb; --pv-bd-forte: #d4d4d8; --pv-txt: #0a0a0b; --pv-mut: #6b6b73 }
-.pv-tela { position: relative; height: 100%; border-radius: 28px; overflow: hidden; background: var(--pv-bg); color: var(--pv-txt); display: flex; flex-direction: column; transition: background .25s, color .25s }
-/* faixa do aviso, barra de cima (logo, nome, ícones) e abas de categoria */
-.pv-anuncio { flex: none; padding: 14px 10px 4px; background: var(--pv-cor); color: var(--pv-letra); font-size: 7px; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background .25s }
-.pv-cab { flex: none; display: flex; align-items: center; gap: 5px; padding: 7px 10px; }
-.pv-tela > .pv-cab:first-child { padding-top: 16px }
-
-.pv-cab-nome { flex: 1; min-width: 0; font-size: 9px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.pv-ic { flex: none; width: 9px; height: 9px; border-radius: 50%; border: 1.3px solid var(--pv-txt); opacity: .85 }
-.pv-ic.sacola { border-radius: 2px 2px 3px 3px; position: relative }
-.pv-ic.sacola i { position: absolute; top: -5px; right: -6px; width: 8px; height: 8px; border-radius: 50%; background: var(--pv-cor); transition: background .25s }
-
-.pv-rola { flex: 1; min-height: 0; overflow: hidden; padding: 10px 10px 0 }
-
-.pv-fatos { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 8px; border-radius: 6px; overflow: hidden; border: 1px solid var(--pv-bd); background: var(--pv-bd) }
-.pv-fatos span { background: var(--pv-campo); height: 13px; display: flex; align-items: center; padding: 0 5px; font-size: 6px; font-weight: 600; white-space: nowrap; overflow: hidden }
-.pv-grupo { display: block; font-size: 9px; font-weight: 700; letter-spacing: -.015em; margin: 11px 0 6px }
-/* cartões: foto com cantos certos, nome, preço e o + */
-.pv-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 6px; min-height: 0 }
-.pv-card { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0 }
-.pv-foto { display: block; aspect-ratio: 1; border-radius: 7px; overflow: hidden; background: var(--pv-campo); transition: aspect-ratio .25s }
-
-.pv-foto img { width: 100%; height: 100%; object-fit: cover; display: block }
-.pv-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding-right: 14px }
-.pv-txt b { font-size: 7.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.pv-txt small { font-size: 6.5px; color: var(--pv-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.pv-txt i { font-style: normal; font-size: 8px; font-weight: 700 }
-.pv-mais { position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--pv-bd-forte); display: grid; place-items: center; font-size: 9px; line-height: 1; color: var(--pv-txt) }
-
-.pv-vazio { grid-column: 1 / -1; font-size: 9px; color: var(--pv-mut); text-align: center; padding: 16px 0 }
-/* barra da sacolinha no pé */
-.pv-sacola { position: absolute; left: 8px; right: 8px; bottom: 8px; height: 22px; border-radius: 7px; background: var(--pv-cor); color: var(--pv-letra); display: flex; align-items: center; justify-content: space-between; padding: 0 8px; font-size: 7px; font-weight: 650; box-shadow: 0 4px 12px #0005; transition: background .25s }
-/* prévia no estilo da loja minimalista: aviso escuro, nome no centro, títulos centralizados com tracinho */
-.pv-celular.pv-claro { --pv-bg: #fff; --pv-campo: #f6f6f6; --pv-bd: #ececec; --pv-txt: #131313; --pv-mut: #6f6f6f }
-.pv-anuncio { background: var(--pv-txt); color: var(--pv-bg); font-weight: 500 }
-.pv-cab { border-bottom: 1px solid var(--pv-bd); padding-top: 8px; padding-bottom: 8px }
-.pv-cab-nome { text-align: center; font-weight: 700 }
-.pv-ic.menu { border-radius: 0; border-width: 1.3px 0; height: 7px; margin-right: 6px }
-.pv-ic.sacola i { background: var(--pv-txt) }
-
-.pv-traco { display: block; width: 12px; height: 1.5px; margin: 3px auto 1px; background: var(--pv-cor) }
-
-.pv-fatos { background: none; border: none; border-top: 1px solid var(--pv-bd); border-bottom: 1px solid var(--pv-bd); border-radius: 0; gap: 0 }
-.pv-fatos span { background: none; justify-content: center }
-.pv-grupo { text-align: center; font-weight: 600; margin: 12px 0 7px }
-.pv-foto { position: relative; border-radius: 0 }
-.pv-txt { padding-right: 0 }
-.pv-txt b { font-weight: 400 }
-.pv-txt i { font-weight: 500 }
-.pv-mais { right: 4px; bottom: 4px; width: 11px; height: 11px; border: none; background: var(--pv-bg); box-shadow: 0 1px 2px #0003 }
-
-.pv-sacola { background: var(--pv-txt); color: var(--pv-bg); border-radius: 99px }
-@media (prefers-reduced-motion: reduce) { .pv-tela, .pv-foto, .pv-anuncio, .pv-sacola, .pv-ic.sacola i { transition: none } }
-
 /* ---------- variações do produto (Editar produto) */
 .dx-var-dica { margin-top: -4px }
 .dx-vars { display: flex; flex-direction: column; gap: 10px }
@@ -236,26 +177,10 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .dg-botoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center }
 .dg-botoes button { display: inline-flex; align-items: center; gap: 8px; border-radius: var(--raio); padding: 10px 16px; font-weight: 600; min-height: 44px }
 .dg-botoes svg { width: 18px; height: 18px; flex: 0 0 auto }
-.dg-titulo { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--mut); margin: 28px 2px 8px }
-.dg-sub { margin: -4px 2px 10px; color: var(--mut); font-size: 13px }
 .dg-msg { display: flex; flex-direction: column; gap: 12px }
 .dg-msg textarea { width: 100%; resize: vertical; border-radius: var(--raio); padding: 12px 14px; font-size: 15px; line-height: 1.45; min-height: 110px; font-family: inherit }
 .dg-msg .dg-botoes { justify-content: flex-start }
 .dg-botao-whats { background: #25d366 !important; border-color: #25d366 !important; color: #fff !important }
-.dg-lista { display: flex; flex-direction: column; padding: 6px 8px !important }
-.dg-busca { margin: 8px 6px 6px; width: auto }
-.dg-linha { display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-radius: 12px }
-.dg-linha + .dg-linha { border-top: 1px solid var(--bd); border-radius: 0 }
-.dg-icone { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 10px; background: var(--campo); color: var(--mut); display: grid; place-items: center; overflow: hidden }
-.dg-icone svg { width: 18px; height: 18px }
-.dg-foto img { width: 100%; height: 100%; object-fit: cover }
-.dg-linha-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px }
-.dg-linha-txt b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.dg-linha-txt small { color: var(--mut); font-size: 12.5px }
-.dg-acoes { display: flex; gap: 4px; flex: 0 0 auto }
-.dg-acoes .icone-btn { width: 40px; height: 40px }
-.dg-acoes .dg-whats { color: #25d366 }
-.dg-mais { align-self: center; margin: 6px 0 4px }
 .dg .vazio { padding: 14px; text-align: center; color: var(--mut) }
 @media (min-width: 768px) {
   .dg { max-width: 860px }
@@ -333,23 +258,6 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 @media (prefers-reduced-motion: reduce) { .dx-est-carregando i { animation: none } }
 
 /* ---------- Arte para Story (Divulgar) */
-.dg-story { display: flex; flex-direction: column; gap: 14px }
-.dg-story .notif-sub { margin-bottom: 0 }
-.dg-story-previa { display: grid; place-items: center; padding: 6px 0 }
-.dg-story-previa img, .dg-story-carregando {
-  display: block; width: min(100%, 300px, calc((100dvh - 330px) * 9 / 16)); min-width: 190px; aspect-ratio: 9 / 16;
-  border-radius: 20px; box-shadow: 0 14px 40px var(--sombra), 0 0 0 1px var(--bd)
-}
-.dg-story-carregando { background: var(--campo); animation: dx-pulsa 1.2s ease-in-out infinite alternate }
-@media (prefers-reduced-motion: reduce) { .dg-story-carregando { animation: none } }
-.dg-story-rodape { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600 }
-.dg-story-rodape small { color: var(--mut); font-weight: 400 }
-.dg-story-opcoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px }
-.dg-story-botoes { justify-content: center }
-.dg-story-botoes button { flex: 1; justify-content: center }
-.dg-story-dica { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: var(--campo) }
-.dg-story-dica p { margin: 0; color: var(--mut); font-size: 13.5px; line-height: 1.45 }
-.dg-story-dica button { align-self: flex-start }
 
 /* chave liga/desliga como linha de ajuste: texto à esquerda, chave à direita (Minha loja) */
 .pf-grupo label.chave.dx-ajuste {
@@ -462,21 +370,6 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .dx-politica-pe { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 14px 14px }
 
 /* ---------- (devolvido) prévia, Minha loja, abas, barra de salvar e Categorias: tinha saído sem querer junto com os banners antigos */
-/* prévia: pontinhos quando há mais de um banner */
-.pv-banner { position: relative }
-.pv-pontos { position: absolute; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center; gap: 4px }
-.pv-pontos i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, .55) }
-.pv-pontos i:first-child { background: #fff }
-
-/* prévia: banner de ponta a ponta e logo no cabeçalho */
-.pv-banner { display: block; margin: -10px -10px 0; aspect-ratio: 9 / 4; background: var(--pv-campo); overflow: hidden }
-.pv-banner img { width: 100%; height: 100%; object-fit: cover; display: block }
-.pv-banner + .pv-fatos { margin-top: 0; border-top: none }
-.pv-cab { justify-content: space-between }
-.pv-cab .pv-ic.menu { margin-right: auto }
-.pv-cab-nome { flex: 0 1 auto }
-.pv-cab-logo { height: 18px; width: auto; max-width: 70px; object-fit: contain; border-radius: 3px; flex: none }
-.pv-cab-nome + .pv-ic, .pv-cab-logo + .pv-ic { margin-left: auto }
 
 /* ---------- Minha loja: topo com a logo, abas, prévia fixa ao lado (computador) e barra de salvar */
 .tela-registro form.dx-loja-grade {
@@ -560,20 +453,10 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 }
 @media (max-width: 767px) { .dx-loja-barra { bottom: calc(84px + env(safe-area-inset-bottom)) } }
 
-/* celular: a prévia abre por cima */
-.dx-previa-folha .pv-celular { margin: 4px auto 18px; flex: none }
 .tela-registro .dx-previa-abrir, .dx-previa-abrir { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px }
 
-/* prévia: a parte que o campo em uso muda ganha um contorno na cor do painel */
-.pv-anuncio, .pv-cab-logo, .pv-cab-nome, .pv-banner, .pv-fatos, .pv-grade, .pv-sacola { outline: 2px solid transparent; outline-offset: 2px; transition: outline-color .2s ease-out, outline-offset .2s ease-out }
-.pv-brilha { outline-color: var(--marca) !important; outline-offset: 1px; border-radius: 5px }
-.pv-anuncio.pv-brilha, .pv-banner.pv-brilha { outline-offset: -2px; border-radius: 0 }
-.pv-celular { transition: box-shadow .25s ease-out }
-.pv-celular.pv-brilha { outline: none; border-radius: 36px; box-shadow: 0 0 0 1px var(--bd-forte), 0 0 0 4px var(--marca), 0 16px 40px #0006 }
-.pv-exemplo { opacity: .6 }
-.pv-banner.pv-exemplo { display: grid; place-items: center; font-size: 8px; font-weight: 600; color: var(--pv-mut) }
 @media (prefers-reduced-motion: reduce) {
-  .dx-abas-pilula, .pv-celular, .pv-anuncio, .pv-cab-logo, .pv-cab-nome, .pv-banner, .pv-fatos, .pv-grade, .pv-sacola { transition: none }
+  .dx-abas-pilula { transition: none }
   .dx-aba-painel, .dx-loja-barra.mudou { animation: none }
 }
 @media (prefers-reduced-transparency: reduce) {
