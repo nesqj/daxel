@@ -1,9 +1,7 @@
-// Arte para Story (1080 × 1920, o tamanho dos Stories do Instagram e do status do WhatsApp):
-// a cor da loja no fundo, logo e nome no topo, a foto grande do produto, o nome e o preço,
-// e embaixo um cartão branco com o QR Code e o link do catálogo (que já abre no produto).
+// Arte para Story (1080 × 1920, o tamanho dos Stories do Instagram e do status do WhatsApp), no jeito da Apple:
+// fundo branco, logo e nome da loja no topo, a condição, o nome grande, os detalhes, a foto do produto,
+// o preço no Pix com as parcelas e, embaixo, o espaço para a figurinha "Link" do Instagram.
 // Tudo desenhado no próprio aparelho; nada é enviado para lugar nenhum.
-import { calcular } from './QrCode.jsx'
-import { textoSobre } from '../dominio/catalogo.js'
 
 const W = 1080, H = 1920
 const FONTE = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
@@ -25,13 +23,6 @@ function retangulo(g, x, y, w, h, r) {
   g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath()
 }
 
-// a imagem preenche o espaço todo, cortando as sobras (como "cover")
-function cobrir(g, img, x, y, w, h) {
-  const e = Math.max(w / img.width, h / img.height)
-  const sw = w / e, sh = h / e
-  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h)
-}
-
 // quebra o texto em até "max" linhas; a última ganha "…" se não couber
 function linhas(g, texto, largura, max) {
   const palavras = texto.split(/\s+/), saida = []
@@ -50,98 +41,80 @@ function linhas(g, texto, largura, max) {
   return saida
 }
 
-// mistura a cor com preto (q < 0) ou branco (q > 0)
-function tom(hex, q) {
-  const n = parseInt(hex.slice(1), 16), alvo = q < 0 ? 0 : 255, a = Math.abs(q)
-  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (alvo - v) * a))
-  return `rgb(${c.join(',')})`
+// centraliza uma linha de texto
+function meio(g, texto, y) { g.textAlign = 'center'; g.fillText(texto, W / 2, y) }
+
+// a imagem inteira dentro do espaço, sem cortar (como "contain"), com uma folga em volta
+function conter(g, img, x, y, w, h, folga = 0.1) {
+  const iw = w * (1 - folga * 2), ih = h * (1 - folga * 2)
+  const e = Math.min(iw / img.width, ih / img.height)
+  const dw = img.width * e, dh = img.height * e
+  g.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh)
 }
 
 /**
- * dados: { cor, loja, logo (url), foto (url), nome, preco (texto ou null), precoAntigo, selo ('-13%'), link, linkCurto, chamada }
+ * Arte no jeito das lojas da Apple: fundo branco, tudo centralizado.
+ * dados: { loja, logo (url), foto (url), rotulo ('Seminovo'), nome, detalhes ('64 GB · Preto'),
+ *          preco ('R$ 950'), aPartir (bool), noPix (bool), parcelas ('ou 10x de R$ 106,82 no cartão'),
+ *          chamada ('Toque no link para comprar'), rodape ('Garantia de 90 dias · Testado') }
  * devolve uma Promise com a imagem PNG (Blob)
  */
 export async function desenharStory(d) {
   const [foto, logo] = await Promise.all([carregar(d.foto), carregar(d.logo)])
-  const cor = /^#[0-9a-f]{6}$/i.test(d.cor || '') ? d.cor : '#1e63ff'
-  const tinta = textoSobre(cor), claro = tinta === '#ffffff'
   const tela = document.createElement('canvas')
   tela.width = W; tela.height = H
   const g = tela.getContext('2d')
+  const TINTA = '#1d1d1f', CINZA = '#6e6e73', LARANJA = '#b64400', AZUL = '#0071e3'
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H)
+  g.textBaseline = 'middle'
 
-  // fundo: a cor da loja, um pouco mais funda embaixo, com um brilho suave no alto
-  const fundo = g.createLinearGradient(0, 0, 0, H)
-  fundo.addColorStop(0, tom(cor, claro ? 0.08 : 0.1)); fundo.addColorStop(1, tom(cor, claro ? -0.38 : -0.12))
-  g.fillStyle = fundo; g.fillRect(0, 0, W, H)
-  const brilho = g.createRadialGradient(W * 0.2, 120, 0, W * 0.2, 120, 900)
-  brilho.addColorStop(0, 'rgba(255,255,255,.22)'); brilho.addColorStop(1, 'rgba(255,255,255,0)')
-  g.fillStyle = brilho; g.fillRect(0, 0, W, H)
-
-  // topo: logo redonda + nome da loja (deixa ~250px livres no alto, onde o Instagram põe o nome e a barrinha)
-  const M = 80
-  let x = M
-  const yTopo = 200
+  // topo: logo pequena + nome da loja, no meio (deixa livre o alto, onde o Instagram põe o nome e a barrinha)
+  const yTopo = 250
+  g.font = `700 40px ${FONTE}`
+  const nomeLoja = linhas(g, d.loja, W - 360, 1)[0]
+  const lLogo = logo ? 72 + 22 : 0
+  const xIni = (W - (lLogo + g.measureText(nomeLoja).width)) / 2
   if (logo) {
-    g.save(); g.beginPath(); g.arc(M + 48, yTopo, 48, 0, Math.PI * 2); g.clip()
-    g.fillStyle = '#fff'; g.fillRect(M, yTopo - 48, 96, 96); cobrir(g, logo, M, yTopo - 48, 96, 96); g.restore()
-    g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 4; g.beginPath(); g.arc(M + 48, yTopo, 48, 0, Math.PI * 2); g.stroke()
-    x = M + 96 + 28
+    g.save(); retangulo(g, xIni, yTopo - 36, 72, 72, 18); g.fillStyle = '#f5f5f7'; g.fill(); g.clip()
+    conter(g, logo, xIni, yTopo - 36, 72, 72, 0.08); g.restore()
   }
-  g.fillStyle = tinta; g.textBaseline = 'middle'; g.textAlign = 'left'
-  g.font = `700 44px ${FONTE}`
-  g.fillText(linhas(g, d.loja, W - x - M, 1)[0], x, yTopo)
+  g.fillStyle = TINTA; g.textAlign = 'left'; g.fillText(nomeLoja, xIni + lLogo, yTopo)
 
-  // foto grande, em cartão arredondado com sombra
-  const fx = M, fy = 300, fw = W - M * 2, fh = 880, raio = 56
-  g.save(); g.shadowColor = 'rgba(0,0,0,.28)'; g.shadowBlur = 60; g.shadowOffsetY = 24
-  retangulo(g, fx, fy, fw, fh, raio); g.fillStyle = '#f1f2f4'; g.fill(); g.restore()
-  g.save(); retangulo(g, fx, fy, fw, fh, raio); g.clip()
-  if (foto) cobrir(g, foto, fx, fy, fw, fh)
-  else {
-    g.fillStyle = tom(cor, 0.85); g.fillRect(fx, fy, fw, fh)
-    g.fillStyle = tom(cor, 0.35); g.textAlign = 'center'; g.font = `800 360px ${FONTE}`
-    g.fillText((d.nome.trim()[0] || '?').toUpperCase(), W / 2, fy + fh / 2 + 10)
-  }
-  g.restore()
-  // selo de desconto no canto da foto
-  if (d.selo) {
-    g.font = `800 48px ${FONTE}`
-    const sw = g.measureText(d.selo).width + 56
-    retangulo(g, fx + 32, fy + 32, sw, 84, 42); g.fillStyle = '#e5243b'; g.fill()
-    g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(d.selo, fx + 32 + sw / 2, fy + 32 + 44)
-  }
+  // rótulo (condição), nome grande e os detalhes
+  let y = 400
+  if (d.rotulo) { g.fillStyle = LARANJA; g.font = `500 40px ${FONTE}`; meio(g, d.rotulo, y); y += 120 } else y += 50
+  g.fillStyle = TINTA
+  let tam = 170
+  g.font = `600 ${tam}px ${FONTE}`
+  while (tam > 96 && g.measureText(d.nome).width > W - 140) { tam -= 6; g.font = `600 ${tam}px ${FONTE}` }
+  const nomes = linhas(g, d.nome, W - 140, 2)
+  for (const l of nomes) { meio(g, l, y); y += tam * 1.02 }
+  y += 6
+  if (d.detalhes) { g.fillStyle = CINZA; g.font = `400 42px ${FONTE}`; meio(g, linhas(g, d.detalhes, W - 160, 1)[0], y); y += 60 }
 
-  // nome (até 2 linhas) e preço
-  g.textAlign = 'left'; g.fillStyle = tinta
-  g.font = `700 66px ${FONTE}`
-  let y = fy + fh + 90
-  for (const l of linhas(g, d.nome, W - M * 2, 2)) { g.fillText(l, M, y); y += 78 }
-  y += 22
+  // de baixo para cima: o espaço da figurinha "Link", a chamada, as parcelas e o preço; a foto ocupa o que sobra no meio
+  const bw = 720, bh = 150, bx = (W - bw) / 2, by = H - 330 - (d.rodape ? 20 : 0)
+  const yChamada = by - 54, yParcelas = yChamada - 110, yPreco = d.parcelas ? yParcelas - 70 : yChamada - 130
+
+  // foto do produto inteira, num quadro cinza claro de cantos arredondados
+  const topoFoto = y + 40, baseFoto = yPreco - 90
+  const lado = Math.max(360, Math.min(760, baseFoto - topoFoto))
+  const fx = (W - lado) / 2, fy = topoFoto + Math.max(0, (baseFoto - topoFoto - lado) / 2)
+  retangulo(g, fx, fy, lado, lado, 56); g.fillStyle = '#f5f5f7'; g.fill()
+  if (foto) { g.save(); retangulo(g, fx, fy, lado, lado, 56); g.clip(); conter(g, foto, fx, fy, lado, lado); g.restore() }
+
+  // preço (no Pix) e as parcelas
   if (d.preco) {
-    g.font = `800 92px ${FONTE}`
-    g.fillText(d.preco, M, y)
-    if (d.precoAntigo) {
-      const px = M + g.measureText(d.preco).width + 32
-      g.font = `500 50px ${FONTE}`; g.globalAlpha = 0.7
-      g.fillText(d.precoAntigo, px, y + 10)
-      const lw = g.measureText(d.precoAntigo).width
-      g.fillRect(px, y + 10, lw, 5); g.globalAlpha = 1
-    }
-  }
+    g.fillStyle = TINTA; g.font = `700 76px ${FONTE}`
+    meio(g, (d.aPartir ? 'A partir de ' : '') + d.preco + (d.noPix ? ' no Pix' : ''), yPreco)
+    if (d.parcelas) { g.fillStyle = CINZA; g.font = `400 40px ${FONTE}`; meio(g, d.parcelas, yParcelas) }
+  } else { g.fillStyle = TINTA; g.font = `700 64px ${FONTE}`; meio(g, d.consulte || 'Consulte', yPreco) }
 
-  // cartão branco embaixo: QR Code + chamada + link
-  const cy = H - 80 - 260, ch = 260
-  retangulo(g, M, cy, W - M * 2, ch, 44); g.fillStyle = '#fff'; g.fill()
-  const { n, escuro } = calcular(d.link)
-  const lado = 196, q = lado / n, qx = M + 32, qy = cy + 32
-  g.fillStyle = '#000'
-  for (let l = 0; l < n; l++) for (let c = 0; c < n; c++) if (escuro(l, c)) g.fillRect(qx + c * q, qy + l * q, q + 0.6, q + 0.6)
-  const tx = qx + lado + 40, tw = W - M - 40 - tx
-  g.fillStyle = '#10131a'; g.font = `700 46px ${FONTE}`
-  g.fillText(linhas(g, d.chamada, tw, 1)[0], tx, cy + 100)
-  g.fillStyle = tom(cor, claro ? -0.15 : -0.55); g.font = `600 34px ${FONTE}`
-  const ll = linhas(g, d.linkCurto.replace(/\//g, '/ '), tw, 2).map((s) => s.replace(/\/ /g, '/'))
-  ll.forEach((s, i) => g.fillText(s, tx, cy + 162 + i * 44))
+  // embaixo: a chamada e o espaço para a figurinha "Link" do Instagram (contorno azul)
+  g.fillStyle = TINTA; g.font = `500 36px ${FONTE}`; meio(g, d.chamada, yChamada)
+  retangulo(g, bx, by, bw, bh, 40); g.strokeStyle = AZUL; g.lineWidth = 5; g.stroke()
+  // linha de baixo escrita pela loja (ex.: "Garantia de 90 dias · Testado · Nota fiscal")
+  if (d.rodape) { g.fillStyle = CINZA; g.font = `400 32px ${FONTE}`; meio(g, linhas(g, d.rodape, W - 160, 1)[0], by + bh + 60) }
 
   return new Promise((ok, falhou) => tela.toBlob((b) => (b ? ok(b) : falhou(new Error('sem-imagem'))), 'image/png'))
 }

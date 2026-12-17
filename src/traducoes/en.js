@@ -1098,4 +1098,10 @@ export default {
   'Aparece no quadro grande da categoria, na página inicial do catálogo. Só um por categoria: ligar este desliga o outro.': 'Shows in the large category box on the catalog home page. Only one per category: turning this on turns the other off.',
   'Ao salvar, "{nome}" deixa de ser o destaque.': 'When you save, "{nome}" stops being the featured one.',
   'Ideal: 1080 × 900': 'Best: 1080 × 900',
+  'ou {n}x de {valor} no cartão': 'or {n}x of {valor} by card',
+  'ou {valor} no cartão': 'or {valor} by card',
+  'Toque no link para comprar': 'Tap the link to buy',
+  'Texto embaixo (opcional)': 'Text at the bottom (optional)',
+  'Ex.: Garantia de 90 dias · Testado · Nota fiscal': 'E.g.: 90-day warranty · Tested · Invoice',
+  'Fica guardado para as próximas artes.': 'It is kept for the next images.',
 }
