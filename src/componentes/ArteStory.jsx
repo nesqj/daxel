@@ -1,7 +1,7 @@
 // Folha com a prévia da arte para Story de um produto: baixar a imagem ou mandar direto (celular).
 import { useEffect, useState } from 'react'
 import { idioma, t } from '../i18n.js'
-import { condicoesDoProduto, condicoesPreco, ehGrupoDeArmazenamento, ehGrupoDeCondicao, extraDe, moeda, opcaoMaisBarata, totalNoCartao, valorDaParcela, variacoesDe } from '../dominio/catalogo.js'
+import { condicoesPreco, corDaCapa, ehGrupoDeArmazenamento, ehGrupoDeCondicao, ehGrupoDeCor, extraDe, fotosDaEscolha, moeda, opcaoMaisBarata, totalNoCartao, valorDaParcela, variacoesDe } from '../dominio/catalogo.js'
 import { urlArquivo } from '../casos-de-uso/fotos.js'
 import { aviso } from './avisos-tela.jsx'
 import { desenharStory } from './arteStory.js'
@@ -25,36 +25,42 @@ export default function ArteStory({ loja, produto: p, link, onFechar }) {
   }, [rodape])
   const [erro, setErro] = useState(false)
   const nomeArquivo = arquivo(p.nome)
+  // a loja escolhe, para esta arte, a condição e as opções (armazenamento, cor...)
+  const grupos = variacoesDe(p)
+  const [escolhas, setEscolhas] = useState(() => grupos.map((g) => (ehGrupoDeArmazenamento(g) ? opcaoMaisBarata(g)
+    : ehGrupoDeCor(g) && g.opcoes.includes(corDaCapa(p)) ? corDaCapa(p) : g.opcoes[0])))
 
   useEffect(() => {
     let vivo = true, url = null
     const mostra = p.preco_centavos != null && p.mostrar_preco
     const promo = mostra && p.promo_centavos != null && p.promo_centavos < p.preco_centavos
-    const grupos = variacoesDe(p)
-    // preço da opção mais em conta (o preço cadastrado é o do Pix) e as parcelas com a taxa da maquininha
-    const base = mostra ? grupos.reduce((s, g) => s + Math.min(...g.opcoes.map((o) => extraDe(g, o))), promo ? p.promo_centavos : p.preco_centavos) : null
-    const aPartir = mostra && grupos.some((g) => g.opcoes.some((o) => extraDe(g, o) > 0))
+    // preço com as opções escolhidas (o preço cadastrado é o do Pix) e as parcelas com a taxa da maquininha
+    const base = mostra ? grupos.reduce((s, g, i) => s + extraDe(g, escolhas[i]), promo ? p.promo_centavos : p.preco_centavos) : null
+    const aPartir = false
     const cond = condicoesPreco(loja), n = cond.parcelas, taxa = (k) => cond.taxas_cartao[k - 1] || 0
     const semCentavos = (c) => moeda(c, idioma()).replace(/[,.]00$/, '')
     // o preço cadastrado é o do Pix: aparece sempre "no Pix"
     const pix = base != null
     const parcelas = base == null ? '' : n > 1 ? t('ou {n}x de {valor} no cartão', { n, valor: moeda(valorDaParcela(base, n, taxa(n)), idioma()) })
       : totalNoCartao(base, taxa(1)) > base ? t('ou {valor} no cartão', { valor: moeda(totalNoCartao(base, taxa(1)), idioma()) }) : ''
-    // condição (só quando é uma só) e os detalhes: as opções únicas e o armazenamento mais em conta
-    const condicoes = condicoesDoProduto(p)
-    const detalhes = grupos.filter((g) => !ehGrupoDeCondicao(g))
-      .map((g) => (g.opcoes.length === 1 ? g.opcoes[0] : ehGrupoDeArmazenamento(g) ? opcaoMaisBarata(g) : '')).filter(Boolean).join(' · ')
+    // condição escolhida (sem a variação, "Novo") e os detalhes: as outras opções escolhidas
+    const iCond = grupos.findIndex(ehGrupoDeCondicao)
+    const rotulo = iCond >= 0 ? escolhas[iCond] : t('Novo')
+    // como no modelo: o armazenamento primeiro ("64 GB · Preto")
+    const ordem = grupos.map((g, i) => i).sort((a, b) => Number(ehGrupoDeArmazenamento(grupos[b])) - Number(ehGrupoDeArmazenamento(grupos[a])))
+    const detalhes = ordem.map((i) => (i === iCond ? '' : escolhas[i])).filter(Boolean).join(' · ')
+    const fotos = fotosDaEscolha(p, escolhas)
     desenharStory({
       loja: loja.nome, logo: loja.logo ? urlArquivo(loja.logo) : null,
-      foto: p.fotos[0] ? urlArquivo(p.fotos[0]) : null, nome: p.nome,
-      rotulo: condicoes.length === 1 ? t(condicoes[0]) : '', detalhes,
+      foto: fotos[0] ? urlArquivo(fotos[0]) : null, nome: p.nome,
+      rotulo, detalhes,
       preco: base != null ? semCentavos(base) : null, aPartir, noPix: pix, parcelas, consulte: t('Consulte'),
       chamada: t('Toque no link para comprar'), rodape: rodapeArte,
     })
       .then((blob) => { if (!vivo) return; url = URL.createObjectURL(blob); setImagem({ blob, url }) })
       .catch(() => { if (vivo) setErro(true) })
     return () => { vivo = false; if (url) URL.revokeObjectURL(url) }
-  }, [loja, p, link, rodapeArte])
+  }, [loja, p, link, rodapeArte, escolhas])
 
   const arquivoPronto = imagem && new File([imagem.blob], nomeArquivo, { type: 'image/png' })
   const podeMandar = !!(arquivoPronto && navigator.canShare?.({ files: [arquivoPronto] }))
@@ -84,6 +90,17 @@ export default function ArteStory({ loja, produto: p, link, onFechar }) {
               : <span className="dg-story-carregando" aria-label={t('Carregando...')} />}
         </div>
 
+        {grupos.length > 0 && (
+          <div className="dg-story-opcoes">
+            {grupos.map((g, i) => g.opcoes.length > 1 && (
+              <label key={g.nome} className="dg-story-rodape">{g.nome}
+                <select value={escolhas[i]} onChange={(e) => setEscolhas((es) => es.map((x, k) => (k === i ? e.target.value : x)))}>
+                  {g.opcoes.map((o) => <option key={o} value={o}>{o}</option>)}
+                </select>
+              </label>
+            ))}
+          </div>
+        )}
         <label className="dg-story-rodape">{t('Texto embaixo (opcional)')}
           <input value={rodape} maxLength={60} placeholder={t('Ex.: Garantia de 90 dias · Testado · Nota fiscal')} onChange={(e) => setRodape(e.target.value)} />
           <small>{t('Fica guardado para as próximas artes.')}</small>

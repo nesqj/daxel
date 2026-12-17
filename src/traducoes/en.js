@@ -1104,4 +1104,5 @@ export default {
   'Texto embaixo (opcional)': 'Text at the bottom (optional)',
   'Ex.: Garantia de 90 dias · Testado · Nota fiscal': 'E.g.: 90-day warranty · Tested · Invoice',
   'Fica guardado para as próximas artes.': 'It is kept for the next images.',
+  'Novo': 'New',
 }
