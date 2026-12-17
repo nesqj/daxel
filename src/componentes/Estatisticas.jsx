@@ -169,7 +169,6 @@ export default function Estatisticas({ dados, irPara, lado }) {
         </div>
         {lado}
       </div>
-      <small className="dx-est-nota">{t('Só números, sem nenhum dado dos clientes. Quando você abre o catálogo com o painel aberto no mesmo aparelho, a visita não conta.')}</small>
     </div>
   )
 }

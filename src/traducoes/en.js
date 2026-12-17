@@ -360,7 +360,6 @@ export default {
   'Pedidos enviados': 'Orders sent',
   'Produtos mais vistos': 'Most viewed products',
   'Produtos vistos': 'Product views',
-  'Só números, sem nenhum dado dos clientes. Quando você abre o catálogo com o painel aberto no mesmo aparelho, a visita não conta.': 'Numbers only, no customer data. When you open the catalog with the panel open on the same device, the visit doesn\'t count.',
   'Visitas': 'Visits',
   '{n} dias': '{n} days',
   'Vezes que abriram o catálogo': 'Times the catalog was opened',

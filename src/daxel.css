@@ -242,7 +242,6 @@ form.dx-form.dx-form-folha { padding: 0; gap: 12px }
 .dx-est-col { align-self: stretch }
 .dx-est-eixo { display: flex; justify-content: space-between; margin-top: 6px; color: var(--mut); font-size: 11.5px; font-variant-numeric: tabular-nums }
 .dx-est-nada { margin: 0; font-size: 13px }
-.dx-est-nota { color: var(--mut); font-size: 12px; line-height: 1.4 }
 .dx-est-vazio { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 6px 2px }
 .dx-est-vazio p { margin: 0 0 6px; color: var(--mut); font-size: 14px }
 .dx-est-vazio button { border-radius: var(--raio); padding: 10px 16px; font-weight: 600 }
