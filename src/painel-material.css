@@ -1,47 +1,51 @@
 /* ==========================================================================
    Identidade do painel no padrão Google Material 3 (Material You):
-   cores tonais a partir de um violeta, trilho de navegação com o item aberto numa pílula,
+   cores a partir do lilás #D0BCFF, trilho de navegação com o item aberto numa pílula,
    botão flutuante "+" para novo produto, botões em pílula, cartões com cantos de 16px sem sombra
    e barra de navegação de baixo no celular. Vale nos dois temas. Só o painel: o catálogo dos clientes não usa este arquivo.
    ========================================================================== */
 :root {
-  /* tema escuro (tons do Material 3 a partir da cor-semente violeta #6750A4) */
+  /* tema escuro — paleta a partir de #D0BCFF (lilás): marca pela regra, status com matiz fixa, neutros puxados para o lilás */
   --m3-pri: #d0bcff;
-  --m3-on-pri: #381e72;
-  --m3-pri-cont: #4f378b;
-  --m3-on-pri-cont: #eaddff;
-  --m3-sec-cont: #4a4458;
-  --m3-on-sec-cont: #e8def8;
-  --m3-ter: #efb8c8;
-  --m3-sup: #141218;
-  --m3-sup-baixo: #1d1b20;
-  --m3-sup-meio: #211f26;
-  --m3-sup-alto: #2b2930;
-  --m3-sup-max: #36343b;
-  --m3-on-sup: #e6e0e9;
-  --m3-on-sup-var: #cac4d0;
-  --m3-contorno: #938f99;
-  --m3-contorno-var: #49454f;
-  --m3-erro: #f2b8b5;
+  --m3-on-pri: #4f4861;
+  --m3-pri-cont: #6042a6;
+  --m3-on-pri-cont: #f0edf7;
+  --m3-sec-cont: #4f4861;
+  --m3-on-sec-cont: #f0edf7;
+  --m3-claro: #9780cf;
+  --m3-sup: #0f0e12;
+  --m3-sup-baixo: #1b1a1f;
+  --m3-sup-meio: #232228;
+  --m3-sup-alto: #2e2c33;
+  --m3-sup-max: #38363e;
+  --m3-on-sup: #f0edf7;
+  --m3-on-sup-var: #9f99ad;
+  --m3-contorno: #6b6678;
+  --m3-contorno-var: #2e2c33;
+  --m3-sucesso: #b3f2b3;
+  --m3-aviso: #ffd98c;
+  --m3-erro: #ffabab;
 }
 :root[data-theme="light"] {
-  --m3-pri: #6750a4;
+  --m3-pri: #6042a6;
   --m3-on-pri: #ffffff;
-  --m3-pri-cont: #eaddff;
-  --m3-on-pri-cont: #21005d;
-  --m3-sec-cont: #e8def8;
-  --m3-on-sec-cont: #1d192b;
-  --m3-ter: #7d5260;
-  --m3-sup: #fef7ff;
-  --m3-sup-baixo: #f7f2fa;
-  --m3-sup-meio: #f3edf7;
-  --m3-sup-alto: #ece6f0;
-  --m3-sup-max: #e6e0e9;
-  --m3-on-sup: #1d1b20;
-  --m3-on-sup-var: #49454f;
-  --m3-contorno: #79747e;
-  --m3-contorno-var: #cac4d0;
-  --m3-erro: #b3261e;
+  --m3-pri-cont: #d0bcff;
+  --m3-on-pri-cont: #4f4861;
+  --m3-sec-cont: #e8e0fb;
+  --m3-on-sec-cont: #18151f;
+  --m3-claro: #9780cf;
+  --m3-sup: #f2f0f7;
+  --m3-sup-baixo: #ffffff;
+  --m3-sup-meio: #ebe8f2;
+  --m3-sup-alto: #e4e0ed;
+  --m3-sup-max: #dbd5e8;
+  --m3-on-sup: #18151f;
+  --m3-on-sup-var: #6b6678;
+  --m3-contorno: #8e889b;
+  --m3-contorno-var: #dbd5e8;
+  --m3-sucesso: #338033;
+  --m3-aviso: #8c6311;
+  --m3-erro: #d91a1d;
 }
 
 /* as cores do painel passam a ser as do Material 3 */
@@ -71,6 +75,10 @@
   --sp-foco: var(--m3-pri);
   --sp-sombra: none;
   --raio-cartao: 16px;
+  --ok: var(--m3-sucesso);
+  --verde: var(--m3-sucesso);
+  --bad: var(--m3-erro);
+  --warn: var(--m3-aviso);
   background: var(--m3-sup);
 }
 .layout.modo-loja .avatar-letra { background: var(--m3-pri-cont); color: var(--m3-on-pri-cont) }
@@ -251,3 +259,12 @@
 .layout.modo-loja .in-cartao-extrato { border-radius: 50% !important; border: 0; background: var(--m3-sup-alto) }
 
 .layout.modo-loja main .dx-in-resumo > button { border-radius: 16px; border: 0; background: var(--m3-sup-meio) }
+
+/* ---------- cores de status da paleta: subiu em verde, caiu em vermelho; o período anterior do gráfico no lilás claro */
+.layout.modo-loja .sp-met-var.sobe { color: var(--m3-sucesso) }
+.layout.modo-loja .sp-met-var.desce { color: var(--m3-erro) }
+.layout.modo-loja .sp-met.on .sp-met-var.sobe, .layout.modo-loja .sp-met.on .sp-met-var.desce { color: var(--m3-on-pri-cont) }
+.layout.modo-loja .sp-graf-anterior { stroke: var(--m3-claro) }
+.layout.modo-loja .sp-cor.anterior { background: repeating-linear-gradient(90deg, var(--m3-claro) 0 3px, transparent 3px 5px) }
+.layout.modo-loja .sp-produto .sp-excluir { color: #fff }
+:root:not([data-theme="light"]) .layout.modo-loja .sp-produto .sp-excluir { color: #18151f }
