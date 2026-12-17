@@ -10,11 +10,6 @@ const GRUPOS = [
       { id: 'inicio', nome: 'Início', icone: IconeInicio },
       { id: 'produtos', nome: 'Catálogo', icone: IconeCaixaProduto, tambem: ['categorias'], sub: [{ id: 'produtos', nome: 'Produtos' }, { id: 'categorias', nome: 'Categorias' }] },
       { id: 'divulgar', nome: 'Divulgar', icone: IconeCompartilhar },
-    ],
-  },
-  {
-    nome: 'Loja',
-    itens: [
       { id: 'temas', nome: 'Minha loja', icone: IconeLoja, tambem: ['informacoes', 'loja'], sub: [{ id: 'temas', nome: 'Temas' }, { id: 'informacoes', nome: 'Informações' }] },
     ],
   },
