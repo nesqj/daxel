@@ -1,16 +1,14 @@
-// Logo do Daxel no padrão Material 3: o símbolo (quadrado arredondado roxo com o "dx" branco e o ponto verde-claro)
+// Logo do Daxel: quadrado roxo com o "dx" branco e o ponto verde-claro
 // (só o símbolo, sem o nome escrito ao lado). Mesmo desenho de public/logos/daxel.svg.
 export default function LogoDx({ className = '', titulo = 'Daxel' }) {
   return (
     <span className={'logo-dx ' + className}>
       <svg className="logo-dx-simbolo" viewBox="0 0 512 512" role="img" aria-label={titulo}>
-        <rect width="512" height="512" rx="144" fill="#6042a6" />
-        <g transform="translate(33 36) scale(0.86)">
-          <circle cx="150" cy="314" r="72" fill="none" stroke="#fff" strokeWidth="60" />
-          <rect x="222" y="96" width="60" height="320" rx="30" fill="#fff" />
-          <path d="M335 236 L415 392 M415 236 L335 392" stroke="#fff" strokeWidth="50" strokeLinecap="round" fill="none" />
-          <circle cx="415" cy="140" r="27" fill="#b3f2b3" />
-        </g>
+        <rect width="512" height="512" rx="102" fill="#6042a6" />
+        <circle cx="166.5" cy="310.5" r="70.75" fill="none" stroke="#fff" strokeWidth="59.5" />
+        <rect x="234" y="99" width="62" height="312" rx="31" fill="#fff" />
+        <path d="M337 233 L424 388 M424 233 L337 388" stroke="#fff" strokeWidth="46" strokeLinecap="round" fill="none" />
+        <circle cx="418" cy="139" r="27" fill="#b3f2b3" />
       </svg>
     </span>
   )
